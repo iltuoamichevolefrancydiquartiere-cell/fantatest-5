@@ -1,0 +1,6 @@
+{
+  "name": "FantaCreator",
+  "description": "Piattaforma completa e personalizzabile di fantacalcio esclusiva per il Calcio a 5 (Futsal): leghe private, squadre, calciatori inventati, mercato, calendario, formazioni 5-vs-5 e statistiche in tempo reale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

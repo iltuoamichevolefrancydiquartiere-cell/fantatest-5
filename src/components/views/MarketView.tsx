@@ -1,0 +1,1557 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { User as FirebaseUser } from 'firebase/auth';
+import {
+  ArrowLeftRight,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Gavel,
+  History,
+  Plus,
+  Search,
+  ShoppingBag,
+  Tag,
+  Trophy,
+  XCircle,
+} from 'lucide-react';
+import {
+  Auction,
+  AuctionBid,
+  formatTimestamp,
+  FUTSAL_ROLE_COLORS,
+  FutsalRole,
+  League,
+  Player,
+  Team,
+  Transfer,
+} from '../../types/futsal';
+import {
+  cancelAuction,
+  closeAndAwardAuction,
+  createAuction,
+  executeMarketBuy,
+  executeMarketSell,
+  executeMarketTransfer,
+  loadAuctionBids,
+  placeAuctionBid,
+} from '../../lib/futsalService';
+import { PlayerAvatar } from '../ui/PlayerAvatar';
+import { TeamCrest } from '../ui/TeamCrest';
+import { Modal } from '../ui/Modal';
+
+interface MarketViewProps {
+  user: FirebaseUser;
+  league: League | null;
+  teams: Team[];
+  players: Player[];
+  transfers: Transfer[];
+  auctions: Auction[];
+  isAdmin: boolean;
+}
+
+const DURATION_OPTIONS = [
+  { label: '2 minuti', value: 2 },
+  { label: '5 minuti', value: 5 },
+  { label: '15 minuti', value: 15 },
+  { label: '1 ora', value: 60 },
+  { label: '24 ore', value: 1440 },
+];
+
+function formatCountdown(endsAtMs: number, nowMs: number): string {
+  const diff = endsAtMs - nowMs;
+  if (diff <= 0) return 'Scaduta';
+  const totalSec = Math.ceil(diff / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const minutes = Math.floor((totalSec % 3600) / 60);
+  const seconds = totalSec % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  if (days > 0) return `${days}g ${pad(hours)}h ${pad(minutes)}m`;
+  if (hours > 0) return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  return `${pad(minutes)}:${pad(seconds)}`;
+}
+
+function getMinRequiredBid(auction: Auction): number {
+  if (auction.bidCount === 0) return auction.basePrice;
+  return Math.round((auction.currentBid + auction.minIncrement) * 100) / 100;
+}
+
+export function MarketView({
+  user,
+  league,
+  teams,
+  players,
+  transfers,
+  auctions,
+  isAdmin,
+}: MarketViewProps) {
+  const [tab, setTab] = useState<'auctions' | 'free' | 'rosters' | 'history'>('auctions');
+  const [roleFilter, setRoleFilter] = useState<'ALL' | FutsalRole>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Local clock for live countdowns (no Firestore polling)
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Legacy direct buy/sell/transfer modal state
+  const [actionMode, setActionMode] = useState<'buy' | 'sell' | 'transfer' | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
+  const [targetTeamId, setTargetTeamId] = useState<string>('');
+  const [price, setPrice] = useState<number>(0);
+  const [note, setNote] = useState<string>('');
+  const [saving, setSaving] = useState(false);
+
+  // Create new auction modal state
+  const [newAuctionOpen, setNewAuctionOpen] = useState(false);
+  const [auctionPlayerId, setAuctionPlayerId] = useState('');
+  const [auctionBasePrice, setAuctionBasePrice] = useState<number>(1);
+  const [auctionMinIncrement, setAuctionMinIncrement] = useState<number>(1);
+  const [auctionDuration, setAuctionDuration] = useState<number>(15);
+  const [auctionNote, setAuctionNote] = useState('');
+  const [auctionSearch, setAuctionSearch] = useState('');
+
+  // Per-auction bidding UI state
+  const [bidAmounts, setBidAmounts] = useState<Record<string, string>>({});
+  const [bidTeams, setBidTeams] = useState<Record<string, string>>({});
+  const [busyAuctionId, setBusyAuctionId] = useState<string | null>(null);
+
+  // Lazy bid history state
+  const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);
+  const [bidHistory, setBidHistory] = useState<Record<string, AuctionBid[]>>({});
+  const [loadingHistoryId, setLoadingHistoryId] = useState<string | null>(null);
+
+  // Inline confirmation modal for closing/cancelling an auction
+  const [confirmAuction, setConfirmAuction] = useState<{
+    auction: Auction;
+    action: 'award' | 'cancel';
+  } | null>(null);
+  const [showClosedAuctions, setShowClosedAuctions] = useState(false);
+
+  const [feedback, setFeedback] = useState('');
+  const [error, setError] = useState('');
+
+  const showToast = (msg: string) => {
+    setError('');
+    setFeedback(msg);
+    window.setTimeout(() => {
+      setFeedback((prev) => (prev === msg ? '' : prev));
+    }, 4000);
+  };
+
+  const myTeams = useMemo(
+    () => (isAdmin ? teams : teams.filter((t) => t.ownerId === user.uid)),
+    [teams, isAdmin, user.uid],
+  );
+
+  const openAuctions = useMemo(
+    () => auctions.filter((a) => a.status === 'open'),
+    [auctions],
+  );
+
+  const finishedAuctions = useMemo(
+    () => auctions.filter((a) => a.status !== 'open'),
+    [auctions],
+  );
+
+  const openAuctionPlayerIds = useMemo(
+    () => new Set(openAuctions.map((a) => a.playerId)),
+    [openAuctions],
+  );
+
+  const committedCreditsByTeam = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const a of openAuctions) {
+      if (a.highestBidderTeamId && a.currentBid > 0) {
+        map[a.highestBidderTeamId] =
+          Math.round(((map[a.highestBidderTeamId] ?? 0) + a.currentBid) * 100) / 100;
+      }
+    }
+    return map;
+  }, [openAuctions]);
+
+  const filteredOpenAuctions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return openAuctions.filter((a) => {
+      if (roleFilter !== 'ALL' && a.playerRole !== roleFilter) return false;
+      if (q && !`${a.playerName} ${a.playerClub} ${a.highestBidderTeamName}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [openAuctions, roleFilter, searchQuery]);
+
+  const freeAgentsAll = useMemo(
+    () => players.filter((p) => p.teamId === '').sort((a, b) => b.overall - a.overall),
+    [players],
+  );
+
+  const auctionableFreeAgents = useMemo(() => {
+    const q = auctionSearch.trim().toLowerCase();
+    return freeAgentsAll.filter((p) => {
+      if (openAuctionPlayerIds.has(p.id)) return false;
+      if (q && !`${p.firstName} ${p.lastName} ${p.clubName} ${p.role}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [freeAgentsAll, openAuctionPlayerIds, auctionSearch]);
+
+  const freeAgents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return freeAgentsAll.filter((p) => {
+      if (roleFilter !== 'ALL' && p.role !== roleFilter) return false;
+      if (q && !`${p.firstName} ${p.lastName} ${p.clubName}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [freeAgentsAll, roleFilter, searchQuery]);
+
+  const ownedPlayers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return players
+      .filter((p) => {
+        if (p.teamId === '') return false;
+        if (roleFilter !== 'ALL' && p.role !== roleFilter) return false;
+        if (q && !`${p.firstName} ${p.lastName} ${p.clubName}`.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.value - a.value);
+  }, [players, roleFilter, searchQuery]);
+
+  const playerMap = useMemo(() => {
+    const m = new Map<string, Player>();
+    for (const p of players) m.set(p.id, p);
+    return m;
+  }, [players]);
+
+  const teamMap = useMemo(() => {
+    const m = new Map<string, Team>();
+    for (const t of teams) m.set(t.id, t);
+    return m;
+  }, [teams]);
+
+  // Refresh bid history for currently expanded auction when bidCount changes
+  useEffect(() => {
+    if (!league || !expandedHistoryId) return;
+    const current = auctions.find((a) => a.id === expandedHistoryId);
+    if (!current) return;
+    let cancelled = false;
+    setLoadingHistoryId(expandedHistoryId);
+    void loadAuctionBids(league.id, expandedHistoryId)
+      .then((rows) => {
+        if (!cancelled) {
+          setBidHistory((prev) => ({ ...prev, [expandedHistoryId]: rows }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoadingHistoryId(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [league, expandedHistoryId, auctions]);
+
+  if (!league) {
+    return (
+      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#4A6797] shadow-xs">
+        Seleziona o crea una lega per accedere al mercato ad asta.
+      </div>
+    );
+  }
+
+  const openNewAuctionModal = (preselectedPlayer?: Player) => {
+    setError('');
+    setAuctionSearch('');
+    const chosen = preselectedPlayer ?? freeAgentsAll.find((p) => !openAuctionPlayerIds.has(p.id));
+    setAuctionPlayerId(chosen?.id ?? '');
+    setAuctionBasePrice(chosen ? Math.max(1, chosen.value) : 1);
+    setAuctionMinIncrement(1);
+    setAuctionDuration(15);
+    setAuctionNote('');
+    setNewAuctionOpen(true);
+  };
+
+  const handleCreateAuction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const player = players.find((p) => p.id === auctionPlayerId);
+    if (!player) {
+      setError('Seleziona un calciatore svincolato per aprire l’asta.');
+      return;
+    }
+    if (openAuctionPlayerIds.has(player.id)) {
+      setError('Esiste già un’asta attiva per questo calciatore.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      await createAuction(league.id, user.uid, {
+        player,
+        basePrice: auctionBasePrice,
+        minIncrement: auctionMinIncrement,
+        durationMinutes: auctionDuration,
+        note: auctionNote,
+      });
+      setNewAuctionOpen(false);
+      setTab('auctions');
+      showToast(`Asta aperta per ${player.firstName} ${player.lastName} da ${auctionBasePrice} cr.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Impossibile aprire l’asta.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const getSelectedBidTeam = (auctionId: string): Team | undefined => {
+    const selectedId = bidTeams[auctionId];
+    if (selectedId) {
+      const found = myTeams.find((t) => t.id === selectedId);
+      if (found) return found;
+    }
+    return myTeams[0];
+  };
+
+  const getBidInputValue = (auction: Auction): string => {
+    const raw = bidAmounts[auction.id];
+    const minReq = getMinRequiredBid(auction);
+    if (raw === undefined) return String(minReq);
+    return raw;
+  };
+
+  const adjustBidAmount = (auction: Auction, delta: number) => {
+    const minReq = getMinRequiredBid(auction);
+    const currentVal = Number(bidAmounts[auction.id]);
+    const base = Number.isFinite(currentVal) && currentVal >= minReq ? currentVal : (auction.bidCount === 0 ? auction.basePrice : auction.currentBid);
+    const next = Math.max(minReq, Math.round((base + delta) * 100) / 100);
+    setBidAmounts((prev) => ({ ...prev, [auction.id]: String(next) }));
+  };
+
+  const handlePlaceBid = async (auction: Auction) => {
+    const team = getSelectedBidTeam(auction.id);
+    if (!team) {
+      setError('Crea o seleziona prima una squadra per fare offerte.');
+      return;
+    }
+    const minReq = getMinRequiredBid(auction);
+    const raw = Number(getBidInputValue(auction));
+    if (!Number.isFinite(raw) || raw < minReq) {
+      setError(`Offerta minima richiesta per ${auction.playerName}: ${minReq} cr.`);
+      return;
+    }
+
+    const otherCommitted = Math.max(
+      0,
+      (committedCreditsByTeam[team.id] ?? 0) -
+        (auction.highestBidderTeamId === team.id ? auction.currentBid : 0),
+    );
+
+    setBusyAuctionId(auction.id);
+    setError('');
+    try {
+      const res = await placeAuctionBid(league.id, user.uid, auction.id, team, raw, otherCommitted);
+      const nextMin = Math.round((res.nextBid + auction.minIncrement) * 100) / 100;
+      setBidAmounts((prev) => ({ ...prev, [auction.id]: String(nextMin) }));
+      showToast(
+        `${team.name} in testa per ${auction.playerName} a ${res.nextBid} cr${res.extended ? ' (+30s anti-snipe)' : ''}.`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Rilancio non riuscito.');
+    } finally {
+      setBusyAuctionId(null);
+    }
+  };
+
+  const handleConfirmAuctionAction = async () => {
+    if (!confirmAuction) return;
+    const { auction, action } = confirmAuction;
+    setBusyAuctionId(auction.id);
+    setError('');
+    try {
+      if (action === 'award') {
+        const result = await closeAndAwardAuction(league, user.uid, auction);
+        showToast(
+          result === 'awarded'
+            ? `${auction.playerName} aggiudicato a ${auction.highestBidderTeamName} per ${auction.currentBid} cr!`
+            : `Asta per ${auction.playerName} chiusa senza offerte.`,
+        );
+      } else {
+        await cancelAuction(league.id, auction.id);
+        showToast(`Asta per ${auction.playerName} annullata.`);
+      }
+      setConfirmAuction(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Operazione sull’asta non riuscita.');
+    } finally {
+      setBusyAuctionId(null);
+    }
+  };
+
+  const toggleHistory = (auctionId: string) => {
+    setExpandedHistoryId((prev) => (prev === auctionId ? null : auctionId));
+  };
+
+  // Legacy direct operations
+  const openBuy = (p: Player) => {
+    setSelectedPlayer(p);
+    setActionMode('buy');
+    setTargetTeamId(myTeams[0]?.id ?? '');
+    setPrice(p.value);
+    setNote('Assegnazione diretta dal mercato');
+    setError('');
+  };
+
+  const openSell = (p: Player) => {
+    setSelectedPlayer(p);
+    setActionMode('sell');
+    setPrice(p.value);
+    setNote('Cessione sul mercato');
+    setError('');
+  };
+
+  const openTransfer = (p: Player) => {
+    const others = teams.filter((t) => t.id !== p.teamId);
+    setSelectedPlayer(p);
+    setActionMode('transfer');
+    setTargetTeamId(others[0]?.id ?? '');
+    setPrice(p.value);
+    setNote('Trasferimento tra squadre');
+    setError('');
+  };
+
+  const handleConfirmLegacy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedPlayer || !actionMode) return;
+    setSaving(true);
+    setError('');
+    try {
+      if (actionMode === 'buy') {
+        const toTeam = teams.find((t) => t.id === targetTeamId);
+        if (!toTeam) throw new Error('Seleziona una squadra acquirente.');
+        await executeMarketBuy(league.id, user.uid, selectedPlayer, toTeam, price, note, league.benchSize);
+        showToast(`${selectedPlayer.firstName} ${selectedPlayer.lastName} assegnato a ${toTeam.name}.`);
+      } else if (actionMode === 'sell') {
+        const fromTeam = teams.find((t) => t.id === selectedPlayer.teamId);
+        if (!fromTeam) throw new Error('Squadra di appartenenza non trovata.');
+        await executeMarketSell(league.id, user.uid, selectedPlayer, fromTeam, price, note);
+        showToast(`${selectedPlayer.firstName} ${selectedPlayer.lastName} svincolato da ${fromTeam.name}.`);
+      } else {
+        const fromTeam = teams.find((t) => t.id === selectedPlayer.teamId);
+        const toTeam = teams.find((t) => t.id === targetTeamId);
+        if (!fromTeam || !toTeam) throw new Error('Seleziona squadre valide per il trasferimento.');
+        await executeMarketTransfer(league.id, user.uid, selectedPlayer, fromTeam, toTeam, price, note, league.benchSize);
+        showToast(`${selectedPlayer.firstName} ${selectedPlayer.lastName} trasferito a ${toTeam.name}.`);
+      }
+      setActionMode(null);
+      setSelectedPlayer(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Operazione non riuscita.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const selectedModalPlayer = players.find((p) => p.id === auctionPlayerId);
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display font-bold text-2xl text-[#0B2F6B] flex items-center gap-2.5">
+            <Gavel className="w-6 h-6 text-[#0EA5E9]" />
+            <span>Mercato ad Asta</span>
+          </h2>
+          <p className="text-sm text-[#4A6797] mt-1">
+            Aste in tempo reale con base d’asta, rilancio minimo e offerte variabili. Anti-snipe automatico negli ultimi 20 secondi.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={freeAgentsAll.length === 0}
+          onClick={() => openNewAuctionModal()}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0B3B8C] to-[#1256C9] hover:from-[#0A2F73] hover:to-[#0B3B8C] disabled:opacity-45 text-white text-sm font-semibold shadow-sm cursor-pointer transition-all"
+        >
+          <Plus className="w-4 h-4" />
+          Nuova asta
+        </button>
+      </div>
+
+      {/* Team credits strip with committed auction amounts */}
+      {teams.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+          {teams.slice(0, 8).map((t) => {
+            const committed = committedCreditsByTeam[t.id] ?? 0;
+            const available = Math.max(0, Math.round((t.credits - committed) * 100) / 100);
+            return (
+              <div
+                key={t.id}
+                className="p-3.5 rounded-xl bg-white border border-sky-200 flex items-center gap-3 shadow-xs"
+              >
+                <TeamCrest
+                  crestKey={t.crestKey}
+                  primaryColor={t.primaryColor}
+                  secondaryColor={t.secondaryColor}
+                  label={t.shortName}
+                  size="sm"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-semibold text-[#0B2F6B] truncate">{t.name}</div>
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                    <span className="font-mono text-sm font-bold text-[#0EA5E9] tabular-nums">
+                      {t.credits} cr
+                    </span>
+                    {committed > 0 && (
+                      <span className="text-[10px] font-mono text-amber-600 font-semibold tabular-nums">
+                        ({available} lib.)
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {feedback && (
+        <div className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+          {feedback}
+        </div>
+      )}
+      {error && (
+        <div className="px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {/* Navigation tabs + Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 bg-white border border-sky-200 rounded-lg shadow-xs overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setTab('auctions')}
+            className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+              tab === 'auctions' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+            }`}
+          >
+            <Gavel className="w-3.5 h-3.5" />
+            Aste live ({openAuctions.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('free')}
+            className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              tab === 'free' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+            }`}
+          >
+            Svincolati ({freeAgentsAll.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('rosters')}
+            className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              tab === 'rosters' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+            }`}
+          >
+            Nelle squadre ({players.filter((p) => p.teamId !== '').length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('history')}
+            className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              tab === 'history' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+            }`}
+          >
+            Storico ({transfers.length})
+          </button>
+        </div>
+
+        {tab !== 'history' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#5574A6] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Cerca nome o club..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-8 pr-3 py-1.5 w-44 sm:w-52 bg-white border border-sky-200 rounded-lg text-xs text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+            <div className="flex items-center gap-1 p-1 bg-white border border-sky-200 rounded-lg overflow-x-auto shadow-xs">
+              {(['ALL', FutsalRole.POR, FutsalRole.ULT, FutsalRole.LAT, FutsalRole.PIV, FutsalRole.UNI] as const).map(
+                (r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => setRoleFilter(r)}
+                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
+                      roleFilter === r ? 'bg-[#0EA5E9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                    }`}
+                  >
+                    {r === 'ALL' ? 'Tutti' : r}
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* TAB: LIVE AUCTIONS */}
+      {tab === 'auctions' && (
+        <div className="space-y-6">
+          {filteredOpenAuctions.length === 0 ? (
+            <div className="p-10 rounded-2xl bg-white border border-sky-200 text-center space-y-3 shadow-xs">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EEF6FF] border border-sky-200 flex items-center justify-center text-[#0B3B8C]">
+                <Gavel className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="font-display font-bold text-base text-[#0B2F6B]">
+                  Nessuna asta attiva in questo momento
+                </h3>
+                <p className="text-xs text-[#5574A6] mt-1 max-w-md mx-auto">
+                  Apri una nuova asta scegliendo un calciatore svincolato, il prezzo di partenza, il rilancio minimo e la durata.
+                </p>
+              </div>
+              {freeAgentsAll.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => openNewAuctionModal()}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Apri la prima asta
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {filteredOpenAuctions.map((auction) => {
+                const player = playerMap.get(auction.playerId);
+                const leadingTeam = auction.highestBidderTeamId
+                  ? teamMap.get(auction.highestBidderTeamId)
+                  : undefined;
+                const remainingMs = auction.endsAtMs - nowMs;
+                const isExpired = remainingMs <= 0;
+                const isUrgent = !isExpired && remainingMs < 30000;
+                const minRequired = getMinRequiredBid(auction);
+                const selectedTeam = getSelectedBidTeam(auction.id);
+                const committedOther = selectedTeam
+                  ? Math.max(
+                      0,
+                      (committedCreditsByTeam[selectedTeam.id] ?? 0) -
+                        (auction.highestBidderTeamId === selectedTeam.id ? auction.currentBid : 0),
+                    )
+                  : 0;
+                const effectiveAvailable = selectedTeam
+                  ? Math.max(0, Math.round((selectedTeam.credits - committedOther) * 100) / 100)
+                  : 0;
+                const isWinnerOwner = Boolean(
+                  auction.highestBidderTeamId &&
+                    leadingTeam &&
+                    leadingTeam.ownerId === user.uid,
+                );
+                const canAward =
+                  auction.bidCount > 0 && (isAdmin || isWinnerOwner);
+                const canCancel = isAdmin || auction.createdBy === user.uid;
+                const isExpanded = expandedHistoryId === auction.id;
+                const historyRows = bidHistory[auction.id] ?? [];
+                const isBusy = busyAuctionId === auction.id;
+
+                return (
+                  <div
+                    key={auction.id}
+                    className={`rounded-2xl bg-white border overflow-hidden shadow-xs flex flex-col transition-all ${
+                      isExpired
+                        ? 'border-amber-300 ring-1 ring-amber-200'
+                        : isUrgent
+                        ? 'border-red-300 ring-1 ring-red-200'
+                        : 'border-sky-200'
+                    }`}
+                  >
+                    {/* Card top header */}
+                    <div className="p-4 sm:p-5 bg-gradient-to-br from-[#F4F9FF] to-white border-b border-sky-100 flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <PlayerAvatar
+                          firstName={player?.firstName ?? auction.playerName.split(' ')[0] ?? ''}
+                          lastName={
+                            player?.lastName ??
+                            auction.playerName.split(' ').slice(1).join(' ')
+                          }
+                          shirtNumber={player?.shirtNumber ?? 0}
+                          role={auction.playerRole}
+                          photoUrl={player?.photoUrl ?? ''}
+                          accentColor={player?.avatarAccent ?? FUTSAL_ROLE_COLORS[auction.playerRole]}
+                          size="md"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-display font-bold text-base text-[#0B2F6B] truncate">
+                            {auction.playerName}
+                          </div>
+                          <div className="flex items-center gap-2 text-xs text-[#5574A6] mt-0.5 flex-wrap">
+                            <span
+                              className="font-mono font-bold px-1.5 py-0.5 rounded text-[10px] text-white"
+                              style={{ backgroundColor: FUTSAL_ROLE_COLORS[auction.playerRole] }}
+                            >
+                              {auction.playerRole}
+                            </span>
+                            <span className="font-mono font-semibold text-[#0B3B8C]">
+                              OVR {auction.playerOverall}
+                            </span>
+                            <span className="truncate">· {auction.playerClub || 'Svincolato'}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs font-bold tabular-nums border ${
+                          isExpired
+                            ? 'bg-amber-50 border-amber-300 text-amber-700'
+                            : isUrgent
+                            ? 'bg-red-50 border-red-300 text-red-600 animate-pulse'
+                            : 'bg-[#EEF6FF] border-sky-200 text-[#0B3B8C]'
+                        }`}
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        {formatCountdown(auction.endsAtMs, nowMs)}
+                      </div>
+                    </div>
+
+                    {/* Price & Leader grid */}
+                    <div className="p-4 sm:p-5 space-y-4 flex-1 flex flex-col">
+                      <div className="grid grid-cols-3 gap-2.5">
+                        <div className="p-2.5 rounded-xl bg-[#F4F9FF] border border-sky-100">
+                          <div className="text-[10px] font-semibold text-[#5574A6] uppercase tracking-wider">
+                            Base
+                          </div>
+                          <div className="font-mono font-bold text-sm text-[#0B2F6B] tabular-nums mt-0.5">
+                            {auction.basePrice} cr
+                          </div>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-[#F4F9FF] border border-sky-100">
+                          <div className="text-[10px] font-semibold text-[#5574A6] uppercase tracking-wider">
+                            Rilancio min.
+                          </div>
+                          <div className="font-mono font-bold text-sm text-[#0B2F6B] tabular-nums mt-0.5">
+                            +{auction.minIncrement} cr
+                          </div>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-gradient-to-br from-[#0B3B8C] to-[#1256C9] text-white">
+                          <div className="text-[10px] font-semibold text-sky-200 uppercase tracking-wider">
+                            {auction.bidCount === 0 ? 'Attuale' : `${auction.bidCount} ${auction.bidCount === 1 ? 'rilancio' : 'rilanci'}`}
+                          </div>
+                          <div className="font-mono font-bold text-sm tabular-nums mt-0.5">
+                            {auction.bidCount === 0 ? 'Nessuna' : `${auction.currentBid} cr`}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Current leader banner */}
+                      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F7FBFF] border border-sky-100 text-xs">
+                        {auction.bidCount > 0 && auction.highestBidderTeamName ? (
+                          <div className="flex items-center gap-2 min-w-0">
+                            {leadingTeam && (
+                              <TeamCrest
+                                crestKey={leadingTeam.crestKey}
+                                primaryColor={leadingTeam.primaryColor}
+                                secondaryColor={leadingTeam.secondaryColor}
+                                label={leadingTeam.shortName}
+                                size="xs"
+                              />
+                            )}
+                            <span className="text-[#5574A6]">In testa:</span>
+                            <span className="font-semibold text-[#0B2F6B] truncate">
+                              {auction.highestBidderTeamName}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-[#5574A6]">
+                            Ancora nessuna offerta — prima puntata da{' '}
+                            <strong className="font-mono text-[#0B3B8C]">{auction.basePrice} cr</strong>
+                          </span>
+                        )}
+                      </div>
+
+                      {auction.note && (
+                        <p className="text-xs text-[#4A6797] italic bg-sky-50/60 px-3 py-1.5 rounded-lg border border-sky-100">
+                          “{auction.note}”
+                        </p>
+                      )}
+
+                      {/* Bidding controls */}
+                      {!isExpired && myTeams.length > 0 && (
+                        <div className="space-y-2.5 pt-1">
+                          {myTeams.length > 1 && (
+                            <select
+                              value={selectedTeam?.id ?? ''}
+                              onChange={(e) =>
+                                setBidTeams((prev) => ({ ...prev, [auction.id]: e.target.value }))
+                              }
+                              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs font-medium text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+                            >
+                              {myTeams.map((t) => {
+                                const cOther = Math.max(
+                                  0,
+                                  (committedCreditsByTeam[t.id] ?? 0) -
+                                    (auction.highestBidderTeamId === t.id ? auction.currentBid : 0),
+                                );
+                                const avail = Math.max(0, Math.round((t.credits - cOther) * 100) / 100);
+                                return (
+                                  <option key={t.id} value={t.id}>
+                                    {t.name} (disp. {avail} cr)
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          )}
+
+                          <div className="flex items-stretch gap-2">
+                            <input
+                              type="number"
+                              min={minRequired}
+                              max={50000}
+                              step="any"
+                              value={getBidInputValue(auction)}
+                              onChange={(e) =>
+                                setBidAmounts((prev) => ({ ...prev, [auction.id]: e.target.value }))
+                              }
+                              className="w-28 sm:w-32 bg-[#F4F9FF] border border-sky-300 rounded-lg px-3 py-2 font-mono text-sm font-bold text-[#0B2F6B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                              aria-label="Importo rilancio"
+                            />
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => void handlePlaceBid(auction)}
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer transition-colors"
+                            >
+                              <Gavel className="w-4 h-4" />
+                              {isBusy ? 'Invio...' : 'Rilancia'}
+                            </button>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setBidAmounts((prev) => ({
+                                    ...prev,
+                                    [auction.id]: String(minRequired),
+                                  }))
+                                }
+                                className="px-2 py-1 rounded bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 font-mono text-[11px] font-semibold text-[#0B3B8C] cursor-pointer"
+                              >
+                                +{auction.bidCount === 0 ? 'base' : auction.minIncrement}
+                              </button>
+                              {[5, 10, 20].map((inc) => (
+                                <button
+                                  key={inc}
+                                  type="button"
+                                  onClick={() => adjustBidAmount(auction, inc)}
+                                  className="px-2 py-1 rounded bg-white hover:bg-sky-50 border border-sky-200 font-mono text-[11px] font-semibold text-[#4A6797] cursor-pointer"
+                                >
+                                  +{inc}
+                                </button>
+                              ))}
+                            </div>
+                            <span className="text-[10px] font-mono text-[#5574A6] tabular-nums">
+                              Min {minRequired} · Disp {effectiveAvailable} cr
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {isExpired && (
+                        <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                          {auction.bidCount > 0 ? (
+                            <>
+                              Tempo scaduto.{' '}
+                              {canAward
+                                ? 'Premi “Aggiudica ora” per completare il trasferimento e scalare i crediti.'
+                                : `In attesa di aggiudicazione per ${auction.highestBidderTeamName}.`}
+                            </>
+                          ) : (
+                            'Tempo scaduto senza offerte. Puoi chiudere o annullare questa asta.'
+                          )}
+                        </div>
+                      )}
+
+                      {/* Footer action row */}
+                      <div className="mt-auto pt-3 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleHistory(auction.id)}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A6797] hover:text-[#0B3B8C] cursor-pointer"
+                        >
+                          <History className="w-3.5 h-3.5" />
+                          Storico rilanci
+                          {isExpanded ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+
+                        <div className="flex items-center gap-2">
+                          {canAward && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => setConfirmAuction({ auction, action: 'award' })}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                            >
+                              <Trophy className="w-3.5 h-3.5" />
+                              {isExpired ? 'Aggiudica ora' : 'Aggiudica'}
+                            </button>
+                          )}
+                          {canCancel && (
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() => setConfirmAuction({ auction, action: 'cancel' })}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold cursor-pointer"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              Annulla
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Expandable bid history */}
+                      {isExpanded && (
+                        <div className="rounded-xl bg-[#F4F9FF] border border-sky-100 p-3 space-y-1.5 max-h-48 overflow-y-auto">
+                          {loadingHistoryId === auction.id ? (
+                            <div className="text-xs text-[#5574A6] text-center py-2">
+                              Caricamento storico offerte...
+                            </div>
+                          ) : historyRows.length === 0 ? (
+                            <div className="text-xs text-[#5574A6] text-center py-2">
+                              Nessun rilancio registrato.
+                            </div>
+                          ) : (
+                            historyRows.map((b, idx) => (
+                              <div
+                                key={b.id}
+                                className="flex items-center justify-between gap-2 text-xs py-1 border-b border-sky-100/80 last:border-0"
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span
+                                    className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                                      idx === 0
+                                        ? 'bg-[#0B3B8C] text-white'
+                                        : 'bg-white text-[#5574A6] border border-sky-200'
+                                    }`}
+                                  >
+                                    #{historyRows.length - idx}
+                                  </span>
+                                  <span className="font-semibold text-[#0B2F6B] truncate">
+                                    {b.teamName}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2.5 shrink-0">
+                                  <span className="font-mono font-bold text-[#0EA5E9] tabular-nums">
+                                    {b.amount} cr
+                                  </span>
+                                  <span className="text-[10px] text-[#5574A6]">
+                                    {formatTimestamp(b.createdAt)}
+                                  </span>
+                                </div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Closed / cancelled auctions */}
+          {finishedAuctions.length > 0 && (
+            <div className="rounded-xl bg-white border border-sky-200 overflow-hidden shadow-xs">
+              <button
+                type="button"
+                onClick={() => setShowClosedAuctions((v) => !v)}
+                className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#F7FBFF] cursor-pointer"
+              >
+                <span className="font-display font-bold text-sm text-[#0B2F6B]">
+                  Aste concluse e annullate ({finishedAuctions.length})
+                </span>
+                {showClosedAuctions ? (
+                  <ChevronUp className="w-4 h-4 text-[#5574A6]" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[#5574A6]" />
+                )}
+              </button>
+              {showClosedAuctions && (
+                <div className="divide-y divide-sky-100 border-t border-sky-100">
+                  {finishedAuctions.map((a) => (
+                    <div
+                      key={a.id}
+                      className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-semibold text-[#0B2F6B]">{a.playerName}</span>
+                        <span className="text-[#5574A6] ml-2">
+                          {a.playerRole} · Base {a.basePrice} cr · {a.bidCount} rilanci
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        {a.status === 'closed' ? (
+                          <>
+                            <span className="text-[#4A6797]">
+                              Vinta da <strong className="text-[#0B2F6B]">{a.highestBidderTeamName}</strong>
+                            </span>
+                            <span className="font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded tabular-nums">
+                              {a.currentBid} cr
+                            </span>
+                          </>
+                        ) : (
+                          <span className="font-semibold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded">
+                            Annullata
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: FREE AGENTS */}
+      {tab === 'free' && (
+        <div className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
+          {freeAgents.length === 0 ? (
+            <div className="p-10 text-center text-sm text-[#5574A6]">
+              Nessun calciatore svincolato trovato.
+            </div>
+          ) : (
+            <div className="divide-y divide-sky-100">
+              {freeAgents.map((p) => {
+                const inAuction = openAuctionPlayerIds.has(p.id);
+                return (
+                  <div
+                    key={p.id}
+                    className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7FBFF] transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <PlayerAvatar
+                        firstName={p.firstName}
+                        lastName={p.lastName}
+                        shirtNumber={p.shirtNumber}
+                        role={p.role}
+                        photoUrl={p.photoUrl}
+                        accentColor={p.avatarAccent}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-[#0B2F6B] truncate">
+                          {p.firstName} {p.lastName}
+                        </div>
+                        <div className="text-xs text-[#5574A6]">
+                          <span
+                            className="font-mono font-semibold"
+                            style={{ color: FUTSAL_ROLE_COLORS[p.role] }}
+                          >
+                            {p.role}
+                          </span>{' '}
+                          · OVR {p.overall} · {p.clubName}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="font-mono font-bold text-sm text-[#0B3B8C] tabular-nums mr-1">
+                        {p.value} cr
+                      </span>
+                      {inAuction ? (
+                        <button
+                          type="button"
+                          onClick={() => setTab('auctions')}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold cursor-pointer"
+                        >
+                          <Gavel className="w-3.5 h-3.5" />
+                          In asta
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openNewAuctionModal(p)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          <Gavel className="w-3.5 h-3.5" />
+                          Apri asta
+                        </button>
+                      )}
+                      {isAdmin && myTeams.length > 0 && !inAuction && (
+                        <button
+                          type="button"
+                          onClick={() => openBuy(p)}
+                          className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-[#F0F7FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
+                          title="Assegna direttamente senza asta"
+                        >
+                          <ShoppingBag className="w-3.5 h-3.5" />
+                          Assegna
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: OWNED PLAYERS */}
+      {tab === 'rosters' && (
+        <div className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
+          {ownedPlayers.length === 0 ? (
+            <div className="p-10 text-center text-sm text-[#5574A6]">
+              Nessun calciatore attualmente assegnato a una squadra.
+            </div>
+          ) : (
+            <div className="divide-y divide-sky-100">
+              {ownedPlayers.map((p) => {
+                const ownerTeam = teams.find((t) => t.id === p.teamId);
+                const canSell = Boolean(ownerTeam && (isAdmin || ownerTeam.ownerId === user.uid));
+                return (
+                  <div
+                    key={p.id}
+                    className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7FBFF] transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <PlayerAvatar
+                        firstName={p.firstName}
+                        lastName={p.lastName}
+                        shirtNumber={p.shirtNumber}
+                        role={p.role}
+                        photoUrl={p.photoUrl}
+                        accentColor={p.avatarAccent}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm text-[#0B2F6B] truncate">
+                          {p.firstName} {p.lastName}
+                        </div>
+                        <div className="text-xs text-[#5574A6]">
+                          <span
+                            className="font-mono font-semibold"
+                            style={{ color: FUTSAL_ROLE_COLORS[p.role] }}
+                          >
+                            {p.role}
+                          </span>{' '}
+                          · {ownerTeam?.name ?? 'Squadra'} · {p.value} cr
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {isAdmin && teams.length >= 2 && (
+                        <button
+                          type="button"
+                          onClick={() => openTransfer(p)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F0F7FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
+                        >
+                          <ArrowLeftRight className="w-3.5 h-3.5 text-[#0EA5E9]" />
+                          Trasferisci
+                        </button>
+                      )}
+                      {canSell && (
+                        <button
+                          type="button"
+                          onClick={() => openSell(p)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold cursor-pointer"
+                        >
+                          <Tag className="w-3.5 h-3.5" />
+                          Svincola
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB: TRANSFER HISTORY */}
+      {tab === 'history' && (
+        <div className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
+          {transfers.length === 0 ? (
+            <div className="p-10 text-center text-sm text-[#5574A6]">
+              Nessuna operazione di mercato registrata finora.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-[#F4F9FF] text-[11px] font-semibold text-[#5574A6] border-b border-sky-100">
+                    <th className="py-3 pl-5 pr-2 text-left">Tipo</th>
+                    <th className="py-3 px-2 text-left">Calciatore</th>
+                    <th className="py-3 px-2 text-left">Da</th>
+                    <th className="py-3 px-2 text-left">A</th>
+                    <th className="py-3 px-2 text-right">Importo</th>
+                    <th className="py-3 pl-2 pr-5 text-right">Data</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-sky-100">
+                  {transfers.map((tr) => (
+                    <tr key={tr.id} className="hover:bg-[#F7FBFF]">
+                      <td className="py-3 pl-5 pr-2 text-xs font-semibold">
+                        <span
+                          className={
+                            tr.type === 'buy'
+                              ? 'text-emerald-700'
+                              : tr.type === 'sell'
+                              ? 'text-amber-700'
+                              : 'text-[#0EA5E9]'
+                          }
+                        >
+                          {tr.type === 'buy' ? 'Acquisto' : tr.type === 'sell' ? 'Cessione' : 'Scambio'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-2">
+                        <div className="font-semibold text-[#0B2F6B]">{tr.playerName}</div>
+                        {tr.note && <div className="text-[11px] text-[#5574A6]">{tr.note}</div>}
+                      </td>
+                      <td className="py-3 px-2 text-xs text-[#5574A6]">{tr.fromTeamName}</td>
+                      <td className="py-3 px-2 text-xs text-[#2D4A7C]">{tr.toTeamName}</td>
+                      <td className="py-3 px-2 text-right font-mono text-xs font-bold text-[#0B3B8C] tabular-nums">
+                        {tr.amount} cr
+                      </td>
+                      <td className="py-3 pl-2 pr-5 text-right text-xs text-[#5574A6]">
+                        {formatTimestamp(tr.createdAt)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODAL: Create New Auction */}
+      <Modal
+        open={newAuctionOpen}
+        onClose={() => setNewAuctionOpen(false)}
+        title="Apri nuova asta a prezzo variabile"
+        subtitle="Scegli lo svincolato, personalizza base d’asta, rilancio minimo e durata."
+        size="md"
+      >
+        <form onSubmit={handleCreateAuction} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              Cerca svincolato
+            </label>
+            <input
+              type="text"
+              placeholder="Filtra per nome, ruolo o club..."
+              value={auctionSearch}
+              onChange={(e) => setAuctionSearch(e.target.value)}
+              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs text-[#0B2A5B] mb-2 focus:outline-none focus:border-[#0EA5E9]"
+            />
+            <select
+              required
+              value={auctionPlayerId}
+              onChange={(e) => {
+                const id = e.target.value;
+                setAuctionPlayerId(id);
+                const pl = players.find((p) => p.id === id);
+                if (pl) setAuctionBasePrice(Math.max(1, pl.value));
+              }}
+              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+            >
+              {auctionableFreeAgents.length === 0 ? (
+                <option value="">Nessun svincolato disponibile</option>
+              ) : (
+                auctionableFreeAgents.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.firstName} {p.lastName} · {p.role} · OVR {p.overall} ({p.value} cr)
+                  </option>
+                ))
+              )}
+            </select>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+                Prezzo base (cr)
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                max={50000}
+                step="any"
+                value={auctionBasePrice}
+                onChange={(e) => setAuctionBasePrice(Number(e.target.value))}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+              />
+              <div className="flex items-center gap-1.5 mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => setAuctionBasePrice(1)}
+                  className="px-2 py-0.5 rounded bg-[#EEF6FF] border border-sky-200 text-[10px] font-semibold text-[#0B3B8C] cursor-pointer"
+                >
+                  Asta da 1 cr
+                </button>
+                {selectedModalPlayer && (
+                  <button
+                    type="button"
+                    onClick={() => setAuctionBasePrice(Math.max(1, selectedModalPlayer.value))}
+                    className="px-2 py-0.5 rounded bg-[#EEF6FF] border border-sky-200 text-[10px] font-semibold text-[#0B3B8C] cursor-pointer"
+                  >
+                    Valore ({selectedModalPlayer.value} cr)
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+                Rilancio minimo (cr)
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                max={1000}
+                step="any"
+                value={auctionMinIncrement}
+                onChange={(e) => setAuctionMinIncrement(Number(e.target.value))}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+              />
+              <div className="flex items-center gap-1.5 mt-1.5">
+                {[1, 2, 5, 10].map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setAuctionMinIncrement(v)}
+                    className={`px-2 py-0.5 rounded border text-[10px] font-mono font-semibold cursor-pointer ${
+                      auctionMinIncrement === v
+                        ? 'bg-[#1256C9] border-[#1256C9] text-white'
+                        : 'bg-[#EEF6FF] border-sky-200 text-[#0B3B8C]'
+                    }`}
+                  >
+                    +{v}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+                Durata asta
+              </label>
+              <select
+                value={auctionDuration}
+                onChange={(e) => setAuctionDuration(Number(e.target.value))}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+              >
+                {DURATION_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+                Nota (opzionale)
+              </label>
+              <input
+                type="text"
+                maxLength={200}
+                placeholder="Es. Asta lampo serale"
+                value={auctionNote}
+                onChange={(e) => setAuctionNote(e.target.value)}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+            <button
+              type="button"
+              onClick={() => setNewAuctionOpen(false)}
+              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+            >
+              Annulla
+            </button>
+            <button
+              type="submit"
+              disabled={saving || !auctionPlayerId}
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+            >
+              <Gavel className="w-4 h-4" />
+              {saving ? 'Apertura...' : 'Avvia asta'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* MODAL: Confirm Award or Cancel Auction */}
+      <Modal
+        open={Boolean(confirmAuction)}
+        onClose={() => setConfirmAuction(null)}
+        title={
+          confirmAuction?.action === 'award'
+            ? 'Conferma aggiudicazione asta'
+            : 'Annulla asta'
+        }
+        subtitle={confirmAuction?.auction.playerName ?? ''}
+        size="sm"
+      >
+        {confirmAuction && (
+          <div className="space-y-4">
+            {confirmAuction.action === 'award' ? (
+              <p className="text-sm text-[#2D4A7C] leading-relaxed">
+                Confermi di assegnare <strong>{confirmAuction.auction.playerName}</strong> a{' '}
+                <strong>{confirmAuction.auction.highestBidderTeamName}</strong> per{' '}
+                <strong className="font-mono text-[#0B3B8C]">
+                  {confirmAuction.auction.currentBid} cr
+                </strong>
+                ? I crediti verranno scalati automaticamente e l’operazione verrà registrata nello storico.
+              </p>
+            ) : (
+              <p className="text-sm text-[#2D4A7C] leading-relaxed">
+                Vuoi annullare l’asta per <strong>{confirmAuction.auction.playerName}</strong>?
+                Nessun credito verrà scalato alle squadre partecipanti.
+              </p>
+            )}
+            <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+              <button
+                type="button"
+                onClick={() => setConfirmAuction(null)}
+                className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              >
+                Indietro
+              </button>
+              <button
+                type="button"
+                disabled={busyAuctionId === confirmAuction.auction.id}
+                onClick={() => void handleConfirmAuctionAction()}
+                className={`px-5 py-2 rounded-lg text-white text-sm font-semibold disabled:opacity-50 cursor-pointer ${
+                  confirmAuction.action === 'award'
+                    ? 'bg-emerald-600 hover:bg-emerald-700'
+                    : 'bg-red-600 hover:bg-red-700'
+                }`}
+              >
+                {busyAuctionId === confirmAuction.auction.id
+                  ? 'Elaborazione...'
+                  : confirmAuction.action === 'award'
+                  ? 'Conferma e aggiudica'
+                  : 'Annulla asta'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* MODAL: Direct Buy / Sell / Transfer */}
+      <Modal
+        open={Boolean(actionMode && selectedPlayer)}
+        onClose={() => setActionMode(null)}
+        title={
+          actionMode === 'buy'
+            ? 'Assegna calciatore'
+            : actionMode === 'sell'
+            ? 'Svincola calciatore'
+            : 'Trasferisci tra squadre'
+        }
+        subtitle={
+          selectedPlayer ? `${selectedPlayer.firstName} ${selectedPlayer.lastName} · ${selectedPlayer.role}` : ''
+        }
+        size="sm"
+      >
+        <form onSubmit={handleConfirmLegacy} className="space-y-4">
+          {actionMode !== 'sell' && (
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+                Squadra di destinazione
+              </label>
+              <select
+                required
+                value={targetTeamId}
+                onChange={(e) => setTargetTeamId(e.target.value)}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+              >
+                {(actionMode === 'buy'
+                  ? myTeams
+                  : teams.filter((t) => t.id !== selectedPlayer?.teamId)
+                ).map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} ({t.credits} cr disponibili)
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              Prezzo in crediti
+            </label>
+            <input
+              type="number"
+              required
+              min={0}
+              max={50000}
+              value={price}
+              onChange={(e) => setPrice(Number(e.target.value))}
+              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              Nota operazione
+            </label>
+            <input
+              type="text"
+              maxLength={200}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+            />
+          </div>
+
+          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+            <button
+              type="button"
+              onClick={() => setActionMode(null)}
+              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+            >
+              Annulla
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+            >
+              {saving ? 'Elaborazione...' : 'Conferma operazione'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}

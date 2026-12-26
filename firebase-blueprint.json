@@ -1,0 +1,404 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Profilo privato dell'utente autenticato (contiene email PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "photoURL", "createdAt", "updatedAt"]
+    },
+    "UserDirectoryEntry": {
+      "title": "UserDirectoryEntry",
+      "description": "Dati pubblici non-PII dell'utente visibili ai partecipanti delle leghe.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "photoURL", "createdAt", "updatedAt"]
+    },
+    "LeagueInvite": {
+      "title": "LeagueInvite",
+      "description": "Indice di invito privato per accedere a una lega tramite codice.",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "leagueId", "leagueName", "ownerId", "createdAt"]
+    },
+    "League": {
+      "title": "League",
+      "description": "Lega privata di Fantacalcio Calcio a 5 (Futsal).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "primaryColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "secondaryColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "logoKey": { "type": "string", "maxLength": 300 },
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9\\-]+$" },
+        "maxParticipants": { "type": "integer" },
+        "initialCredits": { "type": "integer" },
+        "benchSize": { "type": "integer" },
+        "halfDurationMinutes": { "type": "integer" },
+        "doubleRoundRobin": { "type": "boolean" },
+        "scoringRules": { "type": "object" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "name", "description", "primaryColor", "secondaryColor", "logoKey",
+        "inviteCode", "maxParticipants", "initialCredits", "benchSize",
+        "halfDurationMinutes", "doubleRoundRobin", "scoringRules", "ownerId",
+        "memberUids", "createdAt", "updatedAt"
+      ]
+    },
+    "LeagueMember": {
+      "title": "LeagueMember",
+      "description": "Partecipante iscritto a una lega privata di Futsal.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["admin", "manager"] },
+        "inviteCode": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9\\-]+$" },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "inviteCode", "teamId", "joinedAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Squadra personalizzata di Calcio a 5 con formazione titolare da 5 giocatori e panchina.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "shortName": { "type": "string", "minLength": 2, "maxLength": 5 },
+        "crestKey": { "type": "string", "maxLength": 300 },
+        "primaryColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "secondaryColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "credits": { "type": "number" },
+        "formation": { "type": "string", "enum": ["1-2-1", "2-2", "3-1", "1-1-2", "2-1-1", "4-0", "custom"] },
+        "starterIds": { "type": "array" },
+        "benchIds": { "type": "array" },
+        "captainId": { "type": "string", "maxLength": 128 },
+        "slotX": { "type": "array" },
+        "slotY": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "leagueId", "ownerId", "name", "shortName", "crestKey",
+        "primaryColor", "secondaryColor", "credits", "formation",
+        "starterIds", "benchIds", "captainId", "slotX", "slotY",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "Calciatore di Futsal inventato con ruoli POR, ULT, LAT, PIV, UNI.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "age": { "type": "integer" },
+        "role": { "type": "string", "enum": ["POR", "ULT", "LAT", "PIV", "UNI"] },
+        "nationality": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "clubName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "value": { "type": "number" },
+        "overall": { "type": "integer" },
+        "shirtNumber": { "type": "integer" },
+        "photoUrl": { "type": "string", "maxLength": 300 },
+        "avatarAccent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "stats": { "type": "object" },
+        "attributes": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "leagueId", "createdBy", "firstName", "lastName", "age",
+        "role", "nationality", "clubName", "teamId", "value", "overall",
+        "shirtNumber", "photoUrl", "avatarAccent", "stats", "attributes",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "Transfer": {
+      "title": "Transfer",
+      "description": "Operazione registrata nello storico di mercato della lega.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 110 },
+        "type": { "type": "string", "enum": ["buy", "sell", "transfer"] },
+        "fromTeamId": { "type": "string", "maxLength": 128 },
+        "fromTeamName": { "type": "string", "maxLength": 80 },
+        "toTeamId": { "type": "string", "maxLength": 128 },
+        "toTeamName": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "executedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "leagueId", "playerId", "playerName", "type", "fromTeamId",
+        "fromTeamName", "toTeamId", "toTeamName", "amount", "note",
+        "executedBy", "createdAt"
+      ]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Partita di Calcio a 5 del calendario di andata/ritorno.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchday": { "type": "integer" },
+        "leg": { "type": "string", "enum": ["andata", "ritorno"] },
+        "homeTeamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "homeTeamName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "awayTeamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "awayTeamName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["scheduled", "played"] },
+        "halfDurationMinutes": { "type": "integer" },
+        "homeGoals": { "type": "integer" },
+        "awayGoals": { "type": "integer" },
+        "homeFantasyPoints": { "type": "number" },
+        "awayFantasyPoints": { "type": "number" },
+        "mvpPlayerId": { "type": "string", "maxLength": 128 },
+        "mvpPlayerName": { "type": "string", "maxLength": 110 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "playedAt": { "type": "string", "maxLength": 40 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "leagueId", "matchday", "leg", "homeTeamId", "homeTeamName",
+        "awayTeamId", "awayTeamName", "status", "halfDurationMinutes",
+        "homeGoals", "awayGoals", "homeFantasyPoints", "awayFantasyPoints",
+        "mvpPlayerId", "mvpPlayerName", "notes", "playedAt", "updatedBy",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "MatchPerformance": {
+      "title": "MatchPerformance",
+      "description": "Prestazione individuale Futsal di un giocatore in una partita.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 110 },
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["POR", "ULT", "LAT", "PIV", "UNI"] },
+        "started": { "type": "boolean" },
+        "subbedIn": { "type": "boolean" },
+        "subbedOut": { "type": "boolean" },
+        "minutesPlayed": { "type": "integer" },
+        "goals": { "type": "integer" },
+        "assists": { "type": "integer" },
+        "saves": { "type": "integer" },
+        "penaltiesSaved": { "type": "integer" },
+        "cleanSheet": { "type": "boolean" },
+        "goalsConceded": { "type": "integer" },
+        "yellowCards": { "type": "integer" },
+        "doubleYellowRed": { "type": "boolean" },
+        "redCards": { "type": "integer" },
+        "ownGoals": { "type": "integer" },
+        "isMvp": { "type": "boolean" },
+        "isCaptain": { "type": "boolean" },
+        "fantasyPoints": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "playerId", "playerName", "teamId", "role", "started", "subbedIn",
+        "subbedOut", "minutesPlayed", "goals", "assists", "saves",
+        "penaltiesSaved", "cleanSheet", "goalsConceded", "yellowCards",
+        "doubleYellowRed", "redCards", "ownGoals", "isMvp", "isCaptain",
+        "fantasyPoints", "updatedAt"
+      ]
+    },
+    "MatchEvent": {
+      "title": "MatchEvent",
+      "description": "Evento cronologico di partita (gol, assist, parata, cartellino, sostituzione).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "minute": { "type": "integer" },
+        "half": { "type": "integer" },
+        "type": { "type": "string", "enum": ["goal", "save", "yellow", "red", "sub", "own_goal", "penalty_saved"] },
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 110 },
+        "secondaryPlayerId": { "type": "string", "maxLength": 128 },
+        "secondaryPlayerName": { "type": "string", "maxLength": 110 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "minute", "half", "type", "teamId", "playerId", "playerName",
+        "secondaryPlayerId", "secondaryPlayerName", "createdAt"
+      ]
+    },
+    "TeamCrest": {
+      "title": "TeamCrest",
+      "description": "Immagine stemma PNG/JPG compressa associata a una squadra della lega.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dataUrl": { "type": "string", "minLength": 24, "maxLength": 140000 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamId", "leagueId", "dataUrl", "updatedBy", "updatedAt"]
+    },
+    "PlayerAvatar": {
+      "title": "PlayerAvatar",
+      "description": "Immagine volto PNG/JPG compressa associata a un calciatore della lega.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dataUrl": { "type": "string", "minLength": 24, "maxLength": 140000 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["playerId", "leagueId", "dataUrl", "updatedBy", "updatedAt"]
+    },
+    "Auction": {
+      "title": "Auction",
+      "description": "Asta live di mercato con prezzo base, rilancio minimo e offerte variabili.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 110 },
+        "playerRole": { "type": "string", "enum": ["POR", "ULT", "LAT", "PIV", "UNI"] },
+        "playerClub": { "type": "string", "maxLength": 60 },
+        "playerOverall": { "type": "integer" },
+        "basePrice": { "type": "number" },
+        "minIncrement": { "type": "number" },
+        "currentBid": { "type": "number" },
+        "highestBidderTeamId": { "type": "string", "maxLength": 128 },
+        "highestBidderTeamName": { "type": "string", "maxLength": 80 },
+        "highestBidderUid": { "type": "string", "maxLength": 128 },
+        "bidCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["open", "closed", "cancelled"] },
+        "endsAtMs": { "type": "integer" },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "leagueId", "playerId", "playerName", "playerRole", "playerClub",
+        "playerOverall", "basePrice", "minIncrement", "currentBid",
+        "highestBidderTeamId", "highestBidderTeamName", "highestBidderUid",
+        "bidCount", "status", "endsAtMs", "note", "createdBy",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AuctionBid": {
+      "title": "AuctionBid",
+      "description": "Singolo rilancio a prezzo variabile registrato durante un'asta.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "auctionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "bidderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "auctionId", "teamId", "teamName", "bidderUid", "amount", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Profili privati utenti con email (PII isolata)."
+    },
+    "/userDirectory/{userId}": {
+      "schema": { "$ref": "#/entities/UserDirectoryEntry" },
+      "description": "Directory pubblica non-PII degli utenti autenticati."
+    },
+    "/leagueInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/LeagueInvite" },
+      "description": "Lookup sicuro per codice invito (solo get, no list)."
+    },
+    "/leagues/{leagueId}": {
+      "schema": { "$ref": "#/entities/League" },
+      "description": "Leghe private di Fantacalcio Calcio a 5."
+    },
+    "/leagues/{leagueId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/LeagueMember" },
+      "description": "Partecipanti e ruoli RBAC per lega."
+    },
+    "/leagues/{leagueId}/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Squadre personalizzate Futsal (5 titolari + panchina)."
+    },
+    "/leagues/{leagueId}/teamCrests/{teamId}": {
+      "schema": { "$ref": "#/entities/TeamCrest" },
+      "description": "Immagini PNG/JPG compresse degli stemmi delle squadre."
+    },
+    "/leagues/{leagueId}/players/{playerId}": {
+      "schema": { "$ref": "#/entities/Player" },
+      "description": "Calciatori inventati con ruoli Futsal e statistiche."
+    },
+    "/leagues/{leagueId}/playerAvatars/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerAvatar" },
+      "description": "Immagini PNG/JPG compresse dei volti dei calciatori."
+    },
+    "/leagues/{leagueId}/transfers/{transferId}": {
+      "schema": { "$ref": "#/entities/Transfer" },
+      "description": "Storico operazioni di mercato della lega."
+    },
+    "/leagues/{leagueId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Calendario e risultati delle partite Futsal."
+    },
+    "/leagues/{leagueId}/matches/{matchId}/performances/{playerId}": {
+      "schema": { "$ref": "#/entities/MatchPerformance" },
+      "description": "Pagelle e statistiche individuali Futsal per partita."
+    },
+    "/leagues/{leagueId}/matches/{matchId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/MatchEvent" },
+      "description": "Eventi e sostituzioni della partita."
+    },
+    "/leagues/{leagueId}/auctions/{auctionId}": {
+      "schema": { "$ref": "#/entities/Auction" },
+      "description": "Aste live di mercato con prezzi base e rilanci variabili."
+    },
+    "/leagues/{leagueId}/auctions/{auctionId}/bids/{bidId}": {
+      "schema": { "$ref": "#/entities/AuctionBid" },
+      "description": "Storico dei rilanci effettuati per ogni asta."
+    }
+  }
+}

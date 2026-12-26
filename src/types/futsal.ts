@@ -1,0 +1,1015 @@
+export const GENERATED_IMAGES = {
+  heroArena: '/src/assets/images/hero_futsal_arena_1798213415468.jpg',
+  ballSpotlight: '/src/assets/images/futsal_ball_spotlight_1798213415045.jpg',
+  benchTactics: '/src/assets/images/futsal_bench_tactics_1798213415070.jpg',
+  emblem: '/assets/aistudio/file_00000000dfb49210aba81ba567a90466_013aabb3.png',
+} as const;
+
+export enum FutsalRole {
+  POR = 'POR',
+  ULT = 'ULT',
+  LAT = 'LAT',
+  PIV = 'PIV',
+  UNI = 'UNI',
+}
+
+export const FUTSAL_ROLE_LABELS: Record<FutsalRole, string> = {
+  [FutsalRole.POR]: 'Portiere',
+  [FutsalRole.ULT]: 'Ultimo',
+  [FutsalRole.LAT]: 'Laterale',
+  [FutsalRole.PIV]: 'Pivot',
+  [FutsalRole.UNI]: 'Universale',
+};
+
+export const FUTSAL_ROLE_SHORT: Record<FutsalRole, string> = {
+  [FutsalRole.POR]: 'POR',
+  [FutsalRole.ULT]: 'ULT',
+  [FutsalRole.LAT]: 'LAT',
+  [FutsalRole.PIV]: 'PIV',
+  [FutsalRole.UNI]: 'UNI',
+};
+
+export const FUTSAL_ROLE_COLORS: Record<FutsalRole, string> = {
+  [FutsalRole.POR]: '#F59E0B',
+  [FutsalRole.ULT]: '#3B82F6',
+  [FutsalRole.LAT]: '#06B6D4',
+  [FutsalRole.PIV]: '#EF4444',
+  [FutsalRole.UNI]: '#10B981',
+};
+
+export type FutsalFormation =
+  | '1-2-1'
+  | '2-2'
+  | '3-1'
+  | '1-1-2'
+  | '2-1-1'
+  | '4-0'
+  | 'custom';
+
+export interface FormationTemplate {
+  key: FutsalFormation;
+  label: string;
+  description: string;
+  slotLabels: string[];
+  slotX: number[]; // 0..100 horizontal (left -> right)
+  slotY: number[]; // 0..100 vertical (0 = opponent goal, 100 = own goal)
+}
+
+export const FORMATION_TEMPLATES: Record<Exclude<FutsalFormation, 'custom'>, FormationTemplate> = {
+  '1-2-1': {
+    key: '1-2-1',
+    label: '1-2-1 (Rombo)',
+    description: 'Classico rombo Futsal con ultimo, due laterali larghi e pivot avanzato.',
+    slotLabels: ['POR', 'ULT', 'LAT SX', 'LAT DX', 'PIV'],
+    slotX: [50, 50, 20, 80, 50],
+    slotY: [88, 67, 46, 46, 20],
+  },
+  '2-2': {
+    key: '2-2',
+    label: '2-2 (Quadrato)',
+    description: 'Due linee compatte per pressing alto e rotazioni rapide.',
+    slotLabels: ['POR', 'ULT SX', 'ULT DX', 'PIV SX', 'PIV DX'],
+    slotX: [50, 28, 72, 28, 72],
+    slotY: [88, 63, 63, 27, 27],
+  },
+  '3-1': {
+    key: '3-1',
+    label: '3-1 (Linea a tre)',
+    description: 'Grande solidità difensiva con ultimo, due laterali e pivot puro.',
+    slotLabels: ['POR', 'LAT SX', 'ULT', 'LAT DX', 'PIV'],
+    slotX: [50, 18, 50, 82, 50],
+    slotY: [88, 58, 66, 58, 22],
+  },
+  '1-1-2': {
+    key: '1-1-2',
+    label: '1-1-2 (Offensivo)',
+    description: 'Ultimo basso, universale in regia e doppia punta alta.',
+    slotLabels: ['POR', 'ULT', 'UNI', 'PIV SX', 'PIV DX'],
+    slotX: [50, 50, 50, 28, 72],
+    slotY: [88, 69, 46, 21, 21],
+  },
+  '2-1-1': {
+    key: '2-1-1',
+    label: '2-1-1 (Asimmetrico)',
+    description: 'Doppia copertura arretrata, trequartista mobile e pivot di riferimento.',
+    slotLabels: ['POR', 'ULT SX', 'ULT DX', 'UNI', 'PIV'],
+    slotX: [50, 28, 72, 50, 50],
+    slotY: [88, 65, 65, 42, 18],
+  },
+  '4-0': {
+    key: '4-0',
+    label: '4-0 (Movimento)',
+    description: 'Tutti i quattro di movimento sulla stessa linea senza pivot fisso.',
+    slotLabels: ['POR', 'UNI 1', 'UNI 2', 'UNI 3', 'UNI 4'],
+    slotX: [50, 16, 38, 62, 84],
+    slotY: [88, 48, 54, 54, 48],
+  },
+};
+
+export interface ScoringRules {
+  goal: number;
+  assist: number;
+  cleanSheetGK: number;
+  cleanSheetTeam: number;
+  save: number;
+  penaltySaved: number;
+  yellowCard: number;
+  doubleYellowRed: number;
+  redCard: number;
+  ownGoal: number;
+  goalConcededGK: number;
+  mvpBonus: number;
+  captainMultiplier: number;
+}
+
+export const DEFAULT_SCORING_RULES: ScoringRules = {
+  goal: 3,
+  assist: 1,
+  cleanSheetGK: 2,
+  cleanSheetTeam: 0,
+  save: 0.5,
+  penaltySaved: 3,
+  yellowCard: -0.5,
+  doubleYellowRed: -1.5,
+  redCard: -2,
+  ownGoal: -2,
+  goalConcededGK: -1,
+  mvpBonus: 2,
+  captainMultiplier: 1.5,
+};
+
+export interface League {
+  id: string;
+  name: string;
+  description: string;
+  primaryColor: string;
+  secondaryColor: string;
+  logoKey: string;
+  inviteCode: string;
+  maxParticipants: number;
+  initialCredits: number;
+  benchSize: number;
+  halfDurationMinutes: number;
+  doubleRoundRobin: boolean;
+  scoringRules: ScoringRules;
+  ownerId: string;
+  memberUids: string[];
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface LeagueMember {
+  uid: string;
+  displayName: string;
+  role: 'admin' | 'manager';
+  inviteCode: string;
+  teamId: string;
+  joinedAt?: unknown;
+}
+
+export interface Team {
+  id: string;
+  leagueId: string;
+  ownerId: string;
+  name: string;
+  shortName: string;
+  crestKey: string;
+  primaryColor: string;
+  secondaryColor: string;
+  credits: number;
+  formation: FutsalFormation;
+  starterIds: string[];
+  benchIds: string[];
+  captainId: string;
+  slotX: number[];
+  slotY: number[];
+  kit?: TeamKit;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface PlayerStats {
+  matches: number;
+  goals: number;
+  assists: number;
+  saves: number;
+  penaltiesSaved: number;
+  cleanSheets: number;
+  goalsConceded: number;
+  yellowCards: number;
+  redCards: number;
+  ownGoals: number;
+  mvps: number;
+  fantasyPoints: number;
+}
+
+export const EMPTY_PLAYER_STATS: PlayerStats = {
+  matches: 0,
+  goals: 0,
+  assists: 0,
+  saves: 0,
+  penaltiesSaved: 0,
+  cleanSheets: 0,
+  goalsConceded: 0,
+  yellowCards: 0,
+  redCards: 0,
+  ownGoals: 0,
+  mvps: 0,
+  fantasyPoints: 0,
+};
+
+export interface PlayerAttributes {
+  pace: number;
+  shooting: number;
+  passing: number;
+  dribbling: number;
+  defending: number;
+  stamina: number;
+}
+
+export interface Player {
+  id: string;
+  leagueId: string;
+  createdBy: string;
+  firstName: string;
+  lastName: string;
+  age: number;
+  role: FutsalRole;
+  nationality: string;
+  clubName: string;
+  teamId: string;
+  value: number;
+  overall: number;
+  shirtNumber: number;
+  photoUrl: string;
+  avatarAccent: string;
+  stats: PlayerStats;
+  attributes: PlayerAttributes;
+  injury?: PlayerInjury | null;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface Transfer {
+  id: string;
+  leagueId: string;
+  playerId: string;
+  playerName: string;
+  type: 'buy' | 'sell' | 'transfer';
+  fromTeamId: string;
+  fromTeamName: string;
+  toTeamId: string;
+  toTeamName: string;
+  amount: number;
+  note: string;
+  executedBy: string;
+  createdAt?: unknown;
+}
+
+export type AuctionStatus = 'open' | 'closed' | 'cancelled';
+
+export interface Auction {
+  id: string;
+  leagueId: string;
+  playerId: string;
+  playerName: string;
+  playerRole: FutsalRole;
+  playerClub: string;
+  playerOverall: number;
+  basePrice: number;
+  minIncrement: number;
+  currentBid: number;
+  highestBidderTeamId: string;
+  highestBidderTeamName: string;
+  highestBidderUid: string;
+  bidCount: number;
+  status: AuctionStatus;
+  endsAtMs: number;
+  note: string;
+  createdBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface AuctionBid {
+  id: string;
+  auctionId: string;
+  teamId: string;
+  teamName: string;
+  bidderUid: string;
+  amount: number;
+  createdAt?: unknown;
+}
+
+export interface Match {
+  id: string;
+  leagueId: string;
+  matchday: number;
+  leg: 'andata' | 'ritorno';
+  homeTeamId: string;
+  homeTeamName: string;
+  awayTeamId: string;
+  awayTeamName: string;
+  status: 'scheduled' | 'played';
+  halfDurationMinutes: number;
+  homeGoals: number;
+  awayGoals: number;
+  homeFantasyPoints: number;
+  awayFantasyPoints: number;
+  mvpPlayerId: string;
+  mvpPlayerName: string;
+  notes: string;
+  playedAt: string;
+  updatedBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface MatchPerformance {
+  playerId: string;
+  playerName: string;
+  teamId: string;
+  role: FutsalRole;
+  started: boolean;
+  subbedIn: boolean;
+  subbedOut: boolean;
+  minutesPlayed: number;
+  goals: number;
+  assists: number;
+  saves: number;
+  penaltiesSaved: number;
+  cleanSheet: boolean;
+  goalsConceded: number;
+  yellowCards: number;
+  doubleYellowRed: boolean;
+  redCards: number;
+  ownGoals: number;
+  isMvp: boolean;
+  isCaptain: boolean;
+  fantasyPoints: number;
+  updatedAt?: unknown;
+}
+
+export interface MatchEvent {
+  id: string;
+  minute: number;
+  half: 1 | 2;
+  type: 'goal' | 'save' | 'yellow' | 'red' | 'sub' | 'own_goal' | 'penalty_saved';
+  teamId: string;
+  playerId: string;
+  playerName: string;
+  secondaryPlayerId: string;
+  secondaryPlayerName: string;
+  createdAt?: unknown;
+}
+
+export interface StandingRow {
+  team: Team;
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDiff: number;
+  points: number;
+  fantasyPoints: number;
+  cleanSheets: number;
+}
+
+export type AppView =
+  | 'dashboard'
+  | 'leagues'
+  | 'players'
+  | 'teams'
+  | 'infirmary'
+  | 'market'
+  | 'championship'
+  | 'scoring';
+
+export const CREST_PRESETS = [
+  { key: 'shield', label: 'Scudo Classico' },
+  { key: 'diamond', label: 'Diamante Futsal' },
+  { key: 'hex', label: 'Esagono Arena' },
+  { key: 'banner', label: 'Stendardo' },
+  { key: 'circle', label: 'Cerchio Pro' },
+  { key: 'crown', label: 'Corona' },
+  { key: 'bolt', label: 'Folgore' },
+  { key: 'pentagon', label: 'Pentagono' },
+] as const;
+
+export const COLOR_SWATCHES = [
+  '#2563EB',
+  '#3B82F6',
+  '#06B6D4',
+  '#10B981',
+  '#F59E0B',
+  '#EF4444',
+  '#F8FAFC',
+  '#6366F1',
+] as const;
+
+export function makeId(prefix = 'id'): string {
+  const random = Math.random().toString(36).slice(2, 10);
+  const time = Date.now().toString(36).slice(-5);
+  return `${prefix}_${time}_${random}`.replace(/[^a-zA-Z0-9_\-]/g, '');
+}
+
+export function generateInviteCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let part = '';
+  for (let i = 0; i < 6; i++) {
+    part += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return `F5-${part}`;
+}
+
+export function isValidHex(color: string): boolean {
+  return /^#[0-9A-Fa-f]{6}$/.test(color);
+}
+
+export function isSafeHttpUrl(url: string): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export function calculatePerformancePoints(
+  perf: Omit<MatchPerformance, 'fantasyPoints' | 'updatedAt'>,
+  rules: ScoringRules,
+  teamConcededZero: boolean,
+): number {
+  let pts = 0;
+  pts += perf.goals * rules.goal;
+  pts += perf.assists * rules.assist;
+  pts += perf.saves * rules.save;
+  pts += perf.penaltiesSaved * rules.penaltySaved;
+  if (perf.role === FutsalRole.POR) {
+    if (perf.cleanSheet) pts += rules.cleanSheetGK;
+    pts += perf.goalsConceded * rules.goalConcededGK;
+  }
+  pts += perf.yellowCards * rules.yellowCard;
+  if (perf.doubleYellowRed) {
+    pts += rules.doubleYellowRed;
+  } else {
+    pts += perf.redCards * rules.redCard;
+  }
+  pts += perf.ownGoals * rules.ownGoal;
+  if (perf.isMvp) pts += rules.mvpBonus;
+
+  if (perf.isCaptain) {
+    pts = pts * rules.captainMultiplier;
+  }
+
+  return Math.round(pts * 100) / 100;
+}
+
+export function computeStandings(teams: Team[], matches: Match[]): StandingRow[] {
+  const map = new Map<string, StandingRow>();
+  for (const team of teams) {
+    map.set(team.id, {
+      team,
+      played: 0,
+      wins: 0,
+      draws: 0,
+      losses: 0,
+      goalsFor: 0,
+      goalsAgainst: 0,
+      goalDiff: 0,
+      points: 0,
+      fantasyPoints: 0,
+      cleanSheets: 0,
+    });
+  }
+
+  for (const m of matches) {
+    if (m.status !== 'played') continue;
+    const home = map.get(m.homeTeamId);
+    const away = map.get(m.awayTeamId);
+    if (!home || !away) continue;
+
+    home.played += 1;
+    away.played += 1;
+    home.goalsFor += m.homeGoals;
+    home.goalsAgainst += m.awayGoals;
+    away.goalsFor += m.awayGoals;
+    away.goalsAgainst += m.homeGoals;
+    home.fantasyPoints += m.homeFantasyPoints;
+    away.fantasyPoints += m.awayFantasyPoints;
+
+    if (m.awayGoals === 0) home.cleanSheets += 1;
+    if (m.homeGoals === 0) away.cleanSheets += 1;
+
+    if (m.homeGoals > m.awayGoals) {
+      home.wins += 1;
+      home.points += 3;
+      away.losses += 1;
+    } else if (m.awayGoals > m.homeGoals) {
+      away.wins += 1;
+      away.points += 3;
+      home.losses += 1;
+    } else {
+      home.draws += 1;
+      away.draws += 1;
+      home.points += 1;
+      away.points += 1;
+    }
+  }
+
+  const rows = Array.from(map.values()).map((r) => ({
+    ...r,
+    goalDiff: r.goalsFor - r.goalsAgainst,
+    fantasyPoints: Math.round(r.fantasyPoints * 100) / 100,
+  }));
+
+  return rows.sort((a, b) => {
+    if (b.points !== a.points) return b.points - a.points;
+    if (b.goalDiff !== a.goalDiff) return b.goalDiff - a.goalDiff;
+    if (b.goalsFor !== a.goalsFor) return b.goalsFor - a.goalsFor;
+    if (b.fantasyPoints !== a.fantasyPoints) return b.fantasyPoints - a.fantasyPoints;
+    return a.team.name.localeCompare(b.team.name);
+  });
+}
+
+export interface GeneratedFixture {
+  matchday: number;
+  leg: 'andata' | 'ritorno';
+  homeTeamId: string;
+  homeTeamName: string;
+  awayTeamId: string;
+  awayTeamName: string;
+}
+
+export function generateRoundRobinSchedule(
+  teams: Team[],
+  doubleRoundRobin: boolean,
+): GeneratedFixture[] {
+  if (teams.length < 2) return [];
+  const pool: (Team | null)[] = [...teams];
+  if (pool.length % 2 === 1) {
+    pool.push(null); // bye
+  }
+  const n = pool.length;
+  const rounds = n - 1;
+  const half = n / 2;
+  const fixtures: GeneratedFixture[] = [];
+
+  for (let r = 0; r < rounds; r++) {
+    for (let i = 0; i < half; i++) {
+      const a = pool[i];
+      const b = pool[n - 1 - i];
+      if (!a || !b) continue;
+      const flip = r % 2 === 1 && i === 0;
+      fixtures.push({
+        matchday: r + 1,
+        leg: 'andata',
+        homeTeamId: flip ? b.id : a.id,
+        homeTeamName: flip ? b.name : a.name,
+        awayTeamId: flip ? a.id : b.id,
+        awayTeamName: flip ? a.name : b.name,
+      });
+    }
+    // Rotate keeping first element fixed
+    const last = pool.pop()!;
+    pool.splice(1, 0, last);
+  }
+
+  if (doubleRoundRobin) {
+    const returnFixtures = fixtures.map((f) => ({
+      matchday: f.matchday + rounds,
+      leg: 'ritorno' as const,
+      homeTeamId: f.awayTeamId,
+      homeTeamName: f.awayTeamName,
+      awayTeamId: f.homeTeamId,
+      awayTeamName: f.homeTeamName,
+    }));
+    fixtures.push(...returnFixtures);
+  }
+
+  return fixtures;
+}
+
+export function formatTimestamp(value: unknown): string {
+  if (!value) return '—';
+  if (typeof value === 'object' && value !== null && 'toDate' in value && typeof (value as { toDate: () => Date }).toDate === 'function') {
+    const d = (value as { toDate: () => Date }).toDate();
+    return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  if (typeof value === 'string') {
+    const d = new Date(value);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleDateString('it-IT', { day: '2-digit', month: 'short' });
+    }
+  }
+  return '—';
+}
+
+// ---------------------------------------------------------------------------
+// Maglie da gioco del club & Template Storici (RGB personalizzabili)
+// ---------------------------------------------------------------------------
+export type KitPattern =
+  | 'solid'
+  | 'stripes'
+  | 'stripes_wide'
+  | 'hoops'
+  | 'halves'
+  | 'sash'
+  | 'chevron'
+  | 'cross'
+  | 'band_horizontal'
+  | 'vertical_center'
+  | 'pinstripes'
+  | 'gradient'
+  | 'dragon'
+  | 'checkers';
+
+export type KitCollar = 'round' | 'vneck' | 'polo';
+
+export interface TeamKit {
+  templateId: string;
+  pattern: KitPattern;
+  collar: KitCollar;
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  numberColor: string;
+  shirtNumber: number;
+}
+
+export interface HistoricKitTemplate {
+  id: string;
+  name: string;
+  subtitle: string;
+  kit: TeamKit;
+}
+
+export const KIT_PATTERN_LABELS: Record<KitPattern, string> = {
+  solid: 'Tinta unita',
+  stripes: 'Strisce verticali',
+  stripes_wide: 'Strisce larghe',
+  hoops: 'Righe orizzontali',
+  halves: 'Metà e metà',
+  sash: 'Banda diagonale',
+  chevron: 'Banda a V',
+  cross: 'Croce centrale',
+  band_horizontal: 'Fascia sul petto',
+  vertical_center: 'Palo centrale',
+  pinstripes: 'Gessata sottile',
+  gradient: 'Sfumatura',
+  dragon: 'Trama geometrica',
+  checkers: 'Scacchi',
+};
+
+export const KIT_COLLAR_LABELS: Record<KitCollar, string> = {
+  round: 'Girocollo',
+  vneck: 'Scollo a V',
+  polo: 'Colletto polo',
+};
+
+export const HISTORIC_KIT_TEMPLATES: HistoricKitTemplate[] = [
+  {
+    id: 'milan-2007',
+    name: 'MILAN 2007',
+    subtitle: 'Rossonera classica',
+    kit: {
+      templateId: 'milan-2007',
+      pattern: 'stripes',
+      collar: 'vneck',
+      primaryColor: '#C8102E',
+      secondaryColor: '#111111',
+      accentColor: '#FFFFFF',
+      numberColor: '#FFFFFF',
+      shirtNumber: 22,
+    },
+  },
+  {
+    id: 'juve-2016',
+    name: 'JUVE 2016',
+    subtitle: 'Bianconera strisce larghe',
+    kit: {
+      templateId: 'juve-2016',
+      pattern: 'stripes_wide',
+      collar: 'vneck',
+      primaryColor: '#FFFFFF',
+      secondaryColor: '#111111',
+      accentColor: '#D4AF37',
+      numberColor: '#D4AF37',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'inter-2010',
+    name: 'INTER 2010',
+    subtitle: 'Nerazzurra triplete',
+    kit: {
+      templateId: 'inter-2010',
+      pattern: 'stripes',
+      collar: 'polo',
+      primaryColor: '#003399',
+      secondaryColor: '#111111',
+      accentColor: '#D4AF37',
+      numberColor: '#FFFFFF',
+      shirtNumber: 22,
+    },
+  },
+  {
+    id: 'barca-2009',
+    name: 'BARÇA 2009',
+    subtitle: 'Blaugrana a metà',
+    kit: {
+      templateId: 'barca-2009',
+      pattern: 'halves',
+      collar: 'round',
+      primaryColor: '#004D98',
+      secondaryColor: '#A50044',
+      accentColor: '#EDBB00',
+      numberColor: '#EDBB00',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'real-2014',
+    name: 'REAL 2014',
+    subtitle: 'Blanca con oro',
+    kit: {
+      templateId: 'real-2014',
+      pattern: 'pinstripes',
+      collar: 'polo',
+      primaryColor: '#FFFFFF',
+      secondaryColor: '#E5ECF4',
+      accentColor: '#D4AF37',
+      numberColor: '#1E293B',
+      shirtNumber: 7,
+    },
+  },
+  {
+    id: 'napoli-1987',
+    name: 'NAPOLI 1987',
+    subtitle: 'Azzurro polo bianco',
+    kit: {
+      templateId: 'napoli-1987',
+      pattern: 'solid',
+      collar: 'polo',
+      primaryColor: '#12A0D7',
+      secondaryColor: '#0D86B8',
+      accentColor: '#FFFFFF',
+      numberColor: '#FFFFFF',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'roma-2001',
+    name: 'ROMA 2001',
+    subtitle: 'Giallorossa scudetto',
+    kit: {
+      templateId: 'roma-2001',
+      pattern: 'solid',
+      collar: 'round',
+      primaryColor: '#8E1F2F',
+      secondaryColor: '#761826',
+      accentColor: '#F0BC42',
+      numberColor: '#FFFFFF',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'lazio-2000',
+    name: 'LAZIO 2000',
+    subtitle: 'Celeste fascia bianca',
+    kit: {
+      templateId: 'lazio-2000',
+      pattern: 'band_horizontal',
+      collar: 'polo',
+      primaryColor: '#7DD3FC',
+      secondaryColor: '#FFFFFF',
+      accentColor: '#0B3B8C',
+      numberColor: '#0B3B8C',
+      shirtNumber: 9,
+    },
+  },
+  {
+    id: 'ajax-1995',
+    name: 'AJAX 1995',
+    subtitle: 'Palo centrale rosso',
+    kit: {
+      templateId: 'ajax-1995',
+      pattern: 'vertical_center',
+      collar: 'vneck',
+      primaryColor: '#FFFFFF',
+      secondaryColor: '#D2122E',
+      accentColor: '#D2122E',
+      numberColor: '#111111',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'argentina-1986',
+    name: 'ARGENTINA 1986',
+    subtitle: 'Albiceleste classica',
+    kit: {
+      templateId: 'argentina-1986',
+      pattern: 'stripes',
+      collar: 'vneck',
+      primaryColor: '#74ACDF',
+      secondaryColor: '#FFFFFF',
+      accentColor: '#0B2F6B',
+      numberColor: '#111111',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'brasile-2002',
+    name: 'BRASILE 2002',
+    subtitle: 'Seleção verdeoro',
+    kit: {
+      templateId: 'brasile-2002',
+      pattern: 'solid',
+      collar: 'vneck',
+      primaryColor: '#FDE100',
+      secondaryColor: '#ECCB00',
+      accentColor: '#009B3A',
+      numberColor: '#009B3A',
+      shirtNumber: 9,
+    },
+  },
+  {
+    id: 'boca-2003',
+    name: 'BOCA 2003',
+    subtitle: 'Blu e fascia oro',
+    kit: {
+      templateId: 'boca-2003',
+      pattern: 'band_horizontal',
+      collar: 'round',
+      primaryColor: '#003DA5',
+      secondaryColor: '#FCD116',
+      accentColor: '#FCD116',
+      numberColor: '#FFFFFF',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'croazia-2018',
+    name: 'CROAZIA 2018',
+    subtitle: 'Scacchi biancorossi',
+    kit: {
+      templateId: 'croazia-2018',
+      pattern: 'checkers',
+      collar: 'round',
+      primaryColor: '#FFFFFF',
+      secondaryColor: '#E30613',
+      accentColor: '#0057B8',
+      numberColor: '#0057B8',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'italia-2006',
+    name: 'ITALIA 2006',
+    subtitle: 'Azzurro mondiale',
+    kit: {
+      templateId: 'italia-2006',
+      pattern: 'gradient',
+      collar: 'round',
+      primaryColor: '#0066B2',
+      secondaryColor: '#083D77',
+      accentColor: '#D4AF37',
+      numberColor: '#FFFFFF',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'francia-1998',
+    name: 'FRANCIA 1998',
+    subtitle: 'Blu royal con banda',
+    kit: {
+      templateId: 'francia-1998',
+      pattern: 'band_horizontal',
+      collar: 'polo',
+      primaryColor: '#0B3B8C',
+      secondaryColor: '#E11D48',
+      accentColor: '#FFFFFF',
+      numberColor: '#FFFFFF',
+      shirtNumber: 10,
+    },
+  },
+  {
+    id: 'olanda-1988',
+    name: 'OLANDA 1988',
+    subtitle: 'Oranje geometrica',
+    kit: {
+      templateId: 'olanda-1988',
+      pattern: 'dragon',
+      collar: 'vneck',
+      primaryColor: '#F36C21',
+      secondaryColor: '#C94E0C',
+      accentColor: '#FFFFFF',
+      numberColor: '#FFFFFF',
+      shirtNumber: 12,
+    },
+  },
+  {
+    id: 'sampdoria-1991',
+    name: 'SAMPDORIA 1991',
+    subtitle: 'Blucerchiata iconica',
+    kit: {
+      templateId: 'sampdoria-1991',
+      pattern: 'band_horizontal',
+      collar: 'round',
+      primaryColor: '#005AA7',
+      secondaryColor: '#FFFFFF',
+      accentColor: '#E30613',
+      numberColor: '#FFFFFF',
+      shirtNumber: 9,
+    },
+  },
+  {
+    id: 'river-plate',
+    name: 'RIVER BANDA',
+    subtitle: 'Banda diagonale rossa',
+    kit: {
+      templateId: 'river-plate',
+      pattern: 'sash',
+      collar: 'vneck',
+      primaryColor: '#FFFFFF',
+      secondaryColor: '#D91E2A',
+      accentColor: '#111111',
+      numberColor: '#111111',
+      shirtNumber: 9,
+    },
+  },
+];
+
+export function createDefaultTeamKit(primaryColor = '#0EA5E9', secondaryColor = '#FFFFFF'): TeamKit {
+  const safePrimary = isValidHex(primaryColor) ? primaryColor.toUpperCase() : '#0EA5E9';
+  const safeSecondary = isValidHex(secondaryColor) ? secondaryColor.toUpperCase() : '#FFFFFF';
+  return {
+    templateId: 'custom',
+    pattern: 'stripes',
+    collar: 'vneck',
+    primaryColor: safePrimary,
+    secondaryColor: safeSecondary,
+    accentColor: '#0B3B8C',
+    numberColor: safeSecondary,
+    shirtNumber: 10,
+  };
+}
+
+export function resolveTeamKit(team?: Pick<Team, 'primaryColor' | 'secondaryColor' | 'kit'> | null): TeamKit {
+  if (team?.kit) {
+    return team.kit;
+  }
+  return createDefaultTeamKit(team?.primaryColor, team?.secondaryColor);
+}
+
+// ---------------------------------------------------------------------------
+// Infermeria & Infortuni Giocatori
+// ---------------------------------------------------------------------------
+export type InjuryStatus = 'infortunato' | 'in_dubbio' | 'recupero';
+export type InjurySeverity = 'lieve' | 'media' | 'grave';
+
+export interface PlayerInjury {
+  status: InjuryStatus;
+  severity: InjurySeverity;
+  type: string;
+  expectedReturn: string;
+  notes: string;
+  reportedAt: string;
+  reportedBy: string;
+}
+
+export const INJURY_STATUS_LABELS: Record<InjuryStatus, string> = {
+  infortunato: 'Infortunato',
+  in_dubbio: 'In dubbio',
+  recupero: 'In recupero',
+};
+
+export const INJURY_SEVERITY_LABELS: Record<InjurySeverity, string> = {
+  lieve: 'Lieve',
+  media: 'Media',
+  grave: 'Grave',
+};
+
+export const COMMON_INJURY_TYPES = [
+  'Distorsione caviglia',
+  'Stiramento flessore',
+  'Contusione ginocchio',
+  'Affaticamento muscolare',
+  'Lesione legamento',
+  'Trauma mano / polso',
+  'Botta alla caviglia',
+  'Contrattura polpaccio',
+] as const;
+
+export const COMMON_RETURN_WINDOWS = [
+  '1 giornata',
+  '2 giornate',
+  '3 giornate',
+  '1 mese',
+  'Da valutare',
+] as const;
+
+

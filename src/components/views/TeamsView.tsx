@@ -1,0 +1,924 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { User as FirebaseUser } from 'firebase/auth';
+import { Plus, Pencil, Trash2, Crown, Save, Upload, X, Shirt } from 'lucide-react';
+import {
+  createDefaultTeamKit,
+  CREST_PRESETS,
+  FORMATION_TEMPLATES,
+  FutsalFormation,
+  FUTSAL_ROLE_COLORS,
+  League,
+  Player,
+  resolveTeamKit,
+  Team,
+  TeamKit,
+} from '../../types/futsal';
+import { createTeam, deleteTeam, updateTeam } from '../../lib/futsalService';
+import { processTeamImageFile } from '../../lib/imageUtils';
+import { useUploadedCrests } from '../../context/CrestContext';
+import { TeamCrest } from '../ui/TeamCrest';
+import { TeamJersey } from '../ui/TeamJersey';
+import { TeamKitEditor } from '../ui/TeamKitEditor';
+import { FutsalCourt } from '../ui/FutsalCourt';
+import { PlayerAvatar } from '../ui/PlayerAvatar';
+import { RgbColorPicker } from '../ui/RgbColorPicker';
+import { Modal } from '../ui/Modal';
+
+interface TeamsViewProps {
+  user: FirebaseUser;
+  league: League | null;
+  teams: Team[];
+  players: Player[];
+  isAdmin: boolean;
+}
+
+export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewProps) {
+  const [selectedTeamId, setSelectedTeamId] = useState<string>('');
+  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingTeam, setEditingTeam] = useState<Team | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [feedback, setFeedback] = useState('');
+  const [error, setError] = useState('');
+
+  // Draft tactics state for selected team
+  const [draftFormation, setDraftFormation] = useState<FutsalFormation>('1-2-1');
+  const [draftStarters, setDraftStarters] = useState<string[]>([]);
+  const [draftBench, setDraftBench] = useState<string[]>([]);
+  const [draftCaptain, setDraftCaptain] = useState<string>('');
+  const [draftSlotX, setDraftSlotX] = useState<number[]>([...FORMATION_TEMPLATES['1-2-1'].slotX]);
+  const [draftSlotY, setDraftSlotY] = useState<number[]>([...FORMATION_TEMPLATES['1-2-1'].slotY]);
+  const [tacticsDirty, setTacticsDirty] = useState(false);
+
+  const uploadedCrests = useUploadedCrests();
+  const [crestMode, setCrestMode] = useState<'preset' | 'upload' | 'url'>('preset');
+  const [uploadedPreview, setUploadedPreview] = useState<string>('');
+  const [uploadError, setUploadError] = useState<string>('');
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const [modalTab, setModalTab] = useState<'identity' | 'kit'>('identity');
+  const [form, setForm] = useState({
+    name: '',
+    shortName: '',
+    crestKey: 'shield',
+    primaryColor: '#0EA5E9',
+    secondaryColor: '#FFFFFF',
+    credits: 500,
+    formation: '1-2-1' as FutsalFormation,
+  });
+  const [kitForm, setKitForm] = useState<TeamKit>(() => createDefaultTeamKit('#0EA5E9', '#FFFFFF'));
+
+  const activeTeam = useMemo(
+    () => teams.find((t) => t.id === selectedTeamId) ?? teams[0] ?? null,
+    [teams, selectedTeamId],
+  );
+
+  useEffect(() => {
+    if (!activeTeam) return;
+    setSelectedTeamId(activeTeam.id);
+    setDraftFormation(activeTeam.formation);
+    setDraftStarters([...activeTeam.starterIds]);
+    setDraftBench([...activeTeam.benchIds]);
+    setDraftCaptain(activeTeam.captainId);
+    setDraftSlotX(activeTeam.slotX.length === 5 ? [...activeTeam.slotX] : [...FORMATION_TEMPLATES['1-2-1'].slotX]);
+    setDraftSlotY(activeTeam.slotY.length === 5 ? [...activeTeam.slotY] : [...FORMATION_TEMPLATES['1-2-1'].slotY]);
+    setSelectedSlot(null);
+    setTacticsDirty(false);
+  }, [activeTeam?.id, activeTeam?.updatedAt]);
+
+  const rosterPlayers = useMemo(
+    () => (activeTeam ? players.filter((p) => p.teamId === activeTeam.id) : []),
+    [players, activeTeam],
+  );
+
+  if (!league) {
+    return (
+      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#4A6797] shadow-xs">
+        Seleziona o crea una lega per gestire squadre e formazioni 5 vs 5.
+      </div>
+    );
+  }
+
+  const canManageTeam = Boolean(activeTeam && (isAdmin || activeTeam.ownerId === user.uid));
+
+  const openCreate = () => {
+    setEditingTeam(null);
+    setModalTab('identity');
+    setCrestMode('preset');
+    setUploadedPreview('');
+    setUploadError('');
+    setForm({
+      name: '',
+      shortName: '',
+      crestKey: 'shield',
+      primaryColor: '#0EA5E9',
+      secondaryColor: '#FFFFFF',
+      credits: league.initialCredits,
+      formation: '1-2-1',
+    });
+    setKitForm(createDefaultTeamKit('#0EA5E9', '#FFFFFF'));
+    setError('');
+    setModalOpen(true);
+  };
+
+  const openEdit = (t: Team, initialTab: 'identity' | 'kit' = 'identity') => {
+    setEditingTeam(t);
+    setModalTab(initialTab);
+    setUploadError('');
+    if (t.crestKey.startsWith('upload:')) {
+      setCrestMode('upload');
+      setUploadedPreview(uploadedCrests[t.id] || '');
+    } else if (CREST_PRESETS.some((p) => p.key === t.crestKey)) {
+      setCrestMode('preset');
+      setUploadedPreview('');
+    } else {
+      setCrestMode('url');
+      setUploadedPreview('');
+    }
+    setForm({
+      name: t.name,
+      shortName: t.shortName,
+      crestKey: t.crestKey,
+      primaryColor: t.primaryColor,
+      secondaryColor: t.secondaryColor,
+      credits: t.credits,
+      formation: t.formation,
+    });
+    setKitForm(resolveTeamKit(t));
+    setError('');
+    setModalOpen(true);
+  };
+
+  const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError('');
+    setUploadingImage(true);
+    try {
+      const dataUrl = await processTeamImageFile(file);
+      setUploadedPreview(dataUrl);
+      setCrestMode('upload');
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Errore durante il caricamento dell’immagine.');
+    } finally {
+      setUploadingImage(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveTeamForm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      const hasNewUpload = crestMode === 'upload' && Boolean(uploadedPreview);
+      const nextCrestKey =
+        crestMode === 'preset'
+          ? (CREST_PRESETS.some((p) => p.key === form.crestKey) ? form.crestKey : 'shield')
+          : crestMode === 'url'
+          ? form.crestKey.trim()
+          : (editingTeam ? editingTeam.crestKey : 'shield');
+
+      if (editingTeam) {
+        await updateTeam(league.id, editingTeam.id, {
+          name: form.name,
+          shortName: form.shortName || form.name.slice(0, 3),
+          crestKey: nextCrestKey,
+          primaryColor: form.primaryColor,
+          secondaryColor: form.secondaryColor,
+          kit: kitForm,
+          ...(hasNewUpload ? { uploadedCrestDataUrl: uploadedPreview, updatedBy: user.uid } : {}),
+          ...(isAdmin ? { credits: form.credits } : {}),
+        });
+        setFeedback('Squadra aggiornata.');
+      } else {
+        const id = await createTeam(league, {
+          ...form,
+          crestKey: nextCrestKey,
+          shortName: form.shortName || form.name.slice(0, 3),
+          ownerId: user.uid,
+          credits: league.initialCredits,
+          kit: kitForm,
+          uploadedCrestDataUrl: hasNewUpload ? uploadedPreview : undefined,
+        });
+        setSelectedTeamId(id);
+        setFeedback('Nuova squadra creata.');
+      }
+      setModalOpen(false);
+      setTimeout(() => setFeedback(''), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore nel salvataggio.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteTeam = async (t: Team) => {
+    const owned = players.filter((p) => p.teamId === t.id);
+    try {
+      await deleteTeam(league.id, t.id, owned, t.crestKey.startsWith('upload:') || Boolean(uploadedCrests[t.id]));
+      setFeedback('Squadra eliminata e giocatori svincolati.');
+      setTimeout(() => setFeedback(''), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore durante l’eliminazione.');
+    }
+  };
+
+  const handleFormationChange = (f: FutsalFormation) => {
+    setDraftFormation(f);
+    if (f !== 'custom') {
+      const tpl = FORMATION_TEMPLATES[f];
+      setDraftSlotX([...tpl.slotX]);
+      setDraftSlotY([...tpl.slotY]);
+    }
+    setTacticsDirty(true);
+  };
+
+  const handleMoveSlot = (slotIdx: number, x: number, y: number) => {
+    if (!canManageTeam) return;
+    const nextX = [...draftSlotX];
+    const nextY = [...draftSlotY];
+    nextX[slotIdx] = x;
+    nextY[slotIdx] = y;
+    setDraftSlotX(nextX);
+    setDraftSlotY(nextY);
+    setDraftFormation('custom');
+    setTacticsDirty(true);
+  };
+
+  const handleAssignToStarter = (playerId: string) => {
+    if (!canManageTeam) return;
+    const nextStarters = [...draftStarters];
+    const nextBench = draftBench.filter((id) => id !== playerId);
+
+    const existingIdx = nextStarters.indexOf(playerId);
+    if (selectedSlot !== null) {
+      const displaced = nextStarters[selectedSlot] ?? '';
+      if (existingIdx !== -1) {
+        nextStarters[existingIdx] = displaced;
+      } else if (displaced) {
+        if (nextBench.length < league.benchSize) nextBench.push(displaced);
+      }
+      while (nextStarters.length <= selectedSlot) nextStarters.push('');
+      nextStarters[selectedSlot] = playerId;
+      setDraftStarters(nextStarters.slice(0, 5));
+      setDraftBench(nextBench);
+      setSelectedSlot(null);
+      setTacticsDirty(true);
+      return;
+    }
+
+    if (existingIdx !== -1) return;
+    const emptyIdx = nextStarters.findIndex((id) => !id);
+    if (emptyIdx !== -1) {
+      nextStarters[emptyIdx] = playerId;
+    } else if (nextStarters.length < 5) {
+      nextStarters.push(playerId);
+    } else {
+      setError('Hai già 5 titolari in campo! Seleziona prima uno slot sul campo da sostituire.');
+      setTimeout(() => setError(''), 3500);
+      return;
+    }
+    setDraftStarters(nextStarters.slice(0, 5));
+    setDraftBench(nextBench);
+    setTacticsDirty(true);
+  };
+
+  const handleToggleBench = (playerId: string) => {
+    if (!canManageTeam) return;
+    const inBench = draftBench.includes(playerId);
+    if (inBench) {
+      setDraftBench(draftBench.filter((id) => id !== playerId));
+      setTacticsDirty(true);
+      return;
+    }
+    if (draftBench.length >= league.benchSize) {
+      setError(`Panchina piena (max ${league.benchSize} giocatori secondo il regolamento della lega).`);
+      setTimeout(() => setError(''), 3500);
+      return;
+    }
+    setDraftStarters(draftStarters.filter((id) => id !== playerId));
+    setDraftBench([...draftBench, playerId]);
+    if (draftCaptain === playerId) setDraftCaptain('');
+    setTacticsDirty(true);
+  };
+
+  const handleSaveTactics = async () => {
+    if (!activeTeam) return;
+    setSaving(true);
+    setError('');
+    try {
+      const cleanStarters = draftStarters.filter(Boolean).slice(0, 5);
+      await updateTeam(league.id, activeTeam.id, {
+        formation: draftFormation,
+        starterIds: cleanStarters,
+        benchIds: draftBench.slice(0, league.benchSize),
+        captainId: cleanStarters.includes(draftCaptain) ? draftCaptain : '',
+        slotX: draftSlotX,
+        slotY: draftSlotY,
+      });
+      setTacticsDirty(false);
+      setFeedback('Formazione e tattica 5 vs 5 salvate.');
+      setTimeout(() => setFeedback(''), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore nel salvataggio della formazione.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">Squadre e tattica 5 vs 5</h2>
+          <p className="text-sm text-[#4A6797] mt-1">
+            Personalizza nome, stemma, colori RGB, modulo Futsal, 5 titolari, panchina e capitano.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          Nuova squadra
+        </button>
+      </div>
+
+      {feedback && (
+        <div className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+          {feedback}
+        </div>
+      )}
+      {error && (
+        <div className="px-4 py-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {teams.length === 0 ? (
+        <div className="p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs">
+          <p className="text-sm text-[#4A6797] mb-4">Nessuna squadra creata in questa lega.</p>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Crea la prima squadra
+          </button>
+        </div>
+      ) : (
+        <div className="grid xl:grid-cols-12 gap-6 items-start">
+          {/* Team selector column */}
+          <div className="xl:col-span-3 space-y-2.5">
+            {teams.map((t) => {
+              const selected = activeTeam?.id === t.id;
+              const count = players.filter((p) => p.teamId === t.id).length;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setSelectedTeamId(t.id)}
+                  className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer flex items-center gap-3 shadow-xs ${
+                    selected
+                      ? 'bg-sky-50 border-[#0EA5E9] ring-1 ring-[#0EA5E9]'
+                      : 'bg-white border-sky-200 hover:border-sky-400'
+                  }`}
+                >
+                  <TeamCrest
+                    crestKey={t.crestKey}
+                    primaryColor={t.primaryColor}
+                    secondaryColor={t.secondaryColor}
+                    label={t.shortName}
+                    size="sm"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-sm text-[#0B2F6B] truncate">{t.name}</div>
+                    <div className="text-xs text-[#5574A6] tabular-nums">
+                      {count} gioc. · {t.credits} cr
+                    </div>
+                  </div>
+                  <TeamJersey
+                    kit={resolveTeamKit(t)}
+                    size="xs"
+                    view="front"
+                    clubLabel={t.shortName}
+                    crestDataUrl={t.crestKey.startsWith('upload:') ? uploadedCrests[t.id] : undefined}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Interactive Futsal Court */}
+          {activeTeam && (
+            <div className="xl:col-span-5 bg-white border border-sky-200 rounded-xl p-5 space-y-4 shadow-xs">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <TeamCrest
+                    crestKey={activeTeam.crestKey}
+                    primaryColor={activeTeam.primaryColor}
+                    secondaryColor={activeTeam.secondaryColor}
+                    label={activeTeam.shortName}
+                    size="md"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-lg text-[#0B2F6B] truncate">{activeTeam.name}</h3>
+                    <p className="text-xs text-[#5574A6] tabular-nums">
+                      Budget: <strong className="text-[#0EA5E9]">{activeTeam.credits} cr</strong> · Titolari: {draftStarters.filter(Boolean).length}/5 · Panchina: {draftBench.length}/{league.benchSize}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {canManageTeam ? (
+                    <button
+                      type="button"
+                      onClick={() => openEdit(activeTeam, 'kit')}
+                      title="Personalizza maglia"
+                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#F4F9FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-[11px] font-semibold cursor-pointer transition-colors"
+                    >
+                      <TeamJersey
+                        kit={resolveTeamKit(activeTeam)}
+                        size="xs"
+                        view="front"
+                        clubLabel={activeTeam.shortName}
+                        crestDataUrl={activeTeam.crestKey.startsWith('upload:') ? uploadedCrests[activeTeam.id] : undefined}
+                      />
+                      <span className="hidden sm:inline">Maglia</span>
+                    </button>
+                  ) : (
+                    <TeamJersey
+                      kit={resolveTeamKit(activeTeam)}
+                      size="xs"
+                      view="front"
+                      clubLabel={activeTeam.shortName}
+                      crestDataUrl={activeTeam.crestKey.startsWith('upload:') ? uploadedCrests[activeTeam.id] : undefined}
+                    />
+                  )}
+                  {canManageTeam && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(activeTeam, 'identity')}
+                        aria-label="Modifica squadra"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#5574A6] hover:text-[#0B2F6B] hover:bg-sky-50 cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTeam(activeTeam)}
+                        aria-label="Elimina squadra"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#5574A6] hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(['1-2-1', '2-2', '3-1', '1-1-2', '2-1-1', '4-0', 'custom'] as FutsalFormation[]).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    disabled={!canManageTeam}
+                    onClick={() => handleFormationChange(f)}
+                    className={`px-2.5 py-1.5 rounded-md text-xs font-mono font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                      draftFormation === f
+                        ? 'bg-[#0EA5E9] text-white'
+                        : 'bg-[#F0F7FF] border border-sky-200 text-[#0B3B8C] hover:bg-sky-100'
+                    }`}
+                  >
+                    {f === 'custom' ? 'Custom' : f}
+                  </button>
+                ))}
+              </div>
+
+              {selectedSlot !== null && canManageTeam && (
+                <div className="px-3 py-2 rounded-lg bg-sky-50 border border-sky-300 text-xs text-[#0B3B8C]">
+                  Slot {selectedSlot + 1} selezionato: clicca un punto qualsiasi sul campo per spostarlo, oppure scegli un giocatore dalla rosa a destra.
+                </div>
+              )}
+
+              <FutsalCourt
+                formation={draftFormation}
+                slotX={draftSlotX}
+                slotY={draftSlotY}
+                starterIds={draftStarters}
+                players={rosterPlayers}
+                captainId={draftCaptain}
+                primaryColor={activeTeam.primaryColor}
+                selectedSlot={selectedSlot}
+                interactive={canManageTeam}
+                onSelectSlot={(idx) => setSelectedSlot(selectedSlot === idx ? null : idx)}
+                onMoveSlot={handleMoveSlot}
+              />
+
+              {canManageTeam && (
+                <button
+                  type="button"
+                  disabled={saving || !tacticsDirty}
+                  onClick={handleSaveTactics}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:bg-sky-100 disabled:text-[#5574A6] text-white text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <Save className="w-4 h-4" />
+                  {saving ? 'Salvataggio...' : tacticsDirty ? 'Salva formazione 5 vs 5' : 'Formazione salvata'}
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Roster Management Column */}
+          {activeTeam && (
+            <div className="xl:col-span-4 bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
+              <div className="px-5 py-4 border-b border-sky-100">
+                <h3 className="font-display font-bold text-[#0B2F6B] text-base">Rosa ({rosterPlayers.length})</h3>
+                <p className="text-xs text-[#5574A6] mt-0.5">
+                  Assegna i 5 titolari, i giocatori in panchina e il capitano.
+                </p>
+              </div>
+              {rosterPlayers.length === 0 ? (
+                <div className="p-8 text-center text-xs text-[#5574A6] leading-relaxed">
+                  Questa squadra non ha ancora calciatori. Vai nella sezione <strong className="text-[#0B2F6B]">Mercato</strong> per acquistare giocatori svincolati o trasferirli qui.
+                </div>
+              ) : (
+                <div className="divide-y divide-sky-100 max-h-[580px] overflow-y-auto">
+                  {rosterPlayers.map((p) => {
+                    const isStarter = draftStarters.includes(p.id);
+                    const isBench = draftBench.includes(p.id);
+                    const isCap = draftCaptain === p.id;
+                    return (
+                      <div key={p.id} className="px-4 py-3 flex items-center gap-3">
+                        <PlayerAvatar
+                          firstName={p.firstName}
+                          lastName={p.lastName}
+                          shirtNumber={p.shirtNumber}
+                          role={p.role}
+                          photoUrl={p.photoUrl}
+                          accentColor={p.avatarAccent}
+                          size="xs"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-semibold text-[#0B2F6B] truncate">
+                            {p.firstName} {p.lastName}
+                          </div>
+                          <div className="text-[11px] text-[#5574A6]">
+                            <span style={{ color: FUTSAL_ROLE_COLORS[p.role] }} className="font-mono font-semibold">
+                              {p.role}
+                            </span>{' '}
+                            · OVR {p.overall} · {isStarter ? 'Titolare' : isBench ? 'Panchina' : 'Fuori lista'}
+                          </div>
+                        </div>
+                        {canManageTeam && (
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleAssignToStarter(p.id)}
+                              className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+                                isStarter
+                                  ? 'bg-[#1256C9] text-white'
+                                  : 'bg-[#F0F7FF] text-[#0B3B8C] border border-sky-200 hover:bg-sky-100'
+                              }`}
+                            >
+                              5
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleBench(p.id)}
+                              className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+                                isBench
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-[#F0F7FF] text-[#0B3B8C] border border-sky-200 hover:bg-sky-100'
+                              }`}
+                            >
+                              P
+                            </button>
+                            <button
+                              type="button"
+                              title="Nomina capitano"
+                              onClick={() => {
+                                if (!isStarter) {
+                                  setError('Il capitano deve essere uno dei 5 titolari in campo.');
+                                  setTimeout(() => setError(''), 3000);
+                                  return;
+                                }
+                                setDraftCaptain(isCap ? '' : p.id);
+                                setTacticsDirty(true);
+                              }}
+                              className={`w-7 h-7 flex items-center justify-center rounded cursor-pointer ${
+                                isCap
+                                  ? 'bg-amber-400 text-[#0B2A5B]'
+                                  : 'bg-[#F0F7FF] border border-sky-200 text-[#7A99C8] hover:text-amber-600'
+                              }`}
+                            >
+                              <Crown className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Create / Edit Team Modal */}
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingTeam ? 'Modifica club e maglietta' : 'Nuovo club di Calcio a 5'}
+        subtitle="Personalizza stemma, colori RGB e scegli una maglietta storica o su misura."
+        size="xl"
+      >
+        <form onSubmit={handleSaveTeamForm} className="space-y-5">
+          {/* Live Club Identity + Jersey Header Preview */}
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#F4F9FF] border border-sky-200">
+            <div className="flex items-center gap-4 min-w-0">
+              <TeamCrest
+                crestKey={crestMode === 'preset' ? form.crestKey : crestMode === 'url' ? form.crestKey : 'shield'}
+                primaryColor={form.primaryColor}
+                secondaryColor={form.secondaryColor}
+                label={form.shortName || form.name || 'FC'}
+                size="lg"
+                previewDataUrl={crestMode === 'upload' ? uploadedPreview : undefined}
+              />
+              <div className="min-w-0">
+                <div className="text-base font-display font-bold text-[#0B2F6B] truncate">
+                  {form.name || 'Anteprima club'}
+                </div>
+                <div className="text-xs text-[#5574A6] font-mono mt-0.5">
+                  Club: {form.primaryColor} · {form.secondaryColor}
+                </div>
+                <div className="text-[11px] text-[#0284C7] font-semibold mt-1">
+                  Maglia: {kitForm.templateId === 'custom' ? 'Personalizzata RGB' : kitForm.templateId.toUpperCase()}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setModalTab(modalTab === 'identity' ? 'kit' : 'identity')}
+              title="Passa alla modifica della maglietta"
+              className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border border-sky-200 hover:border-[#0EA5E9] shadow-xs cursor-pointer transition-colors"
+            >
+              <TeamJersey
+                kit={kitForm}
+                size="sm"
+                view="front"
+                clubLabel={form.shortName || form.name || 'FC'}
+                crestDataUrl={crestMode === 'upload' ? uploadedPreview : undefined}
+              />
+              <div className="text-left hidden sm:block">
+                <div className="text-[11px] font-bold text-[#0B2F6B]">
+                  {modalTab === 'kit' ? 'Modifica stemma' : 'Modifica maglia'}
+                </div>
+                <div className="text-[10px] text-[#5574A6]">
+                  Template storici & RGB
+                </div>
+              </div>
+            </button>
+          </div>
+
+          {/* Modal Section Switcher */}
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F4F9FF] border border-sky-200">
+            <button
+              type="button"
+              onClick={() => setModalTab('identity')}
+              className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                modalTab === 'identity'
+                  ? 'bg-[#1256C9] text-white shadow-xs'
+                  : 'text-[#5574A6] hover:text-[#0B2F6B]'
+              }`}
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              Identità, Stemma e Colori
+            </button>
+            <button
+              type="button"
+              onClick={() => setModalTab('kit')}
+              className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                modalTab === 'kit'
+                  ? 'bg-[#1256C9] text-white shadow-xs'
+                  : 'text-[#5574A6] hover:text-[#0B2F6B]'
+              }`}
+            >
+              <Shirt className="w-3.5 h-3.5" />
+              Maglietta (Storiche & RGB)
+            </button>
+          </div>
+
+          {modalTab === 'identity' ? (
+            <div className="space-y-5">
+              <div className="grid sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Nome squadra *</label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={60}
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Es. Blue Sharks C5"
+                    className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Sigla (2–5)</label>
+                  <input
+                    type="text"
+                    maxLength={5}
+                    value={form.shortName}
+                    onChange={(e) => setForm({ ...form, shortName: e.target.value.toUpperCase() })}
+                    placeholder="BSH"
+                    className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] uppercase focus:outline-none focus:border-[#0EA5E9]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3 p-4 rounded-xl bg-[#F4F9FF] border border-sky-200">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-[#0B2F6B]">Stemma o immagine squadra</label>
+                  <div className="flex items-center gap-1 p-1 bg-white border border-sky-200 rounded-lg">
+                    {([
+                      ['preset', 'Stemma SVG'],
+                      ['upload', 'Carica PNG/JPG'],
+                      ['url', 'URL'],
+                    ] as const).map(([m, label]) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => {
+                          setCrestMode(m);
+                          setUploadError('');
+                          if (m === 'preset' && !CREST_PRESETS.some((p) => p.key === form.crestKey)) {
+                            setForm({ ...form, crestKey: 'shield' });
+                          }
+                        }}
+                        className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          crestMode === m ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {crestMode === 'preset' && (
+                  <select
+                    value={CREST_PRESETS.some((p) => p.key === form.crestKey) ? form.crestKey : 'shield'}
+                    onChange={(e) => setForm({ ...form, crestKey: e.target.value })}
+                    className="w-full bg-white border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                  >
+                    {CREST_PRESETS.map((p) => (
+                      <option key={p.key} value={p.key}>{p.label}</option>
+                    ))}
+                  </select>
+                )}
+
+                {crestMode === 'upload' && (
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer transition-colors">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{uploadingImage ? 'Elaborazione...' : uploadedPreview ? 'Cambia immagine' : 'Scegli PNG o JPG'}</span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+                          onChange={handleImageSelect}
+                          className="sr-only"
+                        />
+                      </label>
+                      {uploadedPreview && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUploadedPreview('');
+                            setCrestMode('preset');
+                            setForm({ ...form, crestKey: 'shield' });
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-sky-200 bg-white text-xs text-[#5574A6] hover:text-red-600 cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          Rimuovi
+                        </button>
+                      )}
+                      <span className="text-[11px] text-[#5574A6]">
+                        Ridimensionata e salvata online per tutti i membri della lega.
+                      </span>
+                    </div>
+                    {uploadError && (
+                      <p className="text-xs text-red-600">{uploadError}</p>
+                    )}
+                  </div>
+                )}
+
+                {crestMode === 'url' && (
+                  <input
+                    type="url"
+                    placeholder="https://esempio.it/stemma.png"
+                    value={form.crestKey.startsWith('upload:') || CREST_PRESETS.some((p) => p.key === form.crestKey) ? '' : form.crestKey}
+                    onChange={(e) => setForm({ ...form, crestKey: e.target.value })}
+                    className="w-full bg-white border border-sky-200 rounded-lg px-3.5 py-2.5 text-xs text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                  />
+                )}
+              </div>
+
+              {editingTeam && isAdmin ? (
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Crediti disponibili</label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100000}
+                    value={form.credits}
+                    onChange={(e) => setForm({ ...form, credits: Number(e.target.value) })}
+                    className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                  />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Modulo iniziale</label>
+                  <select
+                    value={form.formation}
+                    onChange={(e) => setForm({ ...form, formation: e.target.value as FutsalFormation })}
+                    className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                  >
+                    {Object.values(FORMATION_TEMPLATES).map((tpl) => (
+                      <option key={tpl.key} value={tpl.key}>{tpl.label}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <RgbColorPicker
+                  label="Colore primario (RGB)"
+                  value={form.primaryColor}
+                  onChange={(hex) => setForm({ ...form, primaryColor: hex })}
+                />
+                <RgbColorPicker
+                  label="Colore secondario (RGB)"
+                  value={form.secondaryColor}
+                  onChange={(hex) => setForm({ ...form, secondaryColor: hex })}
+                />
+              </div>
+            </div>
+          ) : (
+            <TeamKitEditor
+              kit={kitForm}
+              onChange={setKitForm}
+              clubName={form.shortName || form.name || 'CLUB'}
+              clubPrimaryColor={form.primaryColor}
+              clubSecondaryColor={form.secondaryColor}
+              crestDataUrl={crestMode === 'upload' ? uploadedPreview : undefined}
+            />
+          )}
+
+          {error && (
+            <div className="px-4 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+              {error}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-sky-100">
+            <div>
+              {modalTab === 'identity' && (
+                <button
+                  type="button"
+                  onClick={() => setModalTab('kit')}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284C7] hover:text-[#0B3B8C] cursor-pointer"
+                >
+                  <Shirt className="w-3.5 h-3.5" />
+                  Scegli o crea la maglietta →
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              >
+                Annulla
+              </button>
+              <button
+                type="submit"
+                disabled={saving || uploadingImage}
+                className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+              >
+                {saving ? 'Salvataggio...' : editingTeam ? 'Salva modifiche' : 'Crea squadra'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}

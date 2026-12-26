@@ -1,0 +1,849 @@
+import { useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, signOut, type User as FirebaseUser } from 'firebase/auth';
+import {
+  collection,
+  limit,
+  onSnapshot,
+  query,
+  where,
+} from 'firebase/firestore';
+import { Trophy, Sparkles } from 'lucide-react';
+import { auth, db, handleFirestoreError, OperationType } from './lib/firebase';
+import {
+  createLeague,
+  ensureUserProfile,
+  joinLeagueByCode,
+  seedSerieA1IntoLeague,
+} from './lib/futsalService';
+import {
+  SERIE_A1_CLUBS,
+  SERIE_A1_PLAYERS,
+  SERIE_A1_PRESET_CONFIG,
+  SERIE_A1_SOURCE_NOTE,
+} from './data/serieA1Futsal';
+import {
+  AppView,
+  Auction,
+  CREST_PRESETS,
+  League,
+  LeagueMember,
+  Match,
+  Player,
+  Team,
+  Transfer,
+} from './types/futsal';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { AuthScreen } from './components/AuthScreen';
+import { AppShell } from './components/AppShell';
+import { Modal } from './components/ui/Modal';
+import { TeamCrest } from './components/ui/TeamCrest';
+import { RgbColorPicker } from './components/ui/RgbColorPicker';
+import { OfflineIndicator } from './components/ui/PWAInstallButton';
+import { CrestProvider } from './context/CrestContext';
+import { DashboardView } from './components/views/DashboardView';
+import { LeaguesView } from './components/views/LeaguesView';
+import { PlayersView } from './components/views/PlayersView';
+import { TeamsView } from './components/views/TeamsView';
+import { MarketView } from './components/views/MarketView';
+import { ChampionshipView } from './components/views/ChampionshipView';
+import { ScoringView } from './components/views/ScoringView';
+import { InfermeriaView } from './components/views/InfermeriaView';
+
+const ACTIVE_LEAGUE_STORAGE_KEY = 'fantacreator_active_league_id';
+
+function FantaCreatorApp() {
+  const [authReady, setAuthReady] = useState(false);
+  const [user, setUser] = useState<FirebaseUser | null>(null);
+
+  const [leagues, setLeagues] = useState<League[]>([]);
+  const [leaguesLoaded, setLeaguesLoaded] = useState(false);
+  const [activeLeagueId, setActiveLeagueId] = useState<string>(() => {
+    try {
+      return localStorage.getItem(ACTIVE_LEAGUE_STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [activeView, setActiveView] = useState<AppView>('dashboard');
+  const [showWebsite, setShowWebsite] = useState(false);
+
+  const [members, setMembers] = useState<LeagueMember[]>([]);
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [transfers, setTransfers] = useState<Transfer[]>([]);
+  const [auctions, setAuctions] = useState<Auction[]>([]);
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [uploadedCrests, setUploadedCrests] = useState<Record<string, string>>({});
+  const [uploadedPlayerAvatars, setUploadedPlayerAvatars] = useState<Record<string, string>>({});
+
+  const injuredCount = useMemo(
+    () => players.filter((p) => Boolean(p.injury && p.injury.status !== 'recupero')).length,
+    [players],
+  );
+
+  // Global modals
+  const [newLeagueOpen, setNewLeagueOpen] = useState(false);
+  const [joinLeagueOpen, setJoinLeagueOpen] = useState(false);
+  const [modalSaving, setModalSaving] = useState(false);
+  const [modalError, setModalError] = useState('');
+
+  const [newLeagueForm, setNewLeagueForm] = useState({
+    name: '',
+    description: '',
+    primaryColor: '#2563EB',
+    secondaryColor: '#FFFFFF',
+    logoKey: 'shield',
+    maxParticipants: 8,
+    initialCredits: 500,
+    benchSize: 5,
+    halfDurationMinutes: 60,
+    doubleRoundRobin: true,
+  });
+  const [leaguePreset, setLeaguePreset] = useState<'custom' | 'serie_a1'>('custom');
+  const [serieA1IncludeTeams, setSerieA1IncludeTeams] = useState(false);
+  const [serieA1GenerateSchedule, setSerieA1GenerateSchedule] = useState(true);
+  const [inviteCodeInput, setInviteCodeInput] = useState('');
+
+  // Auth listener
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (fbUser) => {
+      setUser(fbUser);
+      setAuthReady(true);
+      if (fbUser) {
+        void ensureUserProfile(fbUser).catch(() => {});
+      } else {
+        setLeagues([]);
+        setMembers([]);
+        setTeams([]);
+        setPlayers([]);
+        setTransfers([]);
+        setAuctions([]);
+        setMatches([]);
+        setUploadedCrests({});
+        setUploadedPlayerAvatars({});
+        setLeaguesLoaded(false);
+      }
+    });
+    return unsub;
+  }, []);
+
+  // Scoped leagues listener (strictly memberUids array-contains uid)
+  const uid = user?.uid;
+  useEffect(() => {
+    if (!authReady || !uid) return;
+    const path = 'leagues';
+    const q = query(
+      collection(db, path),
+      where('memberUids', 'array-contains', uid),
+      limit(25),
+    );
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const list = snap.docs.map((d) => d.data() as League);
+        setLeagues(list);
+        setLeaguesLoaded(true);
+        setActiveLeagueId((prev) => {
+          if (prev && list.some((l) => l.id === prev)) return prev;
+          return list[0]?.id ?? '';
+        });
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, path),
+    );
+    return unsub;
+  }, [authReady, uid]);
+
+  // Persist active league selection locally
+  useEffect(() => {
+    try {
+      if (activeLeagueId) localStorage.setItem(ACTIVE_LEAGUE_STORAGE_KEY, activeLeagueId);
+      else localStorage.removeItem(ACTIVE_LEAGUE_STORAGE_KEY);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [activeLeagueId]);
+
+  const activeLeague = useMemo(
+    () => leagues.find((l) => l.id === activeLeagueId) ?? leagues[0] ?? null,
+    [leagues, activeLeagueId],
+  );
+
+  // Live subcollection listeners for the selected league
+  const selectedId = activeLeague?.id;
+  useEffect(() => {
+    if (!authReady || !uid || !selectedId) {
+      setMembers([]);
+      setTeams([]);
+      setPlayers([]);
+      setTransfers([]);
+      setAuctions([]);
+      setMatches([]);
+      setUploadedCrests({});
+      setUploadedPlayerAvatars({});
+      return;
+    }
+
+    const base = `leagues/${selectedId}`;
+    const unsubMembers = onSnapshot(
+      query(collection(db, base, 'members'), limit(30)),
+      (snap) => setMembers(snap.docs.map((d) => d.data() as LeagueMember)),
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/members`),
+    );
+    const unsubTeams = onSnapshot(
+      query(collection(db, base, 'teams'), limit(30)),
+      (snap) => setTeams(snap.docs.map((d) => d.data() as Team)),
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/teams`),
+    );
+    const unsubPlayers = onSnapshot(
+      query(collection(db, base, 'players'), limit(300)),
+      (snap) => setPlayers(snap.docs.map((d) => d.data() as Player)),
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/players`),
+    );
+    const unsubTransfers = onSnapshot(
+      query(collection(db, base, 'transfers'), limit(150)),
+      (snap) => {
+        const rows = snap.docs.map((d) => d.data() as Transfer);
+        rows.sort((a, b) => {
+          const ta = (a.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+          const tb = (b.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+          return tb - ta;
+        });
+        setTransfers(rows);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/transfers`),
+    );
+    const unsubMatches = onSnapshot(
+      query(collection(db, base, 'matches'), limit(200)),
+      (snap) => setMatches(snap.docs.map((d) => d.data() as Match)),
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/matches`),
+    );
+    const unsubCrests = onSnapshot(
+      query(collection(db, base, 'teamCrests'), limit(30)),
+      (snap) => {
+        const next: Record<string, string> = {};
+        snap.docs.forEach((d) => {
+          const data = d.data() as { dataUrl?: unknown };
+          if (typeof data.dataUrl === 'string') {
+            next[d.id] = data.dataUrl;
+          }
+        });
+        setUploadedCrests(next);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/teamCrests`),
+    );
+    const unsubPlayerAvatars = onSnapshot(
+      query(collection(db, base, 'playerAvatars'), limit(300)),
+      (snap) => {
+        const next: Record<string, string> = {};
+        snap.docs.forEach((d) => {
+          const data = d.data() as { dataUrl?: unknown };
+          if (typeof data.dataUrl === 'string') {
+            next[d.id] = data.dataUrl;
+          }
+        });
+        setUploadedPlayerAvatars(next);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/playerAvatars`),
+    );
+
+    const unsubAuctions = onSnapshot(
+      query(collection(db, base, 'auctions'), limit(100)),
+      (snap) => {
+        const rows = snap.docs.map((d) => d.data() as Auction);
+        rows.sort((a, b) => {
+          if (a.status === 'open' && b.status !== 'open') return -1;
+          if (a.status !== 'open' && b.status === 'open') return 1;
+          if (a.status === 'open') return a.endsAtMs - b.endsAtMs;
+          return b.endsAtMs - a.endsAtMs;
+        });
+        setAuctions(rows);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/auctions`),
+    );
+
+    return () => {
+      unsubMembers();
+      unsubTeams();
+      unsubPlayers();
+      unsubTransfers();
+      unsubAuctions();
+      unsubMatches();
+      unsubCrests();
+      unsubPlayerAvatars();
+    };
+  }, [authReady, uid, selectedId]);
+
+  const isAdmin = useMemo(() => {
+    if (!user || !activeLeague) return false;
+    if (activeLeague.ownerId === user.uid) return true;
+    return members.some((m) => m.uid === user.uid && m.role === 'admin');
+  }, [user, activeLeague, members]);
+
+  const handleSelectLeaguePreset = (preset: 'custom' | 'serie_a1') => {
+    setLeaguePreset(preset);
+    if (preset === 'serie_a1') {
+      setNewLeagueForm({
+        name: SERIE_A1_PRESET_CONFIG.name,
+        description: SERIE_A1_PRESET_CONFIG.description,
+        primaryColor: SERIE_A1_PRESET_CONFIG.primaryColor,
+        secondaryColor: SERIE_A1_PRESET_CONFIG.secondaryColor,
+        logoKey: SERIE_A1_PRESET_CONFIG.logoKey,
+        maxParticipants: SERIE_A1_PRESET_CONFIG.maxParticipants,
+        initialCredits: SERIE_A1_PRESET_CONFIG.initialCredits,
+        benchSize: SERIE_A1_PRESET_CONFIG.benchSize,
+        halfDurationMinutes: SERIE_A1_PRESET_CONFIG.halfDurationMinutes,
+        doubleRoundRobin: SERIE_A1_PRESET_CONFIG.doubleRoundRobin,
+      });
+    } else {
+      setNewLeagueForm({
+        name: '',
+        description: '',
+        primaryColor: '#2563EB',
+        secondaryColor: '#FFFFFF',
+        logoKey: 'shield',
+        maxParticipants: 8,
+        initialCredits: 500,
+        benchSize: 5,
+        halfDurationMinutes: 60,
+        doubleRoundRobin: true,
+      });
+    }
+  };
+
+  const handleCreateLeague = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setModalSaving(true);
+    setModalError('');
+    try {
+      const id = await createLeague(newLeagueForm, user);
+      if (leaguePreset === 'serie_a1') {
+        await seedSerieA1IntoLeague(id, user.uid, {
+          includeRealTeams: serieA1IncludeTeams,
+          generateSchedule: serieA1IncludeTeams && serieA1GenerateSchedule,
+          initialCredits: newLeagueForm.initialCredits,
+          halfDurationMinutes: newLeagueForm.halfDurationMinutes,
+          doubleRoundRobin: newLeagueForm.doubleRoundRobin,
+          benchSize: newLeagueForm.benchSize,
+        });
+      }
+      setActiveLeagueId(id);
+      setNewLeagueOpen(false);
+      setActiveView('dashboard');
+      setLeaguePreset('custom');
+      setSerieA1IncludeTeams(false);
+      setSerieA1GenerateSchedule(true);
+      setNewLeagueForm({
+        name: '',
+        description: '',
+        primaryColor: '#2563EB',
+        secondaryColor: '#FFFFFF',
+        logoKey: 'shield',
+        maxParticipants: 8,
+        initialCredits: 500,
+        benchSize: 5,
+        halfDurationMinutes: 60,
+        doubleRoundRobin: true,
+      });
+    } catch (err) {
+      setModalError(err instanceof Error ? err.message : 'Impossibile creare la lega.');
+    } finally {
+      setModalSaving(false);
+    }
+  };
+
+  const handleJoinLeague = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    setModalSaving(true);
+    setModalError('');
+    try {
+      const { leagueId } = await joinLeagueByCode(inviteCodeInput, user);
+      setActiveLeagueId(leagueId);
+      setInviteCodeInput('');
+      setJoinLeagueOpen(false);
+      setActiveView('dashboard');
+    } catch (err) {
+      setModalError(err instanceof Error ? err.message : 'Impossibile unirsi alla lega.');
+    } finally {
+      setModalSaving(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+  };
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-[#EDF5FF] flex items-center justify-center text-[#0B3B8C] font-display font-semibold text-sm">
+        Avvio di LEGHE FANTAFUTSAL™...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthScreen />;
+  }
+
+  if (showWebsite) {
+    return <AuthScreen isAuthenticated onEnterApp={() => setShowWebsite(false)} />;
+  }
+
+  return (
+    <CrestProvider crests={uploadedCrests} playerAvatars={uploadedPlayerAvatars}>
+      <AppShell
+        user={user}
+        leagues={leagues}
+        activeLeague={activeLeague}
+        activeView={activeView}
+        injuredCount={injuredCount}
+        onSelectView={setActiveView}
+        onSelectLeague={(id) => setActiveLeagueId(id)}
+        onSignOut={handleSignOut}
+        onOpenNewLeague={() => {
+          setModalError('');
+          setNewLeagueOpen(true);
+        }}
+        onOpenWebsite={() => setShowWebsite(true)}
+      >
+        {!leaguesLoaded ? (
+          <div className="space-y-4">
+            <div className="h-36 rounded-xl bg-white border border-sky-200 animate-pulse" />
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-24 rounded-xl bg-white border border-sky-200 animate-pulse" />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            {activeView === 'dashboard' && (
+              <DashboardView
+                user={user}
+                isAdmin={isAdmin}
+                league={activeLeague}
+                members={members}
+                teams={teams}
+                players={players}
+                matches={matches}
+                onNavigate={setActiveView}
+                onOpenNewLeague={() => {
+                  setModalError('');
+                  setNewLeagueOpen(true);
+                }}
+                onOpenJoinLeague={() => {
+                  setModalError('');
+                  setJoinLeagueOpen(true);
+                }}
+              />
+            )}
+            {activeView === 'leagues' && (
+              <LeaguesView
+                user={user}
+                leagues={leagues}
+                activeLeague={activeLeague}
+                members={members}
+                isAdmin={isAdmin}
+                onSelectLeague={(id) => setActiveLeagueId(id)}
+                onOpenNewLeague={() => {
+                  setModalError('');
+                  setNewLeagueOpen(true);
+                }}
+                onOpenJoinLeague={() => {
+                  setModalError('');
+                  setJoinLeagueOpen(true);
+                }}
+              />
+            )}
+            {activeView === 'players' && (
+              <PlayersView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                isAdmin={isAdmin}
+              />
+            )}
+            {activeView === 'teams' && (
+              <TeamsView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                isAdmin={isAdmin}
+              />
+            )}
+            {activeView === 'infirmary' && (
+              <InfermeriaView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                isAdmin={isAdmin}
+                onNavigate={setActiveView}
+              />
+            )}
+            {activeView === 'market' && (
+              <MarketView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                transfers={transfers}
+                auctions={auctions}
+                isAdmin={isAdmin}
+              />
+            )}
+            {activeView === 'championship' && (
+              <ChampionshipView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                matches={matches}
+                isAdmin={isAdmin}
+              />
+            )}
+            {activeView === 'scoring' && (
+              <ScoringView league={activeLeague} isAdmin={isAdmin} />
+            )}
+          </>
+        )}
+      </AppShell>
+
+      {/* Create New League Modal */}
+      <Modal
+        open={newLeagueOpen}
+        onClose={() => setNewLeagueOpen(false)}
+        title="Crea nuova lega Futsal"
+        subtitle="Configura identità visiva, numero partecipanti, crediti e durata partita (tempo unico senza pause)."
+        size="lg"
+      >
+        <form onSubmit={handleCreateLeague} className="space-y-5">
+          {modalError && (
+            <div className="px-4 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+              {modalError}
+            </div>
+          )}
+
+          {/* Tipo di lega: Personalizzata vs SERIE A1 CALCIO A 5 ITALIANO */}
+          <div className="space-y-3">
+            <label className="block text-xs font-semibold text-[#0B2F6B]">
+              Scegli la modalità di lega
+            </label>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => handleSelectLeaguePreset('custom')}
+                className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  leaguePreset === 'custom'
+                    ? 'bg-sky-50 border-[#0EA5E9] ring-2 ring-[#0EA5E9]/30'
+                    : 'bg-white border-sky-200 hover:border-sky-300'
+                }`}
+              >
+                <div className="flex items-center gap-2 font-display font-bold text-sm text-[#0B2F6B]">
+                  <Sparkles className="w-4 h-4 text-[#0EA5E9] shrink-0" />
+                  <span>Lega Personalizzata</span>
+                </div>
+                <p className="text-[11px] text-[#5574A6] mt-1 leading-snug">
+                  Crea squadre e calciatori da zero con regole su misura.
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSelectLeaguePreset('serie_a1')}
+                className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  leaguePreset === 'serie_a1'
+                    ? 'bg-gradient-to-br from-[#0B3B8C] to-[#1256C9] border-[#0B3B8C] text-white ring-2 ring-sky-400/50 shadow-sm'
+                    : 'bg-white border-sky-200 hover:border-[#0B3B8C]/40 text-[#0B2F6B]'
+                }`}
+              >
+                <div className="flex items-center gap-2 font-display font-bold text-sm">
+                  <Trophy
+                    className={`w-4 h-4 shrink-0 ${
+                      leaguePreset === 'serie_a1' ? 'text-amber-300' : 'text-[#0B3B8C]'
+                    }`}
+                  />
+                  <span>SERIE A1 Calcio a 5</span>
+                </div>
+                <p
+                  className={`text-[11px] mt-1 leading-snug ${
+                    leaguePreset === 'serie_a1' ? 'text-sky-100' : 'text-[#5574A6]'
+                  }`}
+                >
+                  {SERIE_A1_CLUBS.length} squadre e {SERIE_A1_PLAYERS.length} giocatori reali (Tuttocampo).
+                </p>
+              </button>
+            </div>
+
+            {leaguePreset === 'serie_a1' && (
+              <div className="p-4 rounded-xl bg-[#EEF6FF] border border-sky-300 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-bold text-[#0B3B8C]">
+                    🇮🇹 Campionato Reale · Serie A1 Futsal 2026/27
+                  </div>
+                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-sky-200 text-[#0B3B8C]">
+                    Fonte: Tuttocampo
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#35568B] leading-relaxed">
+                  {SERIE_A1_SOURCE_NOTE} Include club come Meta Catania, L84 Torino, Napoli Futsal, Feldi Eboli, Sandro Abate, Roma 1927 Futsal, Fortitudo Pomezia e altri.
+                </p>
+
+                <div className="grid sm:grid-cols-2 gap-2.5 pt-1">
+                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-sky-200 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="serieA1Mode"
+                      checked={!serieA1IncludeTeams}
+                      onChange={() => setSerieA1IncludeTeams(false)}
+                      className="mt-0.5 accent-[#0B3B8C]"
+                    />
+                    <span className="text-[11px] text-[#0B2F6B] leading-snug">
+                      <strong className="block">Solo listone giocatori</strong>
+                      <span className="text-[#5574A6]">
+                        {SERIE_A1_PLAYERS.length} svincolati pronti per asta e mercato tra amici.
+                      </span>
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-sky-200 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="serieA1Mode"
+                      checked={serieA1IncludeTeams}
+                      onChange={() => setSerieA1IncludeTeams(true)}
+                      className="mt-0.5 accent-[#0B3B8C]"
+                    />
+                    <span className="text-[11px] text-[#0B2F6B] leading-snug">
+                      <strong className="block">Anche le 14 squadre reali</strong>
+                      <span className="text-[#5574A6]">
+                        Crea i 14 club con maglie ufficiali e rose complete.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+
+                {serieA1IncludeTeams && (
+                  <label className="flex items-center gap-2 text-xs text-[#0B2F6B] cursor-pointer pt-0.5">
+                    <input
+                      type="checkbox"
+                      checked={serieA1GenerateSchedule}
+                      onChange={(e) => setSerieA1GenerateSchedule(e.target.checked)}
+                      className="accent-[#0EA5E9]"
+                    />
+                    Genera automaticamente il calendario ({newLeagueForm.doubleRoundRobin ? 'andata/ritorno · 182 gare' : 'solo andata · 91 gare'})
+                  </label>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-4 p-4 rounded-xl bg-[#F4F9FF] border border-sky-200">
+            <TeamCrest
+              crestKey={newLeagueForm.logoKey}
+              primaryColor={newLeagueForm.primaryColor}
+              secondaryColor={newLeagueForm.secondaryColor}
+              label={newLeagueForm.name || 'F5'}
+              size="lg"
+            />
+            <div className="text-xs text-[#4A6797]">
+              Stemma e colori personalizzati della lega. Al momento della creazione riceverai un codice invito univoco.
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Nome della lega *</label>
+              <input
+                type="text"
+                required
+                maxLength={80}
+                placeholder="Es. Lega Futsal Serale"
+                value={newLeagueForm.name}
+                onChange={(e) => setNewLeagueForm({ ...newLeagueForm, name: e.target.value })}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Descrizione (opzionale)</label>
+              <input
+                type="text"
+                maxLength={400}
+                placeholder="Torneo tra amici al palazzetto ogni giovedì"
+                value={newLeagueForm.description}
+                onChange={(e) => setNewLeagueForm({ ...newLeagueForm, description: e.target.value })}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Partecipanti massimi (2–20)</label>
+              <input
+                type="number"
+                min={2}
+                max={20}
+                value={newLeagueForm.maxParticipants}
+                onChange={(e) => setNewLeagueForm({ ...newLeagueForm, maxParticipants: Number(e.target.value) })}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Crediti iniziali</label>
+              <input
+                type="number"
+                min={50}
+                max={10000}
+                value={newLeagueForm.initialCredits}
+                onChange={(e) => setNewLeagueForm({ ...newLeagueForm, initialCredits: Number(e.target.value) })}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Panchina personalizzata (1–10)</label>
+              <input
+                type="number"
+                min={1}
+                max={10}
+                value={newLeagueForm.benchSize}
+                onChange={(e) => setNewLeagueForm({ ...newLeagueForm, benchSize: Number(e.target.value) })}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Durata partita (tempo unico, min)</label>
+              <input
+                type="number"
+                min={10}
+                max={120}
+                value={newLeagueForm.halfDurationMinutes}
+                onChange={(e) => setNewLeagueForm({ ...newLeagueForm, halfDurationMinutes: Number(e.target.value) })}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Logo lega</label>
+              <select
+                value={CREST_PRESETS.some((p) => p.key === newLeagueForm.logoKey) ? newLeagueForm.logoKey : 'custom'}
+                onChange={(e) => setNewLeagueForm({ ...newLeagueForm, logoKey: e.target.value === 'custom' ? '' : e.target.value })}
+                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+              >
+                {CREST_PRESETS.map((p) => (
+                  <option key={p.key} value={p.key}>{p.label}</option>
+                ))}
+                <option value="custom">URL immagine</option>
+              </select>
+              {!CREST_PRESETS.some((p) => p.key === newLeagueForm.logoKey) && (
+                <input
+                  type="url"
+                  placeholder="https://..."
+                  value={newLeagueForm.logoKey}
+                  onChange={(e) => setNewLeagueForm({ ...newLeagueForm, logoKey: e.target.value })}
+                  className="mt-2 w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs text-[#0B2A5B]"
+                />
+              )}
+            </div>
+            <div className="flex items-end pb-2">
+              <label className="flex items-center gap-2.5 text-sm text-[#0B2F6B] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={newLeagueForm.doubleRoundRobin}
+                  onChange={(e) => setNewLeagueForm({ ...newLeagueForm, doubleRoundRobin: e.target.checked })}
+                  className="accent-[#0EA5E9]"
+                />
+                Calendario andata e ritorno
+              </label>
+            </div>
+            <RgbColorPicker
+              label="Colore primario"
+              value={newLeagueForm.primaryColor}
+              onChange={(hex) => setNewLeagueForm({ ...newLeagueForm, primaryColor: hex })}
+            />
+            <RgbColorPicker
+              label="Colore secondario"
+              value={newLeagueForm.secondaryColor}
+              onChange={(hex) => setNewLeagueForm({ ...newLeagueForm, secondaryColor: hex })}
+            />
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-sky-100">
+            <button
+              type="button"
+              onClick={() => setNewLeagueOpen(false)}
+              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+            >
+              Annulla
+            </button>
+            <button
+              type="submit"
+              disabled={modalSaving}
+              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+            >
+              {modalSaving
+                ? leaguePreset === 'serie_a1'
+                  ? 'Importazione Serie A1...'
+                  : 'Creazione...'
+                : leaguePreset === 'serie_a1'
+                ? 'Crea lega Serie A1'
+                : 'Crea lega'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Join League Modal */}
+      <Modal
+        open={joinLeagueOpen}
+        onClose={() => setJoinLeagueOpen(false)}
+        title="Unisciti a una lega"
+        subtitle="Inserisci il codice invito fornito dall'amministratore."
+        size="sm"
+      >
+        <form onSubmit={handleJoinLeague} className="space-y-4">
+          {modalError && (
+            <div className="px-4 py-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+              {modalError}
+            </div>
+          )}
+          <div>
+            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Codice invito</label>
+            <input
+              type="text"
+              required
+              maxLength={20}
+              placeholder="Es. F5-A1B2C3"
+              value={inviteCodeInput}
+              onChange={(e) => setInviteCodeInput(e.target.value.toUpperCase())}
+              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 font-mono text-sm uppercase text-[#0B2A5B] tracking-wider focus:outline-none focus:border-[#0EA5E9]"
+            />
+          </div>
+          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+            <button
+              type="button"
+              onClick={() => setJoinLeagueOpen(false)}
+              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+            >
+              Annulla
+            </button>
+            <button
+              type="submit"
+              disabled={modalSaving}
+              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+            >
+              {modalSaving ? 'Accesso...' : 'Entra nella lega'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </CrestProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <FantaCreatorApp />
+      <OfflineIndicator />
+    </ErrorBoundary>
+  );
+}
