@@ -82,20 +82,19 @@ export function InfermeriaView({
     [teams, user.uid],
   );
 
-  const canReportForPlayer = (p: Player) =>
-    isAdmin || p.createdBy === user.uid || (Boolean(p.teamId) && myTeamIds.has(p.teamId));
+  const canReportForPlayer = (_p: Player) => isAdmin;
 
   const editablePlayers = useMemo(
     () =>
-      players
-        .filter((p) => canReportForPlayer(p))
+      (isAdmin ? players : [])
+        .slice()
         .sort((a, b) => {
           const aMine = myTeamIds.has(a.teamId) ? 0 : 1;
           const bMine = myTeamIds.has(b.teamId) ? 0 : 1;
           if (aMine !== bMine) return aMine - bMine;
           return `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`);
         }),
-    [players, myTeamIds, isAdmin, user.uid],
+    [players, myTeamIds, isAdmin],
   );
 
   const injuredPlayers = useMemo(
@@ -248,15 +247,21 @@ export function InfermeriaView({
             Tieni sotto controllo gli infortuni, i giocatori in dubbio e i tempi di rientro di tutta la lega.
           </p>
         </div>
-        <button
-          type="button"
-          disabled={editablePlayers.length === 0}
-          onClick={() => openReportModal()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Segnala infortunio
-        </button>
+        {isAdmin ? (
+          <button
+            type="button"
+            disabled={editablePlayers.length === 0}
+            onClick={() => openReportModal()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            Segnala infortunio
+          </button>
+        ) : (
+          <span className="px-3 py-1.5 rounded-lg bg-[#EEF6FF] border border-sky-200 text-xs font-medium text-[#4A6797]">
+            Sola lettura · Gestita dal creatore
+          </span>
+        )}
       </div>
 
       {feedback && (

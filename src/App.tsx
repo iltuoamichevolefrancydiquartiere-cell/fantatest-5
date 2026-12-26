@@ -275,9 +275,8 @@ function FantaCreatorApp() {
 
   const isAdmin = useMemo(() => {
     if (!user || !activeLeague) return false;
-    if (activeLeague.ownerId === user.uid) return true;
-    return members.some((m) => m.uid === user.uid && m.role === 'admin');
-  }, [user, activeLeague, members]);
+    return activeLeague.ownerId === user.uid;
+  }, [user, activeLeague]);
 
   const handleSelectLeaguePreset = (preset: 'custom' | 'serie_a1') => {
     setLeaguePreset(preset);

@@ -320,21 +320,10 @@ export function LeaguesView({
                     </div>
                     <div className="text-xs text-[#5574A6]">
                       {m.uid === activeLeague.ownerId
-                        ? 'Creatore · Admin'
-                        : m.role === 'admin'
-                        ? 'Co-Admin'
+                        ? 'Creatore della lega'
                         : 'Partecipante'}
                     </div>
                   </div>
-                  {isAdmin && m.uid !== activeLeague.ownerId && (
-                    <button
-                      type="button"
-                      onClick={() => handleRoleToggle(m)}
-                      className="px-3 py-1.5 rounded-lg bg-[#F0F7FF] hover:bg-sky-100 border border-sky-200 text-xs text-[#0B3B8C] cursor-pointer shrink-0"
-                    >
-                      {m.role === 'admin' ? 'Rendi partecipante' : 'Promuovi admin'}
-                    </button>
-                  )}
                 </div>
               ))}
             </div>

@@ -50,8 +50,8 @@ service cloud.firestore {
 
     function isLeagueAdmin(leagueId) {
       return isSignedIn() &&
-        exists(/databases/$(database)/documents/leagues/$(leagueId)/members/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/leagues/$(leagueId)/members/$(request.auth.uid)).data.role == 'admin';
+        exists(/databases/$(database)/documents/leagues/$(leagueId)) &&
+        get(/databases/$(database)/documents/leagues/$(leagueId)).data.ownerId == request.auth.uid;
     }
 
     function isTeamOwner(leagueId, teamId) {
@@ -816,7 +816,7 @@ service cloud.firestore {
           incoming().createdBy == request.auth.uid &&
           incoming().createdAt == request.time &&
           incoming().updatedAt == request.time &&
-          isLeagueMember(leagueId);
+          isLeagueAdmin(leagueId);
         allow update: if isVerified() &&
           isValidId(leagueId) &&
           isValidId(playerId) &&
@@ -836,20 +836,6 @@ service cloud.firestore {
               ])
             ) ||
             (
-              existing().createdBy == request.auth.uid &&
-              incoming().teamId == existing().teamId &&
-              incoming().diff(existing()).affectedKeys().hasOnly([
-                'firstName', 'lastName', 'age', 'role', 'nationality', 'clubName',
-                'value', 'overall', 'shirtNumber', 'photoUrl',
-                'avatarAccent', 'attributes', 'injury', 'updatedAt'
-              ])
-            ) ||
-            (
-              existing().teamId != '' &&
-              isTeamOwner(leagueId, existing().teamId) &&
-              incoming().diff(existing()).affectedKeys().hasOnly(['injury', 'updatedAt'])
-            ) ||
-            (
               existing().teamId == '' &&
               incoming().teamId != '' &&
               isTeamOwner(leagueId, incoming().teamId) &&
@@ -865,9 +851,7 @@ service cloud.firestore {
         allow delete: if isVerified() &&
           isValidId(leagueId) &&
           isValidId(playerId) &&
-          isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) || existing().createdBy == request.auth.uid
-          );
+          isLeagueAdmin(leagueId);
       }
 
       // ----------------------------------------------------------------
@@ -884,17 +868,7 @@ service cloud.firestore {
           incoming().leagueId == leagueId &&
           incoming().updatedBy == request.auth.uid &&
           incoming().updatedAt == request.time &&
-          isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) ||
-            (
-              exists(/databases/$(database)/documents/leagues/$(leagueId)/players/$(playerId)) &&
-              get(/databases/$(database)/documents/leagues/$(leagueId)/players/$(playerId)).data.createdBy == request.auth.uid
-            ) ||
-            (
-              existsAfter(/databases/$(database)/documents/leagues/$(leagueId)/players/$(playerId)) &&
-              getAfter(/databases/$(database)/documents/leagues/$(leagueId)/players/$(playerId)).data.createdBy == request.auth.uid
-            )
-          );
+          isLeagueAdmin(leagueId);
         allow update: if isVerified() &&
           isValidId(leagueId) &&
           isValidId(playerId) &&
@@ -903,24 +877,12 @@ service cloud.firestore {
           incoming().leagueId == existing().leagueId &&
           incoming().updatedBy == request.auth.uid &&
           incoming().updatedAt == request.time &&
-          isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) ||
-            (
-              exists(/databases/$(database)/documents/leagues/$(leagueId)/players/$(playerId)) &&
-              get(/databases/$(database)/documents/leagues/$(leagueId)/players/$(playerId)).data.createdBy == request.auth.uid
-            )
-          ) &&
+          isLeagueAdmin(leagueId) &&
           incoming().diff(existing()).affectedKeys().hasOnly(['dataUrl', 'updatedBy', 'updatedAt']);
         allow delete: if isVerified() &&
           isValidId(leagueId) &&
           isValidId(playerId) &&
-          isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) ||
-            (
-              exists(/databases/$(database)/documents/leagues/$(leagueId)/players/$(playerId)) &&
-              get(/databases/$(database)/documents/leagues/$(leagueId)/players/$(playerId)).data.createdBy == request.auth.uid
-            )
-          );
+          isLeagueAdmin(leagueId);
       }
 
       // ----------------------------------------------------------------

@@ -320,25 +320,31 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
             Crea card personalizzate con volto importato e ruoli esclusivi del Calcio a 5.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handleAddInventedPack}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 text-[#0B2F6B] text-xs font-semibold transition-colors shadow-xs cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4 text-[#0EA5E9]" />
-            Aggiungi 8 giocatori di prova inventati
-          </button>
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold transition-colors shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Nuovo calciatore
-          </button>
-        </div>
+        {isAdmin ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleAddInventedPack}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 text-[#0B2F6B] text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4 text-[#0EA5E9]" />
+              Aggiungi 8 giocatori di prova inventati
+            </button>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold transition-colors shadow-xs cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Nuovo calciatore
+            </button>
+          </div>
+        ) : (
+          <span className="px-3 py-1.5 rounded-lg bg-[#EEF6FF] border border-sky-200 text-xs font-medium text-[#4A6797]">
+            Sola lettura · Modifiche riservate al creatore della lega
+          </span>
+        )}
       </div>
 
       {feedback && (
@@ -455,7 +461,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-5">
           {filtered.map((p) => {
             const fantasyTeam = teams.find((t) => t.id === p.teamId) ?? null;
-            const canEdit = isAdmin || p.createdBy === user.uid;
+            const canEdit = isAdmin;
             return (
               <div
                 key={p.id}
@@ -529,7 +535,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
               <tbody className="divide-y divide-sky-100">
                 {filtered.map((p) => {
                   const fantasyTeam = teams.find((t) => t.id === p.teamId);
-                  const canEdit = isAdmin || p.createdBy === user.uid;
+                  const canEdit = isAdmin;
                   return (
                     <tr
                       key={p.id}
@@ -644,7 +650,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
                 team={teams.find((t) => t.id === selected.teamId) ?? null}
                 size="md"
               />
-              {(isAdmin || selected.createdBy === user.uid) && (
+              {isAdmin && (
                 <button
                   type="button"
                   onClick={() => {

@@ -160,11 +160,18 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
+      const code = (err as { code?: string } | null)?.code ?? '';
       const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('popup-closed-by-user')) {
+      if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
         setError('Accesso annullato. Riprova per aprire la piattaforma.');
+      } else if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+        setError(
+          `Dominio non ancora autorizzato su Firebase: ${window.location.hostname}. Aggiungilo in Firebase Console → Authentication → Settings → Authorized domains.`,
+        );
+      } else if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+        setError('Il browser ha bloccato il popup di Google. Consenti i popup per questo sito e riprova.');
       } else {
-        setError('Impossibile completare l’accesso con Google. Verifica che i popup siano consentiti.');
+        setError(`Accesso con Google non riuscito (${code || 'errore'}). Controlla che il dominio sia autorizzato su Firebase.`);
       }
     } finally {
       setLoading(false);
