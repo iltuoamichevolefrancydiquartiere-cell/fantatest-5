@@ -287,7 +287,7 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
               Crea la tua lega di Futsal con regole, squadre e giocatori inventati.
             </h1>
             <p className="text-base lg:text-lg text-sky-100 leading-relaxed mb-8 max-w-xl">
-              Gestisci campionati privati di Calcio a 5 con formazioni 1-2-1, 2-2 e 3-1, mercato a crediti, calendario automatico di andata e ritorno, sostituzioni e classifiche aggiornate in tempo reale.
+              Gestisci campionati privati o la vera Serie A1 di Calcio a 5 con mercato ad asta a prezzi variabili, formazioni 1-2-1, 2-2 e 3-1, maglie storiche RGB, infermeria live e classifiche in tempo reale.
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -333,8 +333,8 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
             <div className="text-xs text-[#5574A6] mt-1">Portiere, Ultimo, Laterale, Pivot, Universale</div>
           </div>
           <div>
-            <div className="font-display font-extrabold text-3xl text-[#0EA5E9] tabular-nums">100%</div>
-            <div className="text-xs text-[#5574A6] mt-1">Database salvato online senza dati Serie A</div>
+            <div className="font-display font-extrabold text-3xl text-[#0EA5E9] tabular-nums">Asta Live</div>
+            <div className="text-xs text-[#5574A6] mt-1">Mercato a prezzi variabili e anti-snipe</div>
           </div>
         </div>
       </section>
@@ -389,12 +389,12 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
           </div>
 
           <div className="p-7 rounded-xl bg-white border border-sky-200 shadow-xs">
-            <div className="text-xs font-semibold text-[#0EA5E9] mb-2">03. Mercato crediti</div>
+            <div className="text-xs font-semibold text-[#0EA5E9] mb-2">03. Mercato ad asta</div>
             <h3 className="font-display font-bold text-xl text-[#0B2F6B] mb-2">
-              Acquisti, cessioni e storico completo
+              Aste live con prezzi variabili e rilanci
             </h3>
             <p className="text-sm text-[#4A6797] leading-relaxed">
-              Compra svincolati, vendi giocatori o gestisci trasferimenti diretti tra squadre con aggiornamento automatico del budget e registro delle operazioni.
+              Apri aste con base personalizzabile (anche da 1 cr), rilancio minimo e timer anti-snipe automatico negli ultimi 20 secondi, con storico offerte e bilancio aggiornato.
             </p>
           </div>
 
@@ -416,6 +416,75 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
             <p className="text-sm text-[#4A6797] leading-relaxed">
               Classifiche dedicate ai bomber, ai migliori assistman, alle parate, ai clean sheet e ai premi MVP di giornata.
             </p>
+          </div>
+
+          <div className="p-7 rounded-xl bg-white border border-sky-200 shadow-xs">
+            <div className="text-xs font-semibold text-red-500 mb-2">06. Infermeria live</div>
+            <h3 className="font-display font-bold text-xl text-[#0B2F6B] mb-2">
+              Monitora infortuni e indisponibili
+            </h3>
+            <p className="text-sm text-[#4A6797] leading-relaxed">
+              Segnala subito giocatori infortunati, in dubbio o in fase di recupero con gravità, note mediche e avvisi visibili in tutta la lega prima di schierare il quintetto.
+            </p>
+          </div>
+
+          <div className="lg:col-span-2 p-7 rounded-xl bg-gradient-to-br from-[#F4F9FF] via-white to-sky-50 border border-sky-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="max-w-lg">
+              <div className="text-xs font-semibold text-[#0B3B8C] mb-2">07. Maglie storiche RGB &amp; App Mobile</div>
+              <h3 className="font-display font-bold text-xl text-[#0B2F6B] mb-2">
+                Divise iconiche personalizzabili e installazione Android
+              </h3>
+              <p className="text-sm text-[#4A6797] leading-relaxed">
+                Scegli template storici come Milan 2007, Juve 2016 e Inter 2010, modifica ogni colore dalla tavola RGB e usa l’app a schermo intero su telefono e tablet con layout compatto e supporto offline.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <TeamJersey
+                kit={{
+                  templateId: 'milan_2007',
+                  pattern: 'stripes',
+                  collar: 'vneck',
+                  primaryColor: '#B91C1C',
+                  secondaryColor: '#111827',
+                  accentColor: '#FFFFFF',
+                  numberColor: '#FFFFFF',
+                  shirtNumber: 22,
+                }}
+                size="sm"
+                view="front"
+                clubLabel="MIL"
+              />
+              <TeamJersey
+                kit={{
+                  templateId: 'juve_2016',
+                  pattern: 'stripes_wide',
+                  collar: 'round',
+                  primaryColor: '#111827',
+                  secondaryColor: '#FFFFFF',
+                  accentColor: '#FACC15',
+                  numberColor: '#111827',
+                  shirtNumber: 10,
+                }}
+                size="sm"
+                view="front"
+                clubLabel="JUV"
+              />
+              <TeamJersey
+                kit={{
+                  templateId: 'inter_2010',
+                  pattern: 'stripes',
+                  collar: 'polo',
+                  primaryColor: '#0B3B8C',
+                  secondaryColor: '#0F172A',
+                  accentColor: '#38BDF8',
+                  numberColor: '#FFFFFF',
+                  shirtNumber: 4,
+                }}
+                size="sm"
+                view="front"
+                clubLabel="INT"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -727,9 +796,9 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
             </div>
             <div className="pt-5 border-t-2 border-sky-200">
               <div className="font-mono font-bold text-xs text-[#0EA5E9] mb-3">02</div>
-              <h3 className="font-display font-bold text-lg text-[#0B2F6B] mb-2">Allestisci squadre e mercato</h3>
+              <h3 className="font-display font-bold text-lg text-[#0B2F6B] mb-2">Allestisci squadre e mercato ad asta</h3>
               <p className="text-sm text-[#4A6797] leading-relaxed">
-                Crea i tuoi calciatori inventati di Calcio a 5, acquista gli svincolati e imposta il quintetto titolare con capitano sul campo interattivo.
+                Disegna la maglia del club con colori RGB, aggiudicati gli svincolati alle aste live a prezzi variabili, controlla l’infermeria e schiera il quintetto sul campo interattivo.
               </p>
             </div>
             <div className="pt-5 border-t-2 border-sky-200">
