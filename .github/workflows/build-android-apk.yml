@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - master
   workflow_dispatch:
 
 permissions:
@@ -16,7 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -27,33 +28,34 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35 components
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install web dependencies
         run: npm install --legacy-peer-deps
 
       - name: Build web app
         run: npm run build
 
-      - name: Prepare Capacitor Android project
+      - name: Prepare Capacitor 7 Android project
         run: |
-          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
-          cat <<'EOF' > capacitor.config.json
-          {
-            "appId": "com.leghefantafutsal.app",
-            "appName": "LEGHE FANTAFUTSAL",
-            "webDir": "dist",
-            "server": {
-              "androidScheme": "https"
-            }
-          }
-          EOF
+          npm install --no-save --legacy-peer-deps @capacitor/core@7.6.11 @capacitor/cli@7.6.11 @capacitor/android@7.6.11
+          printf '{\n  "appId": "com.leghefantafutsal.app",\n  "appName": "LEGHE FANTAFUTSAL",\n  "webDir": "dist",\n  "server": { "androidScheme": "https" }\n}\n' > capacitor.config.json
+          rm -rf android
           npx cap add android
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           npx cap sync android
 
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk ../leghe-fantafutsal.apk
 
       - name: Upload APK artifact
@@ -61,8 +63,10 @@ jobs:
         with:
           name: leghe-fantafutsal-apk
           path: leghe-fantafutsal.apk
+          if-no-files-found: error
 
       - name: Publish APK to GitHub Releases
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
