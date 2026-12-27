@@ -143,8 +143,8 @@ export function MarketView({
   };
 
   const myTeams = useMemo(
-    () => (isAdmin ? teams : teams.filter((t) => t.ownerId === user.uid)),
-    [teams, isAdmin, user.uid],
+    () => teams.filter((t) => t.ownerId === user.uid),
+    [teams, user.uid],
   );
 
   const openAuctions = useMemo(
@@ -1134,7 +1134,7 @@ export function MarketView({
             <div className="divide-y divide-sky-100">
               {ownedPlayers.map((p) => {
                 const ownerTeam = teams.find((t) => t.id === p.teamId);
-                const canSell = Boolean(ownerTeam && (isAdmin || ownerTeam.ownerId === user.uid));
+                const canSell = Boolean(ownerTeam && ownerTeam.ownerId === user.uid);
                 return (
                   <div
                     key={p.id}

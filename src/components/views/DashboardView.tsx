@@ -2,11 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import {
   ArrowRight,
+  BarChart3,
   Calendar,
   Check,
   ChevronRight,
+  ClipboardList,
   Crown,
   HeartPulse,
+  Meh,
   Plus,
   Save,
   Settings,
@@ -14,6 +17,10 @@ import {
   Shield,
   Shirt,
   ShoppingCart,
+  SlidersHorizontal,
+  Smile,
+  TrendingUp,
+  Trophy,
   Users,
 } from 'lucide-react';
 import {
@@ -74,7 +81,6 @@ export function DashboardView({
   onOpenJoinLeague,
 }: DashboardViewProps) {
   const uploadedCrests = useUploadedCrests();
-  const [selectedTeamId, setSelectedTeamId] = useState<string>('');
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [draftFormation, setDraftFormation] = useState<FutsalFormation>('1-2-1');
   const [draftStarterIds, setDraftStarterIds] = useState<string[]>(['', '', '', '', '']);
@@ -88,14 +94,23 @@ export function DashboardView({
   const [tickerIdx, setTickerIdx] = useState(0);
   const [showWinOverlay, setShowWinOverlay] = useState(false);
 
-  // Pick user's own team first, then fallback to first team in league
+  // Strictly bind Dashboard to the current user's own team (or invited co-coach team in CUSTOM)
   const activeTeam = useMemo(() => {
-    if (selectedTeamId) {
-      const found = teams.find((t) => t.id === selectedTeamId);
-      if (found) return found;
+    const owned = teams.find((t) => t.ownerId === user.uid);
+    if (owned) return owned;
+    if (league && isCustomLeague(league)) {
+      const emailLower = (user.email || '').trim().toLowerCase();
+      return (
+        teams.find(
+          (t) =>
+            (t.coCoachUids ?? []).includes(user.uid) ||
+            (Boolean(emailLower) &&
+              (t.coCoachEmails ?? []).map((e) => e.toLowerCase()).includes(emailLower)),
+        ) ?? null
+      );
     }
-    return teams.find((t) => t.ownerId === user.uid) ?? teams[0] ?? null;
-  }, [teams, selectedTeamId, user.uid]);
+    return null;
+  }, [teams, league, user.uid, user.email]);
 
   const canEditLineup = useMemo(() => {
     if (!activeTeam) return false;
@@ -224,6 +239,28 @@ export function DashboardView({
     if (lastFiveShelf.items.length > 0) return lastFiveShelf.items[0];
     return null;
   }, [lastFiveShelf]);
+
+  const nextShowcaseMatch = useMemo(() => {
+    if (!nextMatchday || nextMatchday.fixtures.length === 0) return null;
+    if (activeTeam) {
+      const mine = nextMatchday.fixtures.find(
+        (m) => m.homeTeamId === activeTeam.id || m.awayTeamId === activeTeam.id,
+      );
+      if (mine) return mine;
+    }
+    return nextMatchday.fixtures[0];
+  }, [nextMatchday, activeTeam]);
+
+  // Oldest -> newest for the 5-pill desktop form ribbon (matches reference PC layout)
+  const desktopFormMatches = useMemo(
+    () => [...lastFiveShelf.items].reverse(),
+    [lastFiveShelf.items],
+  );
+
+  const getCoachName = (team: Team): string => {
+    const member = members.find((m) => m.uid === team.ownerId);
+    return member?.displayName || team.shortName;
+  };
 
   const userWonLatestMatch = useMemo(() => {
     if (!latestShowcaseMatch || latestShowcaseMatch.status !== 'played') return false;
@@ -555,10 +592,10 @@ export function DashboardView({
                 type="button"
                 onClick={handleSaveLineup}
                 disabled={savingLineup || (!hasUnsavedLineup && !lineupMsg)}
-                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
-                {savingLineup ? 'Salvo...' : 'Salva'}
+                {savingLineup ? 'Salvo...' : 'Salva formazione'}
               </button>
             )}
           </div>
@@ -783,20 +820,6 @@ export function DashboardView({
               <h2 className="font-display font-extrabold text-2xl tracking-tight text-white max-w-[230px] sm:max-w-sm truncate">
                 {activeTeam.name}
               </h2>
-              {teams.length > 1 && (
-                <select
-                  aria-label="Cambia squadra visualizzata"
-                  value={activeTeam.id}
-                  onChange={(e) => setSelectedTeamId(e.target.value)}
-                  className="mt-1.5 bg-white/15 border border-white/25 rounded-full px-3 py-1 text-[11px] font-semibold text-sky-100 focus:outline-none cursor-pointer"
-                >
-                  {teams.map((t) => (
-                    <option key={t.id} value={t.id} className="text-[#0B2A5B] bg-white">
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              )}
 
               <button
                 type="button"
@@ -886,6 +909,23 @@ export function DashboardView({
                 <div className="text-[10px] text-sky-200/80 mt-0.5">Pt. Totali</div>
               </div>
             </div>
+          )}
+
+          {/* Admin-only quick button to customize Bonus & Malus */}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => onNavigate('scoring')}
+              className="w-full flex items-center justify-between gap-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-[#082452] px-4 py-2.5 shadow-md active:scale-[0.99] transition-all cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                <span className="font-display font-extrabold text-xs tracking-tight truncate">
+                  Bonus e Malus personalizzati
+                </span>
+              </span>
+              <ChevronRight className="w-4 h-4 shrink-0" />
+            </button>
           )}
 
           {/* Cycling Real-Data Ticker Pill (matches video ticker animation) */}
@@ -1047,29 +1087,17 @@ export function DashboardView({
       </div>
 
       {/* ===================================================================
-          DESKTOP HERO (hidden lg:block) — Original clean desktop layout intact
+          DESKTOP PC LAYOUT (hidden lg:block) — Matches 3 PC screenshots
+          (No black ad box, no sponsors, real data only)
          =================================================================== */}
-      <section className="hidden lg:block relative overflow-hidden rounded-2xl border border-[#124FB5]/40 bg-gradient-to-r from-[#082452] via-[#0B3B8C] to-[#0EA5E9] text-white shadow-sm">
-        <img
-          src={GENERATED_IMAGES.ballSpotlight}
-          alt=""
-          referrerPolicy="no-referrer"
-          aria-hidden="true"
-          className="absolute right-0 top-0 h-full w-2/3 object-cover object-center opacity-18 mix-blend-luminosity pointer-events-none"
-        />
-        <div className="relative z-10 px-6 py-6 md:px-8 md:py-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex items-center gap-4 md:gap-5 min-w-0">
+      <div className="hidden lg:block">
+        {/* Hero bottom row sitting seamlessly inside AppShell's diagonal-striped blue banner */}
+        <section className="relative z-10 h-[112px] px-7 flex items-center justify-between gap-6 text-white">
+          <div className="flex items-center gap-4 min-w-0">
             {activeTeam ? (
               <>
-                <div className="flex items-center gap-2 p-1.5 rounded-xl bg-white/15 border border-white/25 backdrop-blur-xs shrink-0">
-                  <TeamCrest
-                    crestKey={activeTeam.crestKey}
-                    primaryColor={activeTeam.primaryColor}
-                    secondaryColor={activeTeam.secondaryColor}
-                    label={activeTeam.name}
-                    size="lg"
-                  />
-                  <div className="hidden sm:flex items-center pr-1">
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="drop-shadow-[0_10px_18px_rgba(4,20,46,0.38)] anim-float">
                     <TeamJersey
                       kit={resolveTeamKit(activeTeam)}
                       size="md"
@@ -1078,343 +1106,835 @@ export function DashboardView({
                       crestDataUrl={activeTeam.crestKey.startsWith('upload:') ? uploadedCrests[activeTeam.id] : undefined}
                     />
                   </div>
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-sky-200 mb-1 truncate">
-                    {league.name} · {members.length}/{league.maxParticipants} iscritti
+                  <div className="rounded-full bg-white p-1 shadow-[0_8px_20px_rgba(4,20,46,0.28)]">
+                    <TeamCrest
+                      crestKey={activeTeam.crestKey}
+                      primaryColor={activeTeam.primaryColor}
+                      secondaryColor={activeTeam.secondaryColor}
+                      label={activeTeam.name}
+                      size="lg"
+                    />
                   </div>
-                  <h2 className="text-2xl md:text-3xl font-display font-extrabold text-white tracking-tight truncate">
+                </div>
+                <div className="min-w-0 pl-1">
+                  <h2 className="font-display font-extrabold text-[26px] tracking-tight text-white leading-tight truncate drop-shadow-[0_2px_10px_rgba(4,20,46,0.28)]">
                     {activeTeam.name}
                   </h2>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-sky-100/90 tabular-nums">
-                    <span>
-                      Modulo: <strong className="text-white">{draftFormation === 'custom' ? 'Pers.' : draftFormation}</strong>
-                    </span>
-                    <span className="text-sky-300/60">·</span>
-                    <span>
-                      Rosa: <strong className="text-white">{squadPlayers.length}</strong> giocatori
-                    </span>
-                    <span className="text-sky-300/60">·</span>
-                    <span>
-                      Partite: <strong className="text-white">{league.halfDurationMinutes} min</strong> (tempo unico)
-                    </span>
-                  </div>
+                  <p className="text-xs font-medium text-sky-100/90 mt-0.5 truncate">
+                    {getCoachName(activeTeam)} · Crediti: <strong className="text-white tabular-nums">{activeTeam.credits}</strong> · Modulo{' '}
+                    <strong className="text-white">{draftFormation === 'custom' ? 'Pers.' : draftFormation}</strong>
+                  </p>
                 </div>
               </>
             ) : (
               <>
-                <div className="w-16 h-16 rounded-xl bg-white/15 border border-white/30 flex items-center justify-center shrink-0">
-                  <Shirt className="w-8 h-8 text-sky-200" />
+                <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center shrink-0">
+                  <Shirt className="w-8 h-8 text-sky-100" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-sky-200 mb-1">
-                    {league.name}
-                  </div>
-                  <h2 className="text-2xl md:text-3xl font-display font-extrabold text-white tracking-tight">
+                  <h2 className="font-display font-extrabold text-2xl text-white leading-tight">
                     Crea la tua squadra
                   </h2>
-                  <p className="text-sm text-sky-100/90 mt-1">
-                    Non ci sono ancora squadre in questa lega. Aggiungi il tuo club con logo e colori RGB.
+                  <p className="text-xs text-sky-100/90 mt-0.5">
+                    Personalizza logo, colori RGB e maglietta per partecipare a {league.name}.
                   </p>
                 </div>
               </>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             {activeTeam ? (
-              <>
-                <div className="flex items-center divide-x divide-white/20 rounded-xl bg-white/10 border border-white/20 backdrop-blur-xs">
-                  <div className="px-4 py-2.5 text-center">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-sky-200">Pos.</div>
-                    <div className="font-display font-extrabold text-xl text-white tabular-nums leading-tight">
-                      {activeTeamStanding ? `${activeTeamStanding.rank}°` : '—'}
-                    </div>
-                  </div>
-                  <div className="px-4 py-2.5 text-center">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-sky-200">Punti</div>
-                    <div className="font-display font-extrabold text-xl text-white tabular-nums leading-tight">
-                      {activeTeamStanding?.row.points ?? 0}
-                    </div>
-                  </div>
-                  <div className="px-4 py-2.5 text-center">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-sky-200">Crediti</div>
-                    <div className="font-display font-extrabold text-xl text-sky-200 tabular-nums leading-tight">
-                      {activeTeam.credits}
-                    </div>
-                  </div>
-                </div>
-                {teams.length > 1 && (
-                  <select
-                    aria-label="Cambia squadra visualizzata"
-                    value={activeTeam.id}
-                    onChange={(e) => setSelectedTeamId(e.target.value)}
-                    className="bg-white/15 border border-white/30 rounded-lg px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-white cursor-pointer"
-                  >
-                    {teams.map((t) => (
-                      <option key={t.id} value={t.id} className="text-[#0B2A5B] bg-white">
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </>
+              <button
+                type="button"
+                onClick={() => setMobileLineupOpen(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/90 hover:bg-white text-[#0B3B8C] text-xs font-extrabold shadow-[0_8px_22px_rgba(4,20,46,0.2)] transition-all hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+              >
+                <ClipboardList className="w-4 h-4 text-emerald-600" />
+                <span>Inserisci formazione</span>
+              </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onNavigate('teams')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white hover:bg-sky-50 text-[#0B3B8C] text-sm font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-sky-50 text-[#0B3B8C] text-xs font-extrabold shadow-[0_8px_22px_rgba(4,20,46,0.2)] transition-all cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
-                Crea squadra
+                <span>Crea squadra</span>
               </button>
             )}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Desktop compact Infermeria alert strip */}
-      {injuredList.length > 0 && (
-        <button
-          type="button"
-          onClick={() => onNavigate('infirmary')}
-          className="hidden lg:flex w-full items-center justify-between gap-4 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100/80 px-5 py-3 text-left transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="w-8 h-8 rounded-lg bg-red-100 border border-red-200 flex items-center justify-center shrink-0">
-              <HeartPulse className="w-4 h-4 text-red-600" />
+        {/* Breadcrumb bar directly below blue hero banner */}
+        <div className="flex items-center justify-between gap-4 px-2 pt-4 pb-4">
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="font-display font-extrabold text-[#1256C9]">Leghe FF</span>
+            <span aria-hidden="true" className="text-sky-400">›</span>
+            <span className="px-3 py-1 rounded-full bg-[#38BDF8]/30 text-[#0B3B8C] font-bold">
+              Dashboard
             </span>
-            <div className="min-w-0">
-              <span className="text-xs font-bold text-red-800 uppercase tracking-wide mr-2">
-                Infermeria ({injuredList.length})
-              </span>
-              <span className="text-sm text-red-700 truncate">
-                {injuredList
-                  .slice(0, 3)
-                  .map((p) => `${p.lastName} (${p.injury?.type} · ${p.injury?.expectedReturn})`)
-                  .join(' · ')}
-                {injuredList.length > 3 ? ` · +${injuredList.length - 3} altri` : ''}
-              </span>
-            </div>
           </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 shrink-0">
-            Apri infermeria <ArrowRight className="w-3.5 h-3.5" />
-          </span>
-        </button>
-      )}
-
-      {/* Padded container for all shared sections below hero on mobile/tablet */}
-      <div className="px-4 lg:px-0 space-y-6">
-
-      {/* 2a. MOBILE & TABLET: RIQUADRO PICCOLO ORIZZONTALE ULTIME 5 PARTITE (lg:hidden) */}
-      <section className="lg:hidden rounded-xl bg-white border border-sky-200 px-3 py-2.5 shadow-xs">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <h3 className="font-display font-bold text-[#0B2F6B] text-xs">
-            Ultime 5 partite
-          </h3>
-          <button
-            type="button"
-            onClick={() => onNavigate('championship')}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0EA5E9] hover:text-[#0B3B8C] whitespace-nowrap cursor-pointer"
-          >
-            Calendario <ArrowRight className="w-3 h-3" />
-          </button>
+          {injuredList.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onNavigate('infirmary')}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <HeartPulse className="w-3.5 h-3.5 text-red-500" />
+              <span>
+                {injuredList.length} in infermeria
+              </span>
+              <ArrowRight className="w-3 h-3" />
+            </button>
+          )}
         </div>
-        <div className="grid grid-cols-5 gap-1.5">
-          {[0, 1, 2, 3, 4].map((slotIdx) => {
-            const match = lastFiveShelf.items[slotIdx];
-            if (!match) {
-              return (
-                <div
-                  key={`m-empty-${slotIdx}`}
-                  className="rounded-lg border border-dashed border-sky-200 bg-[#F4F9FF] px-1 py-2 flex flex-col items-center justify-center text-center"
-                >
-                  <span className="w-4 h-4 rounded-sm bg-sky-100 text-[#7A99C8] text-[10px] font-bold flex items-center justify-center">
-                    –
-                  </span>
-                  <span className="font-mono text-[10px] text-[#7A99C8] mt-1 leading-none">—</span>
-                </div>
-              );
-            }
 
-            const home = getTeam(match.homeTeamId);
-            const away = getTeam(match.awayTeamId);
-            const isTeamInMatch =
-              !!activeTeam && (match.homeTeamId === activeTeam.id || match.awayTeamId === activeTeam.id);
-            let outcome: 'V' | 'P' | 'S' | null = null;
-            let opponentLabel = `G${match.matchday}`;
-            if (activeTeam && isTeamInMatch) {
-              const isHome = match.homeTeamId === activeTeam.id;
-              const gf = isHome ? match.homeGoals : match.awayGoals;
-              const ga = isHome ? match.awayGoals : match.homeGoals;
-              outcome = gf > ga ? 'V' : gf < ga ? 'S' : 'P';
-              const opp = isHome ? away : home;
-              opponentLabel = (opp?.shortName || opp?.name || `G${match.matchday}`).slice(0, 4).toUpperCase();
-            }
+        {/* Main 12-Column PC Dashboard Grid */}
+        <div className="grid lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT COLUMN (8 cols): Stats & Form Card + Prossima giornata + Quick Actions + Ultima giornata */}
+          <div className="lg:col-span-8 space-y-6">
+            {/* 1. Blue Gradient Stats & Last 5 Form Card */}
+            <section className="relative overflow-hidden rounded-[22px] desktop-stats-card p-6 text-white shadow-[0_12px_28px_rgba(11,59,140,0.22)]">
+              <div aria-hidden="true" className="pointer-events-none absolute -top-12 -right-8 w-56 h-56 rounded-full bg-sky-300/18 blur-3xl anim-orb-a" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/3 w-64 h-64 rounded-full bg-blue-400/18 blur-3xl anim-orb-b" />
+              <div aria-hidden="true" className="pointer-events-none absolute right-24 top-1/2 -translate-y-1/2 w-40 h-40 rounded-full border border-white/10" />
 
-            const badgeClass =
-              outcome === 'V'
-                ? 'bg-emerald-600 text-white'
-                : outcome === 'S'
-                ? 'bg-red-600 text-white'
-                : outcome === 'P'
-                ? 'bg-sky-500 text-white'
-                : 'bg-[#0B3B8C] text-white';
-
-            return (
-              <button
-                key={`m-${match.id}`}
-                type="button"
-                onClick={() => onNavigate('championship')}
-                className="rounded-lg border border-sky-200 bg-[#F7FBFF] hover:border-[#0EA5E9] px-1 py-1.5 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
-              >
-                <div className="flex items-center gap-1">
-                  {outcome ? (
-                    <>
-                      <span
-                        className={`w-4 h-4 rounded-sm font-display font-bold text-[10px] flex items-center justify-center leading-none ${badgeClass}`}
+              <div className="relative z-10 grid md:grid-cols-12 gap-6 items-center">
+                {/* Left side: Form mood icon + 5 colored match pills + Calendario pill */}
+                <div className="md:col-span-6 flex flex-col items-center text-center">
+                  {(() => {
+                    const lastMatch = lastFiveShelf.items[0];
+                    let mood: 'win' | 'loss' | 'draw' | 'neutral' = 'neutral';
+                    if (lastMatch && activeTeam && (lastMatch.homeTeamId === activeTeam.id || lastMatch.awayTeamId === activeTeam.id)) {
+                      const isHome = lastMatch.homeTeamId === activeTeam.id;
+                      const gf = isHome ? lastMatch.homeGoals : lastMatch.awayGoals;
+                      const ga = isHome ? lastMatch.awayGoals : lastMatch.homeGoals;
+                      mood = gf > ga ? 'win' : gf < ga ? 'loss' : 'draw';
+                    }
+                    return (
+                      <div
+                        className={`w-12 h-12 rounded-full flex items-center justify-center shadow-[0_8px_20px_rgba(4,20,46,0.3)] mb-3.5 border-2 border-white/35 ${
+                          mood === 'win'
+                            ? 'bg-gradient-to-br from-amber-300 to-orange-400 text-[#082452]'
+                            : mood === 'loss'
+                            ? 'bg-gradient-to-br from-sky-200 to-blue-300 text-[#0B3B8C]'
+                            : mood === 'draw'
+                            ? 'bg-gradient-to-br from-cyan-200 to-sky-400 text-[#082452]'
+                            : 'bg-white/20 text-white'
+                        }`}
                       >
-                        {outcome}
-                      </span>
-                      <span className="font-mono text-[9px] font-semibold text-[#5574A6] leading-none">
-                        G{match.matchday}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="px-1.5 h-4 rounded-sm bg-[#0B3B8C] text-white font-mono text-[9px] font-bold flex items-center justify-center leading-none">
-                      G{match.matchday}
-                    </span>
-                  )}
-                </div>
-                <span className="font-mono font-extrabold text-[11px] text-[#0B3B8C] tabular-nums mt-1 leading-none">
-                  {match.homeGoals}-{match.awayGoals}
-                </span>
-                <span className="text-[9px] font-semibold text-[#5574A6] truncate max-w-full mt-0.5 leading-none">
-                  {outcome ? opponentLabel : `${(home?.shortName || home?.name || '').slice(0, 3).toUpperCase()}`}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+                        {mood === 'win' ? (
+                          <Smile className="w-7 h-7" />
+                        ) : mood === 'loss' ? (
+                          <Meh className="w-7 h-7" />
+                        ) : mood === 'draw' ? (
+                          <TrendingUp className="w-6 h-6" />
+                        ) : (
+                          <Trophy className="w-6 h-6" />
+                        )}
+                      </div>
+                    );
+                  })()}
 
-      {/* 2b. DESKTOP: RIPIANO DELLE ULTIME 5 PARTITE */}
-      <section className="hidden lg:block rounded-xl bg-white border border-sky-200 p-5 shadow-xs">
-        <div className="flex items-center justify-between gap-4 mb-4">
-          <div>
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base">
-              Ultime 5 partite
-            </h3>
-            <p className="text-xs text-[#5574A6]">
-              {lastFiveShelf.isTeamScoped && activeTeam
-                ? `Storico recente di ${activeTeam.name}`
-                : 'Ultimi risultati registrati in lega'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('championship')}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0EA5E9] hover:text-[#0B3B8C] whitespace-nowrap cursor-pointer"
-          >
-            Calendario <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
+                  <div className="flex items-end justify-center gap-2 min-h-[68px]">
+                    {[0, 1, 2, 3, 4].map((slotIdx) => {
+                      const match = desktopFormMatches[slotIdx];
+                      if (!match) {
+                        return (
+                          <div key={`df-empty-${slotIdx}`} className="flex flex-col items-center gap-1">
+                            <div className="w-11 h-11 rounded-xl bg-white/12 border border-dashed border-white/25 flex items-center justify-center text-[11px] font-mono text-sky-200/70">
+                              —
+                            </div>
+                            <span className="text-[10px] font-mono text-sky-200/60">&nbsp;</span>
+                          </div>
+                        );
+                      }
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {[0, 1, 2, 3, 4].map((slotIdx) => {
-            const match = lastFiveShelf.items[slotIdx];
-            if (!match) {
-              return (
-                <div
-                  key={`empty-${slotIdx}`}
-                  className="rounded-xl border border-dashed border-sky-200 bg-[#F4F9FF] px-3 py-4 flex flex-col items-center justify-center text-center min-h-[104px]"
-                >
-                  <span className="font-mono text-[11px] text-[#7A99C8]">Partita {slotIdx + 1}</span>
-                  <span className="text-xs text-[#5574A6] mt-1">Non disputata</span>
-                </div>
-              );
-            }
+                      let outcome: 'V' | 'P' | 'S' | null = null;
+                      let fpVal = match.homeFantasyPoints;
+                      if (activeTeam && (match.homeTeamId === activeTeam.id || match.awayTeamId === activeTeam.id)) {
+                        const isHome = match.homeTeamId === activeTeam.id;
+                        const gf = isHome ? match.homeGoals : match.awayGoals;
+                        const ga = isHome ? match.awayGoals : match.homeGoals;
+                        fpVal = isHome ? match.homeFantasyPoints : match.awayFantasyPoints;
+                        outcome = gf > ga ? 'V' : gf < ga ? 'S' : 'P';
+                      }
 
-            const home = getTeam(match.homeTeamId);
-            const away = getTeam(match.awayTeamId);
-            let outcome: 'V' | 'P' | 'S' | null = null;
-            if (activeTeam && (match.homeTeamId === activeTeam.id || match.awayTeamId === activeTeam.id)) {
-              const isHome = match.homeTeamId === activeTeam.id;
-              const gf = isHome ? match.homeGoals : match.awayGoals;
-              const ga = isHome ? match.awayGoals : match.homeGoals;
-              outcome = gf > ga ? 'V' : gf < ga ? 'S' : 'P';
-            }
+                      const pillClass =
+                        outcome === 'V'
+                          ? 'bg-emerald-500 hover:bg-emerald-400 text-white'
+                          : outcome === 'S'
+                          ? 'bg-red-500 hover:bg-red-400 text-white'
+                          : outcome === 'P'
+                          ? 'bg-amber-400 hover:bg-amber-300 text-[#082452]'
+                          : 'bg-white/20 hover:bg-white/30 text-white';
 
-            const outcomeStyle =
-              outcome === 'V'
-                ? 'bg-emerald-600 text-white'
-                : outcome === 'S'
-                ? 'bg-red-600 text-white'
-                : outcome === 'P'
-                ? 'bg-sky-500 text-white'
-                : 'bg-[#0B3B8C] text-white';
-
-            return (
-              <div
-                key={match.id}
-                className="rounded-xl border border-sky-200 bg-[#F7FBFF] hover:border-[#0EA5E9] transition-colors px-3 py-3 flex flex-col justify-between min-h-[104px]"
-              >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="font-mono text-[10px] font-semibold text-[#5574A6] uppercase">
-                    G{match.matchday}
-                  </span>
-                  {outcome && (
-                    <span className={`w-5 h-5 rounded-md font-display font-bold text-[11px] flex items-center justify-center ${outcomeStyle}`}>
-                      {outcome}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="flex flex-col items-center gap-1 min-w-0 flex-1">
-                    {home && (
-                      <TeamCrest
-                        crestKey={home.crestKey}
-                        primaryColor={home.primaryColor}
-                        secondaryColor={home.secondaryColor}
-                        label={home.name}
-                        size="xs"
-                      />
-                    )}
-                    <span className="text-[10px] font-semibold text-[#0B2F6B] truncate w-full text-center">
-                      {home?.name ?? 'Casa'}
-                    </span>
+                      return (
+                        <button
+                          key={match.id}
+                          type="button"
+                          onClick={() => onNavigate('championship')}
+                          className="flex flex-col items-center gap-1 cursor-pointer group"
+                          title={`Giornata ${match.matchday}: ${match.homeTeamName} ${match.homeGoals}-${match.awayGoals} ${match.awayTeamName}`}
+                        >
+                          <div
+                            className={`min-w-[44px] px-1.5 py-1.5 rounded-xl transition-transform group-hover:-translate-y-0.5 shadow-sm flex flex-col items-center leading-tight tabular-nums ${pillClass}`}
+                          >
+                            <span className="font-display font-extrabold text-xs">
+                              {fpVal > 0 ? fpVal : `${match.homeGoals}-${match.awayGoals}`}
+                            </span>
+                            <span className="text-[10px] font-mono opacity-90">
+                              {match.homeGoals}-{match.awayGoals}
+                            </span>
+                          </div>
+                          <span className="text-[10px] font-mono text-sky-100/85">
+                            {match.matchday}ª
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <div className="font-mono font-extrabold text-sm text-[#0B3B8C] tabular-nums shrink-0 px-1">
-                    {match.homeGoals}–{match.awayGoals}
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('championship')}
+                    className="mt-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/18 hover:bg-white/28 border border-white/25 text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Calendario</span>
+                  </button>
+                </div>
+
+                {/* Right side: 2x2 large KPI grid */}
+                <div className="md:col-span-6 grid grid-cols-2 gap-y-5 gap-x-4 text-center md:border-l md:border-white/15 md:pl-6">
+                  <div>
+                    <div className="font-display font-extrabold text-3xl text-white tabular-nums leading-none">
+                      {activeTeamStanding ? `${activeTeamStanding.rank}°` : '—'}
+                    </div>
+                    <div className="text-[11px] text-sky-100/85 mt-1 font-medium">Classifica</div>
                   </div>
-                  <div className="flex flex-col items-center gap-1 min-w-0 flex-1">
-                    {away && (
-                      <TeamCrest
-                        crestKey={away.crestKey}
-                        primaryColor={away.primaryColor}
-                        secondaryColor={away.secondaryColor}
-                        label={away.name}
-                        size="xs"
-                      />
-                    )}
-                    <span className="text-[10px] font-semibold text-[#0B2F6B] truncate w-full text-center">
-                      {away?.name ?? 'Ospite'}
-                    </span>
+                  <div>
+                    <div className="font-display font-extrabold text-3xl text-white tabular-nums leading-none">
+                      {activeTeamStanding?.row.points ?? 0}
+                    </div>
+                    <div className="text-[11px] text-sky-100/85 mt-1 font-medium">Punti</div>
+                  </div>
+                  <div>
+                    <div className="font-display font-extrabold text-3xl text-white tabular-nums leading-none">
+                      {activeTeamStanding?.row.played ?? 0}
+                    </div>
+                    <div className="text-[11px] text-sky-100/85 mt-1 font-medium">Partite</div>
+                  </div>
+                  <div>
+                    <div className="font-display font-extrabold text-3xl text-white tabular-nums leading-none">
+                      {Math.round(activeTeamStanding?.row.fantasyPoints ?? 0)}
+                    </div>
+                    <div className="text-[11px] text-sky-100/85 mt-1 font-medium">FantaPunti Totali</div>
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </section>
+            </section>
 
-      {/* 3. FORMAZIONE LIVE + CLASSIFICA */}
-      <div className="grid xl:grid-cols-12 gap-6 items-start">
-        {/* Mobile & Tablet: Riquadro piccolo cliccabile che apre la schermata formazione (lg:hidden) */}
+            {/* 2. Prossima giornata */}
+            <section className="space-y-3">
+              <h3 className="font-display font-bold text-[#0B2F6B] text-[17px] px-1">
+                Prossima giornata
+              </h3>
+              <div className="rounded-[20px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-4 shadow-[0_6px_20px_rgba(11,59,140,0.06)]">
+                {nextShowcaseMatch && nextMatchday ? (() => {
+                  const hTeam = getTeam(nextShowcaseMatch.homeTeamId);
+                  const aTeam = getTeam(nextShowcaseMatch.awayTeamId);
+                  const isHomeMine = Boolean(activeTeam && nextShowcaseMatch.homeTeamId === activeTeam.id);
+                  const isAwayMine = Boolean(activeTeam && nextShowcaseMatch.awayTeamId === activeTeam.id);
+                  return (
+                    <>
+                      <div className="flex items-center justify-between px-4 py-2 rounded-full bg-[#DCE9F9]/75 text-xs mb-5">
+                        <span className="font-display font-bold text-[#1256C9]">
+                          {nextMatchday.matchday}ª giornata
+                        </span>
+                        <span className="font-medium text-[#4A6797] truncate max-w-[60%]">
+                          {league.name}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-2 py-2">
+                        {/* Home */}
+                        <div className="flex flex-col items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-3">
+                            <div className="rounded-full bg-white p-1 border border-sky-100 shadow-xs">
+                              <TeamCrest
+                                crestKey={hTeam?.crestKey || 'shield'}
+                                primaryColor={hTeam?.primaryColor || '#0EA5E9'}
+                                secondaryColor={hTeam?.secondaryColor || '#FFFFFF'}
+                                label={nextShowcaseMatch.homeTeamName}
+                                size="md"
+                              />
+                            </div>
+                            {hTeam && (
+                              <TeamJersey
+                                kit={resolveTeamKit(hTeam)}
+                                size="md"
+                                view="front"
+                                clubLabel={hTeam.shortName}
+                                crestDataUrl={hTeam.crestKey.startsWith('upload:') ? uploadedCrests[hTeam.id] : undefined}
+                              />
+                            )}
+                          </div>
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-bold truncate max-w-full ${
+                              isHomeMine
+                                ? 'bg-[#38BDF8]/25 text-[#0B3B8C]'
+                                : 'text-[#0B2F6B]'
+                            }`}
+                          >
+                            {nextShowcaseMatch.homeTeamName}
+                          </span>
+                        </div>
+
+                        {/* Center pill */}
+                        <div className="flex flex-col items-center gap-1 shrink-0">
+                          <span className="px-4 py-1.5 rounded-xl bg-[#DCE9F9] text-[#0B3B8C] font-display font-extrabold text-sm tracking-wide">
+                            VS
+                          </span>
+                          <span className="text-[10px] font-mono text-[#5574A6]">
+                            {league.halfDurationMinutes} min
+                          </span>
+                        </div>
+
+                        {/* Away */}
+                        <div className="flex flex-col items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-3">
+                            {aTeam && (
+                              <TeamJersey
+                                kit={resolveTeamKit(aTeam)}
+                                size="md"
+                                view="front"
+                                clubLabel={aTeam.shortName}
+                                crestDataUrl={aTeam.crestKey.startsWith('upload:') ? uploadedCrests[aTeam.id] : undefined}
+                              />
+                            )}
+                            <div className="rounded-full bg-white p-1 border border-sky-100 shadow-xs">
+                              <TeamCrest
+                                crestKey={aTeam?.crestKey || 'shield'}
+                                primaryColor={aTeam?.primaryColor || '#0B3B8C'}
+                                secondaryColor={aTeam?.secondaryColor || '#FFFFFF'}
+                                label={nextShowcaseMatch.awayTeamName}
+                                size="md"
+                              />
+                            </div>
+                          </div>
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-bold truncate max-w-full ${
+                              isAwayMine
+                                ? 'bg-[#38BDF8]/25 text-[#0B3B8C]'
+                                : 'text-[#0B2F6B]'
+                            }`}
+                          >
+                            {nextShowcaseMatch.awayTeamName}
+                          </span>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })() : (
+                  <div className="py-8 px-4 text-center">
+                    <p className="text-sm text-[#5574A6] mb-3">
+                      Nessuna partita in programma. Genera il calendario nella sezione Calendario.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('championship')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-bold cursor-pointer"
+                    >
+                      <Calendar className="w-3.5 h-3.5" />
+                      Vai al calendario
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Quick Action Pill Row below Prossima giornata */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 px-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  {[
+                    { label: 'Rosa', icon: Users, view: 'teams' as AppView, tone: 'text-[#1256C9]' },
+                    { label: 'Mercato', icon: ShoppingCart, view: 'market' as AppView, tone: 'text-amber-600' },
+                    { label: 'Statistiche', icon: BarChart3, view: 'stats' as AppView, tone: 'text-sky-600' },
+                    { label: 'Infermeria', icon: HeartPulse, view: 'infirmary' as AppView, tone: 'text-red-500' },
+                  ].map((act) => {
+                    const Icon = act.icon;
+                    return (
+                      <button
+                        key={act.label}
+                        type="button"
+                        onClick={() => onNavigate(act.view)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white border border-sky-200/80 text-xs font-semibold text-[#0B2F6B] shadow-2xs transition-all hover:-translate-y-0.5 cursor-pointer"
+                      >
+                        <Icon className={`w-3.5 h-3.5 ${act.tone}`} />
+                        <span>{act.label}</span>
+                      </button>
+                    );
+                  })}
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('scoring')}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 border border-amber-400 text-xs font-extrabold text-[#082452] shadow-2xs transition-all hover:-translate-y-0.5 cursor-pointer"
+                    >
+                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      <span>Bonus e Malus</span>
+                    </button>
+                  )}
+                </div>
+
+                {activeTeam && (
+                  <button
+                    type="button"
+                    onClick={() => setMobileLineupOpen(true)}
+                    className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <ClipboardList className="w-3.5 h-3.5" />
+                    <span>Inserisci formazione</span>
+                  </button>
+                )}
+              </div>
+            </section>
+
+            {/* 3. Ultima giornata */}
+            <section className="space-y-3">
+              <h3 className="font-display font-bold text-[#0B2F6B] text-[17px] px-1">
+                Ultima giornata
+              </h3>
+              <div className="relative overflow-hidden rounded-[20px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-4 shadow-[0_6px_20px_rgba(11,59,140,0.06)]">
+                {latestShowcaseMatch ? (() => {
+                  const hTeam = getTeam(latestShowcaseMatch.homeTeamId);
+                  const aTeam = getTeam(latestShowcaseMatch.awayTeamId);
+                  const isHomeMine = Boolean(activeTeam && latestShowcaseMatch.homeTeamId === activeTeam.id);
+                  const isAwayMine = Boolean(activeTeam && latestShowcaseMatch.awayTeamId === activeTeam.id);
+                  return (
+                    <>
+                      {/* Subtle confetti overlay when user won latest match */}
+                      {userWonLatestMatch && showWinOverlay && (
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                          {cardConfetti.map((c) => (
+                            <span
+                              key={`d-${c.id}`}
+                              className="absolute -top-2 rounded-xs anim-card-confetti"
+                              style={
+                                {
+                                  left: c.left,
+                                  width: `${c.size + 1}px`,
+                                  height: `${c.size + 4}px`,
+                                  backgroundColor: c.color,
+                                  '--cc-delay': c.delay,
+                                  '--cc-dur': c.dur,
+                                  '--cc-drift': c.drift,
+                                } as React.CSSProperties
+                              }
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="relative z-10 flex items-center justify-between px-4 py-2 rounded-full bg-[#DCE9F9]/75 text-xs mb-5">
+                        <span className="font-display font-bold text-[#1256C9]">
+                          {latestShowcaseMatch.matchday}ª giornata
+                        </span>
+                        <span className="font-medium text-[#4A6797] truncate max-w-[60%]">
+                          {league.name}
+                        </span>
+                      </div>
+
+                      <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-2 py-2">
+                        {/* Home */}
+                        <div className="flex flex-col items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-3">
+                            <div className="rounded-full bg-white p-1 border border-sky-100 shadow-xs">
+                              <TeamCrest
+                                crestKey={hTeam?.crestKey || 'shield'}
+                                primaryColor={hTeam?.primaryColor || '#0EA5E9'}
+                                secondaryColor={hTeam?.secondaryColor || '#FFFFFF'}
+                                label={latestShowcaseMatch.homeTeamName}
+                                size="md"
+                              />
+                            </div>
+                            {hTeam && (
+                              <TeamJersey
+                                kit={resolveTeamKit(hTeam)}
+                                size="md"
+                                view="front"
+                                clubLabel={hTeam.shortName}
+                                crestDataUrl={hTeam.crestKey.startsWith('upload:') ? uploadedCrests[hTeam.id] : undefined}
+                              />
+                            )}
+                          </div>
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-bold truncate max-w-full ${
+                              isHomeMine
+                                ? 'bg-[#38BDF8]/25 text-[#0B3B8C]'
+                                : 'text-[#0B2F6B]'
+                            }`}
+                          >
+                            {latestShowcaseMatch.homeTeamName}
+                          </span>
+                        </div>
+
+                        {/* Score / HAI VINTO flip */}
+                        <div className="flex flex-col items-center justify-center min-w-[110px] min-h-[60px] shrink-0">
+                          {userWonLatestMatch && showWinOverlay ? (
+                            <div
+                              key="d-win"
+                              className="anim-fade-swap px-3.5 py-1.5 rounded-full bg-amber-300/35 border border-amber-400"
+                            >
+                              <span className="font-display font-extrabold text-base text-[#0B3B8C] whitespace-nowrap">
+                                HAI VINTO
+                              </span>
+                            </div>
+                          ) : (
+                            <div key="d-score" className="anim-fade-swap flex flex-col items-center">
+                              <div className="font-display font-extrabold text-3xl text-[#082452] tabular-nums tracking-tight leading-none">
+                                {latestShowcaseMatch.homeGoals}–{latestShowcaseMatch.awayGoals}
+                              </div>
+                              <div className="mt-1.5 text-xs font-mono text-[#5574A6] tabular-nums">
+                                {latestShowcaseMatch.homeFantasyPoints} – {latestShowcaseMatch.awayFantasyPoints}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Away */}
+                        <div className="flex flex-col items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-3">
+                            {aTeam && (
+                              <TeamJersey
+                                kit={resolveTeamKit(aTeam)}
+                                size="md"
+                                view="front"
+                                clubLabel={aTeam.shortName}
+                                crestDataUrl={aTeam.crestKey.startsWith('upload:') ? uploadedCrests[aTeam.id] : undefined}
+                              />
+                            )}
+                            <div className="rounded-full bg-white p-1 border border-sky-100 shadow-xs">
+                              <TeamCrest
+                                crestKey={aTeam?.crestKey || 'shield'}
+                                primaryColor={aTeam?.primaryColor || '#0B3B8C'}
+                                secondaryColor={aTeam?.secondaryColor || '#FFFFFF'}
+                                label={latestShowcaseMatch.awayTeamName}
+                                size="md"
+                              />
+                            </div>
+                          </div>
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-bold truncate max-w-full ${
+                              isAwayMine
+                                ? 'bg-[#38BDF8]/25 text-[#0B3B8C]'
+                                : 'text-[#0B2F6B]'
+                            }`}
+                          >
+                            {latestShowcaseMatch.awayTeamName}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 flex justify-center mt-4 pb-1">
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('championship')}
+                          className="px-6 py-2 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                        >
+                          Vedi dettaglio
+                        </button>
+                      </div>
+                    </>
+                  );
+                })() : (
+                  <div className="py-8 text-center text-sm text-[#5574A6]">
+                    Nessuna partita disputata al momento.
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* 4. Top Marcatori & Portieri Futsal (compact real leaderboards) */}
+            {(topScorers.length > 0 || topKeepers.length > 0) && (
+              <div className="grid md:grid-cols-2 gap-5">
+                <section className="rounded-[20px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-5 shadow-[0_6px_20px_rgba(11,59,140,0.06)]">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-display font-bold text-[#0B2F6B] text-base">Top Marcatori</h3>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('stats')}
+                      className="text-xs font-semibold text-[#1256C9] hover:underline cursor-pointer"
+                    >
+                      Statistiche
+                    </button>
+                  </div>
+                  {topScorers.length === 0 ? (
+                    <p className="text-xs text-[#5574A6] py-4 text-center">Nessun gol registrato.</p>
+                  ) : (
+                    <div className="divide-y divide-sky-100">
+                      {topScorers.map((p) => (
+                        <div key={p.id} className="py-2 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <PlayerAvatar
+                              firstName={p.firstName}
+                              lastName={p.lastName}
+                              shirtNumber={p.shirtNumber}
+                              role={p.role}
+                              photoUrl={p.photoUrl}
+                              size="xs"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[#0B2F6B] truncate">
+                                {p.firstName} {p.lastName}
+                              </div>
+                              <div className="text-[10px] font-mono text-[#5574A6]">
+                                {p.role} · {p.stats.assists} ass.
+                              </div>
+                            </div>
+                          </div>
+                          <span className="px-2.5 py-0.5 rounded-lg bg-[#DCE9F9] font-mono font-bold text-xs text-[#0B3B8C] tabular-nums shrink-0">
+                            {p.stats.goals}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="rounded-[20px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-5 shadow-[0_6px_20px_rgba(11,59,140,0.06)]">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-display font-bold text-[#0B2F6B] text-base">Portieri Futsal</h3>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('stats')}
+                      className="text-xs font-semibold text-[#1256C9] hover:underline cursor-pointer"
+                    >
+                      Statistiche
+                    </button>
+                  </div>
+                  {topKeepers.length === 0 ? (
+                    <p className="text-xs text-[#5574A6] py-4 text-center">Nessun portiere in rosa.</p>
+                  ) : (
+                    <div className="divide-y divide-sky-100">
+                      {topKeepers.map((p) => (
+                        <div key={p.id} className="py-2 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <PlayerAvatar
+                              firstName={p.firstName}
+                              lastName={p.lastName}
+                              shirtNumber={p.shirtNumber}
+                              role={p.role}
+                              photoUrl={p.photoUrl}
+                              size="xs"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-xs font-semibold text-[#0B2F6B] truncate">
+                                {p.firstName} {p.lastName}
+                              </div>
+                              <div className="text-[10px] font-mono text-[#5574A6]">
+                                {p.stats.cleanSheets} clean sheet
+                              </div>
+                            </div>
+                          </div>
+                          <span className="px-2.5 py-0.5 rounded-lg bg-sky-100 font-mono font-bold text-xs text-[#0B3B8C] tabular-nums shrink-0">
+                            {p.stats.saves} par.
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT COLUMN (4 cols): Tall Sticky Classifica Card */}
+          <aside
+            id="classifica-desktop"
+            className="lg:col-span-4 lg:sticky lg:top-6 rounded-[22px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-5 shadow-[0_8px_24px_rgba(11,59,140,0.08)]"
+          >
+            <h3 className="font-display font-bold text-[#0B2F6B] text-xl mb-4">
+              Classifica
+            </h3>
+
+            {standings.length === 0 ? (
+              <div className="py-10 px-4 text-center text-sm text-[#5574A6]">
+                Nessuna squadra iscritta. Vai nella sezione{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('teams')}
+                  className="text-[#1256C9] font-semibold hover:underline cursor-pointer"
+                >
+                  Rose
+                </button>{' '}
+                per iniziare.
+              </div>
+            ) : (
+              <>
+                <div className="divide-y divide-sky-100/90">
+                  {standings.map((row, idx) => {
+                    const isMine = activeTeam?.id === row.team.id;
+                    return (
+                      <div
+                        key={row.team.id}
+                        className={`py-3 flex items-center gap-3 transition-colors ${
+                          isMine ? 'bg-sky-50/75 -mx-2 px-2 rounded-xl' : ''
+                        }`}
+                      >
+                        <span className="w-6 font-display font-extrabold text-xs text-[#1256C9] tabular-nums shrink-0">
+                          {idx + 1}°
+                        </span>
+                        <div className="rounded-full bg-white p-0.5 border border-sky-100 shadow-2xs shrink-0">
+                          <TeamCrest
+                            crestKey={row.team.crestKey}
+                            primaryColor={row.team.primaryColor}
+                            secondaryColor={row.team.secondaryColor}
+                            label={row.team.name}
+                            size="xs"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1 leading-tight">
+                          <div
+                            className={`text-[13px] font-bold truncate ${
+                              isMine ? 'text-[#1256C9]' : 'text-[#0B2F6B]'
+                            }`}
+                          >
+                            {row.team.name}
+                          </div>
+                          <div className="text-[11px] text-[#5574A6] truncate mt-0.5">
+                            {getCoachName(row.team)}
+                          </div>
+                        </div>
+                        <span
+                          className={`min-w-[40px] px-2.5 py-1.5 rounded-lg text-center font-display font-extrabold text-xs tabular-nums shrink-0 ${
+                            isMine
+                              ? 'bg-[#1256C9] text-white shadow-xs'
+                              : 'bg-[#C7DBF2]/85 text-[#0B2F6B]'
+                          }`}
+                        >
+                          {row.points}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-4 mt-2 border-t border-sky-100 text-center">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('championship')}
+                    className="text-xs font-bold text-[#1256C9] hover:text-[#0B3B8C] hover:underline cursor-pointer"
+                  >
+                    Vai alla classifica completa
+                  </button>
+                </div>
+              </>
+            )}
+          </aside>
+        </div>
+      </div>
+
+      {/* Padded container for MOBILE & TABLET sections below hero (lg:hidden) */}
+      <div className="lg:hidden px-4 space-y-6">
+        {/* 2a. MOBILE & TABLET: RIQUADRO PICCOLO ORIZZONTALE ULTIME 5 PARTITE */}
+        <section className="rounded-xl bg-white border border-sky-200 px-3 py-2.5 shadow-xs">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h3 className="font-display font-bold text-[#0B2F6B] text-xs">
+              Ultime 5 partite
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('championship')}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0EA5E9] hover:text-[#0B3B8C] whitespace-nowrap cursor-pointer"
+            >
+              Calendario <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {[0, 1, 2, 3, 4].map((slotIdx) => {
+              const match = lastFiveShelf.items[slotIdx];
+              if (!match) {
+                return (
+                  <div
+                    key={`m-empty-${slotIdx}`}
+                    className="rounded-lg border border-dashed border-sky-200 bg-[#F4F9FF] px-1 py-2 flex flex-col items-center justify-center text-center"
+                  >
+                    <span className="w-4 h-4 rounded-sm bg-sky-100 text-[#7A99C8] text-[10px] font-bold flex items-center justify-center">
+                      –
+                    </span>
+                    <span className="font-mono text-[10px] text-[#7A99C8] mt-1 leading-none">—</span>
+                  </div>
+                );
+              }
+
+              const home = getTeam(match.homeTeamId);
+              const away = getTeam(match.awayTeamId);
+              const isTeamInMatch =
+                !!activeTeam && (match.homeTeamId === activeTeam.id || match.awayTeamId === activeTeam.id);
+              let outcome: 'V' | 'P' | 'S' | null = null;
+              let opponentLabel = `G${match.matchday}`;
+              if (activeTeam && isTeamInMatch) {
+                const isHome = match.homeTeamId === activeTeam.id;
+                const gf = isHome ? match.homeGoals : match.awayGoals;
+                const ga = isHome ? match.awayGoals : match.homeGoals;
+                outcome = gf > ga ? 'V' : gf < ga ? 'S' : 'P';
+                const opp = isHome ? away : home;
+                opponentLabel = (opp?.shortName || opp?.name || `G${match.matchday}`).slice(0, 4).toUpperCase();
+              }
+
+              const badgeClass =
+                outcome === 'V'
+                  ? 'bg-emerald-600 text-white'
+                  : outcome === 'S'
+                  ? 'bg-red-600 text-white'
+                  : outcome === 'P'
+                  ? 'bg-sky-500 text-white'
+                  : 'bg-[#0B3B8C] text-white';
+
+              return (
+                <button
+                  key={`m-${match.id}`}
+                  type="button"
+                  onClick={() => onNavigate('championship')}
+                  className="rounded-lg border border-sky-200 bg-[#F7FBFF] hover:border-[#0EA5E9] px-1 py-1.5 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
+                >
+                  <div className="flex items-center gap-1">
+                    {outcome ? (
+                      <>
+                        <span
+                          className={`w-4 h-4 rounded-sm font-display font-bold text-[10px] flex items-center justify-center leading-none ${badgeClass}`}
+                        >
+                          {outcome}
+                        </span>
+                        <span className="font-mono text-[9px] font-semibold text-[#5574A6] leading-none">
+                          G{match.matchday}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="px-1.5 h-4 rounded-sm bg-[#0B3B8C] text-white font-mono text-[9px] font-bold flex items-center justify-center leading-none">
+                        G{match.matchday}
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-mono font-extrabold text-[11px] text-[#0B3B8C] tabular-nums mt-1 leading-none">
+                    {match.homeGoals}-{match.awayGoals}
+                  </span>
+                  <span className="text-[9px] font-semibold text-[#5574A6] truncate max-w-full mt-0.5 leading-none">
+                    {outcome ? opponentLabel : `${(home?.shortName || home?.name || '').slice(0, 3).toUpperCase()}`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Mobile & Tablet: Riquadro piccolo cliccabile che apre la schermata formazione */}
         <button
           type="button"
           onClick={() => setMobileLineupOpen(true)}
-          className="lg:hidden w-full rounded-xl bg-white border border-sky-200 hover:border-[#0EA5E9] p-3.5 shadow-xs flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-all cursor-pointer"
+          className="w-full rounded-xl bg-white border border-sky-200 hover:border-[#0EA5E9] p-3.5 shadow-xs flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-all cursor-pointer"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1256C9] to-[#0EA5E9] flex items-center justify-center text-white shrink-0 shadow-xs">
@@ -1445,44 +1965,13 @@ export function DashboardView({
           </span>
         </button>
 
-        {/* Left (Desktop only): Inserimento della formazione inline */}
-        <section className="hidden lg:block xl:col-span-5 rounded-xl bg-white border border-sky-200 p-5 shadow-xs space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 className="font-display font-bold text-[#0B2F6B] text-base">
-                Inserimento formazione
-              </h3>
-              <p className="text-xs text-[#5574A6]">
-                {activeTeam
-                  ? canEditLineup
-                    ? 'Tocca uno slot del campo per schierare o spostare un giocatore.'
-                    : `Formazione di ${activeTeam.name} (sola lettura)`
-                  : 'Crea una squadra per inserire la formazione 5v5.'}
-              </p>
-            </div>
-            {activeTeam && canEditLineup && (
-              <button
-                type="button"
-                onClick={handleSaveLineup}
-                disabled={savingLineup || (!hasUnsavedLineup && !lineupMsg)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" />
-                {savingLineup ? 'Salvo...' : 'Salva'}
-              </button>
-            )}
-          </div>
-
-          {lineupEditorContent}
-        </section>
-
-        {/* Right: Classifica */}
-        <section className="xl:col-span-7 rounded-xl bg-white border border-sky-200 overflow-hidden shadow-xs">
+        {/* Mobile Classifica */}
+        <section className="rounded-xl bg-white border border-sky-200 overflow-hidden shadow-xs">
           <div className="px-5 py-4 border-b border-sky-100 flex items-center justify-between gap-4">
             <div>
               <h3 className="font-display font-bold text-[#0B2F6B] text-base">Classifica</h3>
               <p className="text-xs text-[#5574A6]">
-                Aggiornata automaticamente dai risultati del campionato
+                Aggiornata automaticamente dai risultati
               </p>
             </div>
             <button
@@ -1490,56 +1979,34 @@ export function DashboardView({
               onClick={() => onNavigate('championship')}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#0EA5E9] hover:text-[#0B3B8C] whitespace-nowrap cursor-pointer"
             >
-              Apri campionato <ArrowRight className="w-3.5 h-3.5" />
+              Apri <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-
           {standings.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[#5574A6]">
-              Nessuna squadra iscritta. Vai nella sezione{' '}
-              <button
-                type="button"
-                onClick={() => onNavigate('teams')}
-                className="text-[#0EA5E9] font-semibold hover:underline cursor-pointer"
-              >
-                Squadre
-              </button>{' '}
-              per iniziare.
+            <div className="p-8 text-center text-sm text-[#5574A6]">
+              Nessuna squadra iscritta.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-[#F4F9FF] text-[11px] font-mono text-[#5574A6] border-b border-sky-100">
-                    <th className="py-3 pl-5 pr-2 text-left font-semibold">#</th>
-                    <th className="py-3 px-2 text-left font-semibold">Squadra</th>
-                    <th className="py-3 px-2 text-right font-semibold">PG</th>
-                    <th className="py-3 px-2 text-right font-semibold">V</th>
-                    <th className="py-3 px-2 text-right font-semibold">P</th>
-                    <th className="py-3 px-2 text-right font-semibold">S</th>
-                    <th className="py-3 px-2 text-right font-semibold">GF</th>
-                    <th className="py-3 px-2 text-right font-semibold">GS</th>
-                    <th className="py-3 px-2 text-right font-semibold">DR</th>
-                    <th className="py-3 pl-2 pr-5 text-right font-semibold text-[#0B3B8C]">PT</th>
+                    <th className="py-2.5 pl-4 pr-2 text-left font-semibold">#</th>
+                    <th className="py-2.5 px-2 text-left font-semibold">Squadra</th>
+                    <th className="py-2.5 px-2 text-right font-semibold">PG</th>
+                    <th className="py-2.5 pl-2 pr-4 text-right font-semibold text-[#0B3B8C]">PT</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-sky-100">
                   {standings.map((row, idx) => {
                     const isMine = activeTeam?.id === row.team.id;
                     return (
-                      <tr
-                        key={row.team.id}
-                        className={`transition-colors ${
-                          isMine
-                            ? 'bg-sky-50 font-semibold'
-                            : 'hover:bg-[#F7FBFF]'
-                        }`}
-                      >
-                        <td className="py-3 pl-5 pr-2 font-mono text-xs text-[#5574A6] tabular-nums">
+                      <tr key={row.team.id} className={isMine ? 'bg-sky-50 font-semibold' : ''}>
+                        <td className="py-2.5 pl-4 pr-2 font-mono text-xs text-[#5574A6] tabular-nums">
                           {idx + 1}
                         </td>
-                        <td className="py-3 px-2">
-                          <div className="flex items-center gap-2.5 min-w-[140px]">
+                        <td className="py-2.5 px-2">
+                          <div className="flex items-center gap-2 min-w-[140px]">
                             <TeamCrest
                               crestKey={row.team.crestKey}
                               primaryColor={row.team.primaryColor}
@@ -1552,28 +2019,10 @@ export function DashboardView({
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-[#2D4A7C] tabular-nums">
+                        <td className="py-2.5 px-2 text-right font-mono text-xs text-[#2D4A7C] tabular-nums">
                           {row.played}
                         </td>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-emerald-700 tabular-nums">
-                          {row.wins}
-                        </td>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-[#5574A6] tabular-nums">
-                          {row.draws}
-                        </td>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-red-600 tabular-nums">
-                          {row.losses}
-                        </td>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-[#2D4A7C] tabular-nums">
-                          {row.goalsFor}
-                        </td>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-[#5574A6] tabular-nums">
-                          {row.goalsAgainst}
-                        </td>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-[#2D4A7C] tabular-nums">
-                          {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
-                        </td>
-                        <td className="py-3 pl-2 pr-5 text-right font-mono font-extrabold text-sm text-[#0B3B8C] tabular-nums">
+                        <td className="py-2.5 pl-2 pr-4 text-right font-mono font-extrabold text-sm text-[#0B3B8C] tabular-nums">
                           {row.points}
                         </td>
                       </tr>
@@ -1584,33 +2033,25 @@ export function DashboardView({
             </div>
           )}
         </section>
-      </div>
 
-      {/* 4. SCORSA GIORNATA & PROSSIMA GIORNATA */}
-      <div className="grid lg:grid-cols-2 gap-6">
-        {/* Scorsa giornata */}
-        <section className="rounded-xl bg-white border border-sky-200 p-5 shadow-xs">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <div>
-              <h3 className="font-display font-bold text-[#0B2F6B] text-base">
-                {previousMatchday
-                  ? `Scorsa giornata · Giornata ${previousMatchday.matchday}`
-                  : 'Scorsa giornata'}
-              </h3>
-              <p className="text-xs text-[#5574A6]">Risultati finali dell&apos;ultimo turno giocato</p>
-            </div>
+        {/* Mobile Scorsa giornata & Prossima giornata */}
+        <section className="rounded-xl bg-white border border-sky-200 p-4 shadow-xs">
+          <div className="flex items-center justify-between gap-4 mb-3">
+            <h3 className="font-display font-bold text-[#0B2F6B] text-sm">
+              {previousMatchday
+                ? `Scorsa giornata · G${previousMatchday.matchday}`
+                : 'Scorsa giornata'}
+            </h3>
             <button
               type="button"
               onClick={() => onNavigate('championship')}
-              className="text-xs font-semibold text-[#0EA5E9] hover:text-[#0B3B8C] whitespace-nowrap cursor-pointer"
+              className="text-xs font-semibold text-[#0EA5E9] cursor-pointer"
             >
               Dettagli
             </button>
           </div>
           {!previousMatchday ? (
-            <div className="py-8 px-4 rounded-xl bg-[#F4F9FF] border border-dashed border-sky-200 text-center text-sm text-[#5574A6]">
-              Nessuna giornata completata al momento.
-            </div>
+            <p className="text-xs text-[#5574A6] py-4 text-center">Nessuna giornata completata.</p>
           ) : (
             <div className="divide-y divide-sky-100">
               {previousMatchday.fixtures.map((m) => {
@@ -1618,42 +2059,16 @@ export function DashboardView({
                 const away = getTeam(m.awayTeamId);
                 const mvp = m.mvpPlayerId ? getPlayer(m.mvpPlayerId) : null;
                 return (
-                  <div key={m.id} className="py-3 flex flex-col gap-1">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 min-w-0 flex-1">
-                        {home && (
-                          <TeamCrest
-                            crestKey={home.crestKey}
-                            primaryColor={home.primaryColor}
-                            secondaryColor={home.secondaryColor}
-                            label={home.name}
-                            size="xs"
-                          />
-                        )}
-                        <span className="text-sm font-semibold text-[#0B2F6B] truncate">
-                          {home?.name ?? 'Casa'}
-                        </span>
-                      </div>
-                      <span className="px-3 py-1 rounded-lg bg-[#0B3B8C] text-white font-mono text-sm font-bold tabular-nums shrink-0">
+                  <div key={m.id} className="py-2.5 flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#0B2F6B] truncate flex-1">{home?.name ?? 'Casa'}</span>
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#0B3B8C] text-white font-mono text-xs font-bold tabular-nums">
                         {m.homeGoals} – {m.awayGoals}
                       </span>
-                      <div className="flex items-center justify-end gap-2 min-w-0 flex-1">
-                        <span className="text-sm font-semibold text-[#0B2F6B] truncate text-right">
-                          {away?.name ?? 'Ospite'}
-                        </span>
-                        {away && (
-                          <TeamCrest
-                            crestKey={away.crestKey}
-                            primaryColor={away.primaryColor}
-                            secondaryColor={away.secondaryColor}
-                            label={away.name}
-                            size="xs"
-                          />
-                        )}
-                      </div>
+                      <span className="text-xs font-semibold text-[#0B2F6B] truncate flex-1 text-right">{away?.name ?? 'Ospite'}</span>
                     </div>
                     {mvp && (
-                      <div className="text-[11px] font-mono text-[#0EA5E9] text-center">
+                      <div className="text-[10px] font-mono text-[#0EA5E9] text-center">
                         MVP: {mvp.firstName} {mvp.lastName}
                       </div>
                     )}
@@ -1664,182 +2079,37 @@ export function DashboardView({
           )}
         </section>
 
-        {/* Prossima giornata */}
-        <section className="rounded-xl bg-white border border-sky-200 p-5 shadow-xs">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <div>
-              <h3 className="font-display font-bold text-[#0B2F6B] text-base">
-                {nextMatchday
-                  ? `Prossima giornata · Giornata ${nextMatchday.matchday}`
-                  : 'Prossima giornata'}
-              </h3>
-              <p className="text-xs text-[#5574A6]">Partite in programma nel prossimo turno</p>
-            </div>
+        <section className="rounded-xl bg-white border border-sky-200 p-4 shadow-xs">
+          <div className="flex items-center justify-between gap-4 mb-3">
+            <h3 className="font-display font-bold text-[#0B2F6B] text-sm">
+              {nextMatchday
+                ? `Prossima giornata · G${nextMatchday.matchday}`
+                : 'Prossima giornata'}
+            </h3>
             <button
               type="button"
               onClick={() => onNavigate('championship')}
-              className="text-xs font-semibold text-[#0EA5E9] hover:text-[#0B3B8C] whitespace-nowrap cursor-pointer"
+              className="text-xs font-semibold text-[#0EA5E9] cursor-pointer"
             >
-              Inserisci risultati
+              Apri
             </button>
           </div>
           {!nextMatchday ? (
-            <div className="py-8 px-4 rounded-xl bg-[#F4F9FF] border border-dashed border-sky-200 text-center">
-              <p className="text-sm text-[#5574A6] mb-3">
-                Nessuna partita in programma. Genera il calendario nella sezione Campionato.
-              </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('championship')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                Vai al campionato
-              </button>
-            </div>
+            <p className="text-xs text-[#5574A6] py-4 text-center">Nessuna partita in programma.</p>
           ) : (
             <div className="divide-y divide-sky-100">
-              {nextMatchday.fixtures.map((m) => {
-                const home = getTeam(m.homeTeamId);
-                const away = getTeam(m.awayTeamId);
-                return (
-                  <div key={m.id} className="py-3 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      {home && (
-                        <TeamCrest
-                          crestKey={home.crestKey}
-                          primaryColor={home.primaryColor}
-                          secondaryColor={home.secondaryColor}
-                          label={home.name}
-                          size="xs"
-                        />
-                      )}
-                      <span className="text-sm font-semibold text-[#0B2F6B] truncate">
-                        {home?.name ?? 'Casa'}
-                      </span>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 font-mono text-xs font-bold text-[#0EA5E9] shrink-0">
-                      VS
-                    </span>
-                    <div className="flex items-center justify-end gap-2 min-w-0 flex-1">
-                      <span className="text-sm font-semibold text-[#0B2F6B] truncate text-right">
-                        {away?.name ?? 'Ospite'}
-                      </span>
-                      {away && (
-                        <TeamCrest
-                          crestKey={away.crestKey}
-                          primaryColor={away.primaryColor}
-                          secondaryColor={away.secondaryColor}
-                          label={away.name}
-                          size="xs"
-                        />
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              {nextMatchday.fixtures.map((m) => (
+                <div key={m.id} className="py-2.5 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#0B2F6B] truncate flex-1">{m.homeTeamName}</span>
+                  <span className="px-2 py-0.5 rounded bg-sky-50 border border-sky-200 font-mono text-[10px] font-bold text-[#0EA5E9]">
+                    VS
+                  </span>
+                  <span className="text-xs font-semibold text-[#0B2F6B] truncate flex-1 text-right">{m.awayTeamName}</span>
+                </div>
+              ))}
             </div>
           )}
         </section>
-      </div>
-
-      {/* 5. STATISTICHE SQUADRE & LEADERBOARD FUTSAL */}
-      {(standings.length > 0 || topScorers.length > 0 || topKeepers.length > 0) && (
-        <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 rounded-xl bg-gradient-to-br from-[#F4F9FF] to-white border border-sky-200 p-6 shadow-xs flex flex-col justify-between gap-4">
-            <div>
-              <h3 className="font-display font-bold text-[#0B2F6B] text-base">
-                Statistiche squadre e grafici
-              </h3>
-              <p className="text-xs text-[#5574A6] mt-1">
-                Consulta il grafico completo di punti, gol fatti, gol subiti e classifiche individuali nella sezione dedicata.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('stats')}
-              className="inline-flex items-center justify-center gap-2 self-start px-4 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-bold shadow-xs transition-all cursor-pointer icon-hover-bounce"
-            >
-              Apri Statistiche
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="lg:col-span-3 rounded-xl bg-white border border-sky-200 p-5 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-3">
-              Top Marcatori
-            </h3>
-            {topScorers.length === 0 ? (
-              <p className="text-xs text-[#5574A6] py-6 text-center">Nessun gol registrato.</p>
-            ) : (
-              <div className="divide-y divide-sky-100">
-                {topScorers.map((p) => (
-                  <div key={p.id} className="py-2.5 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <PlayerAvatar
-                        firstName={p.firstName}
-                        lastName={p.lastName}
-                        shirtNumber={p.shirtNumber}
-                        role={p.role}
-                        photoUrl={p.photoUrl}
-                        size="xs"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#0B2F6B] truncate">
-                          {p.firstName} {p.lastName}
-                        </div>
-                        <div className="text-[10px] font-mono text-[#5574A6]">
-                          {p.role} · {p.stats.assists} ass.
-                        </div>
-                      </div>
-                    </div>
-                    <span className="font-mono font-bold text-sm text-[#0B3B8C] tabular-nums shrink-0">
-                      {p.stats.goals}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="lg:col-span-3 rounded-xl bg-white border border-sky-200 p-5 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-3">
-              Portieri Futsal
-            </h3>
-            {topKeepers.length === 0 ? (
-              <p className="text-xs text-[#5574A6] py-6 text-center">Nessun portiere in rosa.</p>
-            ) : (
-              <div className="divide-y divide-sky-100">
-                {topKeepers.map((p) => (
-                  <div key={p.id} className="py-2.5 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <PlayerAvatar
-                        firstName={p.firstName}
-                        lastName={p.lastName}
-                        shirtNumber={p.shirtNumber}
-                        role={p.role}
-                        photoUrl={p.photoUrl}
-                        size="xs"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#0B2F6B] truncate">
-                          {p.firstName} {p.lastName}
-                        </div>
-                        <div className="text-[10px] font-mono text-[#5574A6]">
-                          {p.stats.cleanSheets} clean sheet
-                        </div>
-                      </div>
-                    </div>
-                    <span className="font-mono font-bold text-sm text-[#0EA5E9] tabular-nums shrink-0">
-                      {p.stats.saves} par.
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
       </div>
 
       {/* Mobile & Tablet Modal for Formation Editor */}

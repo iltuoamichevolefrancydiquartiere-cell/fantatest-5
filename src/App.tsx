@@ -44,6 +44,7 @@ import { Modal } from './components/ui/Modal';
 import { TeamCrest } from './components/ui/TeamCrest';
 import { RgbColorPicker } from './components/ui/RgbColorPicker';
 import { OfflineIndicator } from './components/ui/PWAInstallButton';
+import { SplashScreen } from './components/ui/SplashScreen';
 import { CrestProvider } from './context/CrestContext';
 import { DashboardView } from './components/views/DashboardView';
 import { LeaguesView } from './components/views/LeaguesView';
@@ -62,6 +63,12 @@ const ACTIVE_LEAGUE_STORAGE_KEY = 'fantacreator_active_league_id';
 function FantaCreatorApp() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<FirebaseUser | null>(null);
+  const [minSplashDone, setMinSplashDone] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMinSplashDone(true), 1850);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const [leagues, setLeagues] = useState<League[]>([]);
   const [leaguesLoaded, setLeaguesLoaded] = useState(false);
@@ -349,6 +356,13 @@ function FantaCreatorApp() {
     return activeLeague.ownerId === user.uid;
   }, [user, activeLeague]);
 
+  // Redirect away from admin-only scoring rules if user is not the league admin
+  useEffect(() => {
+    if (activeView === 'scoring' && !isAdmin) {
+      setActiveView('dashboard');
+    }
+  }, [activeView, isAdmin]);
+
   const handleSelectLeaguePreset = (preset: 'custom' | 'serie_a1') => {
     setLeaguePreset(preset);
     if (preset === 'serie_a1') {
@@ -454,29 +468,21 @@ function FantaCreatorApp() {
     await signOut(auth);
   };
 
-  if (!authReady) {
-    return (
-      <div className="min-h-screen bg-[#EDF5FF] flex items-center justify-center text-[#0B3B8C] font-display font-semibold text-sm">
-        Avvio di LEGHE FANTAFUTSAL™...
-      </div>
-    );
-  }
+  const isAppDataReady = authReady && (!user || leaguesLoaded);
+  const isSplashActive = !minSplashDone || !isAppDataReady;
 
-  if (!user) {
-    return <AuthScreen />;
-  }
-
-  if (showWebsite) {
-    return <AuthScreen isAuthenticated onEnterApp={() => setShowWebsite(false)} />;
-  }
-
-  return (
+  const appContent = !authReady ? null : !user ? (
+    <AuthScreen />
+  ) : showWebsite ? (
+    <AuthScreen isAuthenticated onEnterApp={() => setShowWebsite(false)} />
+  ) : (
     <CrestProvider crests={uploadedCrests} playerAvatars={uploadedPlayerAvatars}>
       <AppShell
         user={user}
         leagues={leagues}
         activeLeague={activeLeague}
         activeView={activeView}
+        isAdmin={isAdmin}
         injuredCount={injuredCount}
         onSelectView={setActiveView}
         onSelectLeague={(id) => setActiveLeagueId(id)}
@@ -616,7 +622,7 @@ function FantaCreatorApp() {
                 notifications={notifications}
               />
             )}
-            {activeView === 'scoring' && (
+            {activeView === 'scoring' && isAdmin && (
               <ScoringView league={activeLeague} isAdmin={isAdmin} />
             )}
           </>
@@ -979,6 +985,13 @@ function FantaCreatorApp() {
         </form>
       </Modal>
     </CrestProvider>
+  );
+
+  return (
+    <>
+      {appContent}
+      <SplashScreen active={isSplashActive} ready={isAppDataReady} />
+    </>
   );
 }
 

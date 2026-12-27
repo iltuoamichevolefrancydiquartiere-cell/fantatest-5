@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import {
   LayoutDashboard,
@@ -19,6 +19,8 @@ import {
   BarChart3,
   Newspaper,
   BellRing,
+  Trophy,
+  Home,
 } from 'lucide-react';
 import { AppView, GENERATED_IMAGES, isCustomLeague, League } from '../types/futsal';
 import { TeamCrest } from './ui/TeamCrest';
@@ -30,6 +32,7 @@ interface AppShellProps {
   leagues: League[];
   activeLeague: League | null;
   activeView: AppView;
+  isAdmin?: boolean;
   injuredCount?: number;
   onSelectView: (view: AppView) => void;
   onSelectLeague: (leagueId: string) => void;
@@ -39,7 +42,13 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard; customOnly?: boolean }> = [
+const NAV_ITEMS: Array<{
+  id: AppView;
+  label: string;
+  icon: typeof LayoutDashboard;
+  customOnly?: boolean;
+  adminOnly?: boolean;
+}> = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'leagues', label: 'Leghe', icon: Shield },
   { id: 'teams', label: 'Squadre', icon: Shirt },
@@ -49,7 +58,7 @@ const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboar
   { id: 'championship', label: 'Campionato', icon: Calendar },
   { id: 'stats', label: 'Statistiche', icon: BarChart3 },
   { id: 'pressroom', label: 'Sala stampa', icon: Newspaper, customOnly: true },
-  { id: 'scoring', label: 'Punteggi', icon: SlidersHorizontal },
+  { id: 'scoring', label: 'Bonus e Malus', icon: SlidersHorizontal, adminOnly: true },
 ];
 
 const MOBILE_BOTTOM_NAV: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard }> = [
@@ -78,6 +87,7 @@ export function AppShell({
   leagues,
   activeLeague,
   activeView,
+  isAdmin = false,
   injuredCount = 0,
   onSelectView,
   onSelectLeague,
@@ -87,12 +97,44 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
+  const [desktopProfileOpen, setDesktopProfileOpen] = useState(false);
   const [clickedIcon, setClickedIcon] = useState<{ id: string; seq: number }>({ id: '', seq: 0 });
+  const desktopMenuRef = useRef<HTMLDivElement>(null);
+  const desktopProfileRef = useRef<HTMLDivElement>(null);
+
   const customMode = isCustomLeague(activeLeague);
   const { supported: pushSupported, permission: pushPermission, requestPermission } =
     useBrowserNotificationPermission();
 
-  const visibleNavItems = NAV_ITEMS.filter((item) => !item.customOnly || customMode);
+  const visibleNavItems = NAV_ITEMS.filter(
+    (item) => (!item.customOnly || customMode) && (!item.adminOnly || isAdmin),
+  );
+
+  useEffect(() => {
+    if (!desktopMenuOpen && !desktopProfileOpen) return;
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (desktopMenuOpen && desktopMenuRef.current && !desktopMenuRef.current.contains(target)) {
+        setDesktopMenuOpen(false);
+      }
+      if (desktopProfileOpen && desktopProfileRef.current && !desktopProfileRef.current.contains(target)) {
+        setDesktopProfileOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDesktopMenuOpen(false);
+        setDesktopProfileOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [desktopMenuOpen, desktopProfileOpen]);
 
   const triggerIconClick = (id: string) => {
     setClickedIcon((prev) => ({ id, seq: prev.seq + 1 }));
@@ -102,7 +144,29 @@ export function AppShell({
     triggerIconClick(view);
     onSelectView(view);
     setMobileMenuOpen(false);
+    setDesktopMenuOpen(false);
+    setDesktopProfileOpen(false);
   };
+
+  const handleStandingsShortcut = () => {
+    triggerIconClick('classifica-shortcut');
+    setDesktopMenuOpen(false);
+    setDesktopProfileOpen(false);
+    if (activeView === 'dashboard') {
+      const el = document.getElementById('classifica-desktop');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+    onSelectView('dashboard');
+    window.setTimeout(() => {
+      document.getElementById('classifica-desktop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+  };
+
+  const userInitial = (user.displayName || user.email || 'U')[0].toUpperCase();
+  const isDashboardWithLeague = activeView === 'dashboard' && Boolean(activeLeague);
 
   const sidebarContent = (
     <div className="relative flex flex-col h-full sidebar-aurora border-r border-[#124FB5]/45 text-white overflow-hidden">
@@ -120,12 +184,12 @@ export function AppShell({
         >
           <img
             src={GENERATED_IMAGES.emblem}
-            alt="LEGHE FANTAFUTSAL™"
+            alt="Leghe FF"
             referrerPolicy="no-referrer"
-            className="w-9 h-9 rounded-lg object-cover bg-[#0B2A5B] border border-sky-300/45 shadow-xs shrink-0"
+            className="w-9 h-9 rounded-lg object-cover bg-[#010A26] border border-sky-300/45 shadow-xs shrink-0"
           />
           <span className="font-display font-extrabold text-[15px] tracking-tight text-white whitespace-nowrap leading-none">
-            LEGHE <span className="text-sky-300">FANTAFUTSAL™</span>
+            Leghe <span className="text-sky-300">FF</span>
           </span>
         </button>
         <button
@@ -200,7 +264,7 @@ export function AppShell({
             >
               <span className="flex items-center gap-3 min-w-0">
                 <span
-                  key={isClicked ? `ic-${clickedIcon.seq}` : `ic-idle`}
+                  key={isClicked ? `ic-${clickedIcon.seq}` : 'ic-idle'}
                   className={`inline-flex items-center justify-center ${
                     isClicked ? 'anim-icon-click' : ''
                   }`}
@@ -239,7 +303,7 @@ export function AppShell({
             />
           ) : (
             <div className="w-9 h-9 rounded-lg bg-sky-500/30 border border-sky-300/40 flex items-center justify-center font-display font-bold text-sm text-white shrink-0">
-              {(user.displayName || user.email || 'U')[0].toUpperCase()}
+              {userInitial}
             </div>
           )}
           <div className="min-w-0 flex-1">
@@ -276,13 +340,10 @@ export function AppShell({
     </div>
   );
 
-  return (
-    <div className="min-h-screen bg-[#082452] lg:bg-[#EDF5FF] text-[#0B2A5B] flex overflow-x-clip">
-      {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
-        {sidebarContent}
-      </aside>
+  const secondaryMenuActive = !['dashboard', 'teams', 'championship'].includes(activeView);
 
+  return (
+    <div className="min-h-screen bg-[#082452] lg:bg-transparent lg:desktop-canvas-bg text-[#0B2A5B] flex lg:block overflow-x-clip">
       {/* Mobile Push-Slide Sidebar Drawer (always mounted for smooth open & close) */}
       <aside
         aria-hidden={!mobileMenuOpen}
@@ -293,14 +354,22 @@ export function AppShell({
         {sidebarContent}
       </aside>
 
-      {/* Main Content Area — smoothly slides right & dims when mobile drawer opens */}
+      {/* Main Content Area — mobile push-slide wrapper; desktop centered web app shell */}
       <div
-        className={`relative flex-1 min-w-0 flex flex-col bg-[#EDF5FF] transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-left lg:transform-none lg:rounded-none lg:shadow-none ${
+        className={`relative flex-1 min-w-0 flex flex-col bg-[#EDF5FF] lg:bg-transparent lg:max-w-[1280px] lg:mx-auto lg:w-full lg:px-5 lg:pt-4 lg:pb-10 transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-left lg:transform-none lg:rounded-none lg:shadow-none ${
           mobileMenuOpen
             ? 'translate-x-[min(18rem,82vw)] scale-[0.985] rounded-l-3xl overflow-hidden shadow-[-10px_0_30px_rgba(4,16,38,0.45)]'
             : ''
         }`}
       >
+        {/* Seamless single diagonal-striped blue hero backdrop on Desktop */}
+        <div
+          aria-hidden="true"
+          className={`hidden lg:block absolute top-4 inset-x-5 rounded-[26px] desktop-hero-stripes shadow-[0_14px_34px_rgba(11,59,140,0.2)] pointer-events-none transition-all duration-300 ${
+            isDashboardWithLeague ? 'h-[196px]' : 'h-[84px]'
+          }`}
+        />
+
         {/* Dimming tap-to-close overlay on mobile while drawer is open */}
         <div
           aria-hidden={!mobileMenuOpen}
@@ -309,7 +378,8 @@ export function AppShell({
             mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         />
-        {/* MOBILE & TABLET TOP BAR (lg:hidden) — Screenshot-inspired blue header */}
+
+        {/* MOBILE & TABLET TOP BAR (lg:hidden) */}
         <header className="lg:hidden sticky top-0 z-30 bg-[#1256C9] text-white">
           <div className="h-14 px-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -323,13 +393,13 @@ export function AppShell({
               </button>
               <img
                 src={GENERATED_IMAGES.emblem}
-                alt="LEGHE FANTAFUTSAL™"
+                alt="Leghe FF"
                 referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-lg object-cover bg-[#082452] border border-white/30 shrink-0"
+                className="w-8 h-8 rounded-lg object-cover bg-[#010A26] border border-white/30 shrink-0"
               />
               <div className="min-w-0 leading-tight">
                 <div className="font-display font-bold text-[15px] text-white truncate">
-                  {activeLeague ? activeLeague.name : 'LEGHE FANTAFUTSAL™'}
+                  {activeLeague ? activeLeague.name : 'Leghe FF'}
                 </div>
                 <div className="text-[11px] text-sky-100/85 truncate">
                   {VIEW_TITLES[activeView]}
@@ -384,12 +454,13 @@ export function AppShell({
           )}
         </header>
 
-        {/* DESKTOP TOP BAR (hidden lg:flex) */}
-        <header className="hidden lg:flex sticky top-0 z-30 h-16 px-8 bg-white/95 backdrop-blur border-b border-sky-200 items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex items-center gap-2.5 min-w-0 text-sm">
-              {activeLeague && (
-                <div className="flex items-center gap-2 text-[#5574A6] min-w-0">
+        {/* DESKTOP FLOATING PILL NAVBAR INSIDE BLUE HERO BANNER (hidden lg:flex) */}
+        <header className="hidden lg:flex relative z-30 h-[84px] px-6 items-center justify-between gap-4">
+          {/* Left Pill: League Switcher */}
+          <div className="relative min-w-0 shrink-0 max-w-[290px]">
+            {leagues.length > 0 && activeLeague ? (
+              <div className="relative flex items-center gap-2.5 bg-[#DCE9F9]/95 hover:bg-white transition-colors border border-white/60 rounded-full pl-2 pr-8 py-1.5 shadow-[0_6px_18px_rgba(4,20,46,0.16)]">
+                <div className="shrink-0 rounded-full overflow-hidden ring-2 ring-white/80">
                   <TeamCrest
                     crestKey={activeLeague.logoKey}
                     primaryColor={activeLeague.primaryColor}
@@ -397,68 +468,363 @@ export function AppShell({
                     label={activeLeague.name}
                     size="xs"
                   />
-                  <span className="truncate max-w-[180px] font-medium">{activeLeague.name}</span>
-                  <span aria-hidden="true" className="text-sky-300">/</span>
                 </div>
-              )}
-              <h1 className="font-display font-bold text-[#0B2F6B] text-lg truncate">
-                {VIEW_TITLES[activeView]}
-              </h1>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            {customMode && pushSupported && pushPermission !== 'granted' && (
+                <div className="min-w-0 leading-tight">
+                  <div className="font-display font-extrabold text-[13px] text-[#0B3B8C] truncate">
+                    {activeLeague.name}
+                  </div>
+                  <div className="text-[11px] font-medium text-[#4A6797] truncate">
+                    Leghe FF · Invito {activeLeague.inviteCode}
+                  </div>
+                </div>
+                <ChevronDown className="w-4 h-4 text-[#0B3B8C] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+                <select
+                  aria-label="Seleziona lega"
+                  value={activeLeague.id}
+                  onChange={(e) => onSelectLeague(e.target.value)}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                >
+                  {leagues.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={() => void requestPermission()}
-                title="Attiva notifiche push per eventi live"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 hover:bg-sky-100 text-[#0B3B8C] text-xs font-semibold transition-colors cursor-pointer icon-hover-bounce"
+                onClick={onOpenNewLeague}
+                className="flex items-center gap-2.5 bg-[#DCE9F9]/95 hover:bg-white border border-white/60 rounded-full pl-2 pr-4 py-1.5 shadow-md text-[#0B3B8C] font-display font-bold text-xs cursor-pointer"
               >
-                <BellRing className="w-3.5 h-3.5 text-[#0EA5E9] anim-wiggle" />
-                <span>Notifiche</span>
+                <img
+                  src={GENERATED_IMAGES.emblem}
+                  alt="Leghe FF"
+                  referrerPolicy="no-referrer"
+                  className="w-7 h-7 rounded-full object-cover bg-[#010A26]"
+                />
+                <span>Crea prima lega</span>
+                <Plus className="w-3.5 h-3.5" />
               </button>
             )}
+          </div>
+
+          {/* Center Pill: Icon-above-label primary tabs + Menu dropdown */}
+          <nav
+            aria-label="Menu principale desktop"
+            className="flex items-center gap-1 bg-[#DCE9F9]/95 backdrop-blur-sm border border-white/60 rounded-full px-3 py-1.5 shadow-[0_6px_18px_rgba(4,20,46,0.16)]"
+          >
+            {[
+              { id: 'dashboard' as const, label: 'Dashboard', icon: Home, onClick: () => handleNav('dashboard'), active: activeView === 'dashboard' },
+              { id: 'teams' as const, label: 'Rose', icon: Shield, onClick: () => handleNav('teams'), active: activeView === 'teams' },
+              { id: 'championship' as const, label: 'Calendario', icon: Calendar, onClick: () => handleNav('championship'), active: activeView === 'championship' },
+              { id: 'classifica-shortcut', label: 'Classifica', icon: Trophy, onClick: handleStandingsShortcut, active: false },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isClicked = clickedIcon.id === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={tab.onClick}
+                  className={`flex flex-col items-center justify-center gap-0.5 px-3.5 py-1 rounded-full transition-all cursor-pointer min-w-[68px] ${
+                    tab.active
+                      ? 'bg-white text-[#0B3B8C] shadow-xs font-bold'
+                      : 'text-[#1E3A6E] hover:bg-white/65 hover:text-[#0B3B8C] font-medium'
+                  }`}
+                >
+                  <span
+                    key={isClicked ? `dnav-${clickedIcon.seq}` : 'dnav-idle'}
+                    className={isClicked ? 'anim-icon-click' : ''}
+                  >
+                    <Icon className={`w-4 h-4 ${tab.active ? 'text-[#1256C9]' : 'text-[#2D4A7C]'}`} />
+                  </span>
+                  <span className="text-[11px] leading-none whitespace-nowrap">{tab.label}</span>
+                </button>
+              );
+            })}
+
+            {/* Menu dropdown trigger */}
+            <div ref={desktopMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setDesktopMenuOpen((v) => !v);
+                  setDesktopProfileOpen(false);
+                }}
+                aria-expanded={desktopMenuOpen}
+                aria-haspopup="menu"
+                className={`flex flex-col items-center justify-center gap-0.5 px-3.5 py-1 rounded-full transition-all cursor-pointer min-w-[68px] ${
+                  desktopMenuOpen || secondaryMenuActive
+                    ? 'bg-white text-[#0B3B8C] shadow-xs font-bold'
+                    : 'text-[#1E3A6E] hover:bg-white/65 hover:text-[#0B3B8C] font-medium'
+                }`}
+              >
+                <Menu className="w-4 h-4" />
+                <span className="text-[11px] leading-none inline-flex items-center gap-0.5 whitespace-nowrap">
+                  Menu <ChevronDown className={`w-3 h-3 transition-transform ${desktopMenuOpen ? 'rotate-180' : ''}`} />
+                </span>
+              </button>
+
+              {desktopMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-sky-200 shadow-[0_20px_48px_rgba(8,36,82,0.24)] p-2 z-50 anim-pop-in"
+                >
+                  <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[#5574A6]">
+                    Sezioni della lega
+                  </div>
+                  <div className="space-y-0.5">
+                    {visibleNavItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = activeView === item.id;
+                      const showBadge = item.id === 'infirmary' && injuredCount > 0;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleNav(item.id)}
+                          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#1256C9] text-white'
+                              : item.id === 'scoring'
+                              ? 'bg-amber-50 text-[#082452] hover:bg-amber-100'
+                              : 'text-[#0B2F6B] hover:bg-[#EDF5FF]'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2.5 min-w-0">
+                            <Icon
+                              className={`w-4 h-4 shrink-0 ${
+                                active
+                                  ? 'text-white'
+                                  : item.id === 'scoring'
+                                  ? 'text-amber-600'
+                                  : showBadge
+                                  ? 'text-red-500'
+                                  : 'text-[#0EA5E9]'
+                              }`}
+                            />
+                            <span className="truncate">{item.label}</span>
+                          </span>
+                          {showBadge && (
+                            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                              {injuredCount}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="my-2 border-t border-sky-100" />
+                  <div className="space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDesktopMenuOpen(false);
+                        onOpenNewLeague();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#1256C9] hover:bg-sky-50 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Nuova lega</span>
+                    </button>
+                    {customMode && pushSupported && pushPermission !== 'granted' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDesktopMenuOpen(false);
+                          void requestPermission();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0B2F6B] hover:bg-sky-50 cursor-pointer"
+                      >
+                        <BellRing className="w-4 h-4 text-[#0EA5E9]" />
+                        <span>Attiva notifiche</span>
+                      </button>
+                    )}
+                    {onOpenWebsite && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDesktopMenuOpen(false);
+                          onOpenWebsite();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0B2F6B] hover:bg-sky-50 cursor-pointer"
+                      >
+                        <Globe className="w-4 h-4 text-[#5574A6]" />
+                        <span>Pagina del sito</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Esci dall&apos;account</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </nav>
+
+          {/* Right Pills: Admin Bonus e Malus + Bell/Infermeria + User Avatar */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            {isAdmin && activeLeague && (
+              <button
+                type="button"
+                onClick={() => handleNav('scoring')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap shadow-[0_6px_16px_rgba(4,20,46,0.16)] ${
+                  activeView === 'scoring'
+                    ? 'bg-amber-400 border-amber-200 text-[#082452]'
+                    : 'bg-amber-300 hover:bg-amber-400 border-amber-200/80 text-[#082452]'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Bonus e Malus</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => handleNav('infirmary')}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer icon-hover-bounce ${
-                injuredCount > 0
-                  ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'
-                  : 'bg-[#F4F9FF] border-sky-200 text-[#0B3B8C] hover:bg-sky-100'
-              }`}
+              title={injuredCount > 0 ? `${injuredCount} giocatori in infermeria` : 'Infermeria'}
+              aria-label="Apri infermeria"
+              className="relative w-10 h-10 rounded-full bg-[#DCE9F9]/95 hover:bg-white border border-white/60 text-[#0B3B8C] flex items-center justify-center shadow-[0_6px_18px_rgba(4,20,46,0.16)] transition-colors cursor-pointer"
             >
-              <HeartPulse className={`w-3.5 h-3.5 ${injuredCount > 0 ? 'text-red-500 anim-heartbeat' : 'text-[#0EA5E9]'}`} />
-              <span>{injuredCount > 0 ? `${injuredCount} in infermeria` : 'Infermeria'}</span>
+              <Bell className={`w-4 h-4 ${injuredCount > 0 ? 'text-[#0B3B8C]' : ''}`} />
+              {injuredCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#0D58CF] tabular-nums">
+                  {injuredCount}
+                </span>
+              )}
             </button>
-            {activeLeague ? (
-              <span className="font-mono text-xs text-[#5574A6] whitespace-nowrap">
-                Invito: <strong className="text-[#0EA5E9] font-semibold">{activeLeague.inviteCode}</strong>
-              </span>
-            ) : null}
-            <button
-              type="button"
-              onClick={onOpenNewLeague}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Nuova lega</span>
-            </button>
+
+            <div ref={desktopProfileRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setDesktopProfileOpen((v) => !v);
+                  setDesktopMenuOpen(false);
+                }}
+                aria-expanded={desktopProfileOpen}
+                aria-label="Menu account"
+                className="flex items-center gap-1.5 bg-[#DCE9F9]/95 hover:bg-white border border-white/60 rounded-full pl-2.5 pr-1.5 py-1 shadow-[0_6px_18px_rgba(4,20,46,0.16)] transition-colors cursor-pointer"
+              >
+                <ChevronDown className="w-3.5 h-3.5 text-[#0B3B8C]" />
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName || 'Utente'}
+                    referrerPolicy="no-referrer"
+                    className="w-7 h-7 rounded-full object-cover border border-white"
+                  />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-[#1256C9] text-white font-display font-bold text-xs flex items-center justify-center">
+                    {userInitial}
+                  </div>
+                )}
+              </button>
+
+              {desktopProfileOpen && (
+                <div className="absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-sky-200 shadow-[0_20px_48px_rgba(8,36,82,0.24)] p-3 z-50 anim-pop-in">
+                  <div className="flex items-center gap-3 pb-3 mb-2 border-b border-sky-100">
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt={user.displayName || 'Utente'}
+                        referrerPolicy="no-referrer"
+                        className="w-9 h-9 rounded-full object-cover border border-sky-200 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-full bg-[#1256C9] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+                        {userInitial}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#0B2F6B] truncate">
+                        {user.displayName || 'Mister'}
+                      </div>
+                      <div className="text-[11px] text-[#5574A6] truncate">{user.email}</div>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDesktopProfileOpen(false);
+                        onOpenNewLeague();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#1256C9] hover:bg-sky-50 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Nuova lega
+                    </button>
+                    {onOpenWebsite && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDesktopProfileOpen(false);
+                          onOpenWebsite();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0B2F6B] hover:bg-sky-50 cursor-pointer"
+                      >
+                        <Globe className="w-4 h-4 text-[#5574A6]" />
+                        Pagina del sito
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Esci dall&apos;account
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
+        {/* Desktop Breadcrumb Strip on NON-dashboard views */}
+        {!isDashboardWithLeague && (
+          <div className="hidden lg:flex items-center justify-between gap-4 px-2 pt-4 pb-3 relative z-10">
+            <div className="flex items-center gap-2.5 text-xs">
+              <button
+                type="button"
+                onClick={() => handleNav('dashboard')}
+                className="font-display font-extrabold text-[#1256C9] hover:underline cursor-pointer"
+              >
+                Leghe FF
+              </button>
+              <span aria-hidden="true" className="text-sky-400">›</span>
+              <span className="px-3 py-1 rounded-full bg-[#38BDF8]/25 text-[#0B3B8C] font-bold">
+                {VIEW_TITLES[activeView]}
+              </span>
+            </div>
+            {activeLeague && (
+              <span className="font-mono text-xs text-[#5574A6]">
+                Invito lega: <strong className="text-[#1256C9]">{activeLeague.inviteCode}</strong>
+              </span>
+            )}
+          </div>
+        )}
+
         <main
-          className={`flex-1 w-full max-w-[1380px] mx-auto pb-24 lg:pb-8 ${
-            activeView === 'dashboard' && activeLeague
-              ? 'px-0 pt-0 lg:px-8 lg:pt-8'
-              : 'px-4 pt-5 lg:px-8 lg:pt-8'
+          className={`relative z-10 flex-1 w-full pb-24 lg:pb-6 ${
+            isDashboardWithLeague
+              ? 'px-0 pt-0 lg:px-0 lg:pt-0'
+              : 'px-4 pt-5 lg:px-0 lg:pt-1'
           }`}
         >
           {children}
         </main>
       </div>
 
-      {/* MOBILE & TABLET FIXED BOTTOM NAVIGATION (lg:hidden) — stays viewport-fixed when closed & glides with drawer */}
+      {/* MOBILE & TABLET FIXED BOTTOM NAVIGATION (lg:hidden) */}
       <nav
         aria-label="Navigazione rapida"
         className={`lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#082452] border-t border-white/12 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(8,36,82,0.28)] transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-left ${

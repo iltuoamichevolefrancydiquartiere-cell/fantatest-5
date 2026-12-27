@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Save, RotateCcw, Sparkles, Database, Flame, ShieldCheck } from 'lucide-react';
+import { Save, RotateCcw, Sparkles, Database, Flame, ShieldCheck, Lock } from 'lucide-react';
 import {
   calculateCustomPerformancePoints,
   calculatePerformancePoints,
@@ -75,6 +75,22 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
     return (
       <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#4A6797] shadow-xs">
         Seleziona o crea una lega per configurare il sistema di punteggi.
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs max-w-lg mx-auto">
+        <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center mx-auto mb-3 text-[#0B3B8C]">
+          <Lock className="w-5 h-5" />
+        </div>
+        <h2 className="font-display font-bold text-[#0B2F6B] text-base mb-1">
+          Sezione riservata all&apos;admin
+        </h2>
+        <p className="text-sm text-[#4A6797]">
+          Il regolamento, i punteggi e i bonus/malus personalizzati sono visibili esclusivamente all&apos;amministratore della lega.
+        </p>
       </div>
     );
   }

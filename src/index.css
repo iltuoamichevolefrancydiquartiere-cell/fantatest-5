@@ -235,6 +235,59 @@
   100% { opacity: 1; transform: scale(1) rotateX(0deg); }
 }
 
+@keyframes splashLogoIn {
+  0% { opacity: 0; transform: scale(0.62) translateY(22px) rotate(-4deg); }
+  58% { opacity: 1; transform: scale(1.06) translateY(-4px) rotate(1.5deg); }
+  100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
+}
+
+@keyframes splashFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes splashRingPulse {
+  0% { transform: scale(0.76); opacity: 0.78; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+@keyframes splashGlowPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.45; }
+  50% { transform: scale(1.16); opacity: 0.85; }
+}
+
+@keyframes splashSheenSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); }
+  45%, 100% { transform: translateX(260%) skewX(-22deg); }
+}
+
+@keyframes splashWordmarkIn {
+  0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes splashSwooshDraw {
+  0% { transform: scaleX(0); opacity: 0; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes splashBarFill {
+  0% { width: 8%; }
+  35% { width: 46%; }
+  70% { width: 76%; }
+  100% { width: 88%; }
+}
+
+@keyframes splashBarShimmer {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(360%); }
+}
+
+@keyframes splashDotBounce {
+  0%, 80%, 100% { transform: translateY(0) scale(0.85); opacity: 0.45; }
+  40% { transform: translateY(-4px) scale(1.15); opacity: 1; }
+}
+
 .anim-float { animation: floatSoft 3.4s ease-in-out infinite; }
 .anim-pop-in { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .anim-slide-up { animation: slideUpFade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -264,6 +317,17 @@
 .anim-card-confetti { animation: cardConfettiFall var(--cc-dur, 2.6s) ease-in var(--cc-delay, 0s) infinite; }
 .anim-win-glow { animation: winTextGlow 1.9s ease-in-out infinite; }
 .anim-fade-swap { animation: fadeSwapIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-splash-logo { animation: splashLogoIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) both, splashFloat 3.6s ease-in-out 0.72s infinite; }
+.anim-splash-ring { animation: splashRingPulse 2.3s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.anim-splash-ring-delay { animation: splashRingPulse 2.3s cubic-bezier(0.16, 1, 0.3, 1) 1.15s infinite; }
+.anim-splash-glow { animation: splashGlowPulse 2.8s ease-in-out infinite; }
+.anim-splash-sheen { animation: splashSheenSweep 2.6s ease-in-out 0.5s infinite; }
+.anim-splash-wordmark { animation: splashWordmarkIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+.anim-splash-swoosh { animation: splashSwooshDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both; }
+.anim-splash-bar-wrap { animation: splashWordmarkIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both; }
+.anim-splash-bar-fill { animation: splashBarFill 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-splash-bar-shimmer { animation: splashBarShimmer 1.35s linear infinite; }
+.anim-splash-dot { animation: splashDotBounce 1.1s ease-in-out infinite; }
 
 .sidebar-aurora {
   background: linear-gradient(155deg, #07204A 0%, #0B3B8C 28%, #1049B3 52%, #0A2E75 76%, #061A3E 100%);
@@ -281,6 +345,24 @@
   background: linear-gradient(135deg, #E0F2FE 0%, #DBEAFE 32%, #EEF2FF 62%, #BAE6FD 100%);
   background-size: 240% 240%;
   animation: jerseyAuraFlow 9s ease-in-out infinite;
+}
+
+.desktop-hero-stripes {
+  background-color: #0D58CF;
+  background-image:
+    linear-gradient(118deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.09) 18%, rgba(255, 255, 255, 0) 18.5%, rgba(255, 255, 255, 0) 36%, rgba(8, 36, 82, 0.16) 36.5%, rgba(8, 36, 82, 0.06) 56%, rgba(255, 255, 255, 0) 56.5%, rgba(56, 189, 248, 0.18) 76%, rgba(255, 255, 255, 0) 76.5%, rgba(8, 36, 82, 0.18) 100%),
+    linear-gradient(62deg, rgba(14, 165, 233, 0.28) 0%, rgba(18, 86, 201, 0.2) 48%, rgba(8, 45, 118, 0.45) 100%);
+}
+
+.desktop-stats-card {
+  background-color: #0B4FC1;
+  background-image:
+    linear-gradient(125deg, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 42%),
+    linear-gradient(145deg, #1672E6 0%, #0D52C7 48%, #073282 100%);
+}
+
+.desktop-canvas-bg {
+  background: linear-gradient(180deg, #D5E8FA 0%, #E7F1FC 42%, #EDF5FF 100%);
 }
 
 .icon-hover-bounce:hover svg {
@@ -325,6 +407,17 @@
   .anim-card-confetti,
   .anim-win-glow,
   .anim-fade-swap,
+  .anim-splash-logo,
+  .anim-splash-ring,
+  .anim-splash-ring-delay,
+  .anim-splash-glow,
+  .anim-splash-sheen,
+  .anim-splash-wordmark,
+  .anim-splash-swoosh,
+  .anim-splash-bar-wrap,
+  .anim-splash-bar-fill,
+  .anim-splash-bar-shimmer,
+  .anim-splash-dot,
   .sidebar-aurora,
   .jersey-aura-bg,
   .jersey-aura-soft {

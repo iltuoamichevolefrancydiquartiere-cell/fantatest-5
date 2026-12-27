@@ -78,6 +78,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   const [kitForm, setKitForm] = useState<TeamKit>(() => createDefaultTeamKit('#0EA5E9', '#FFFFFF'));
 
   const userEmailLower = (user.email || '').trim().toLowerCase();
+  const isCustomLeagueActive = isCustomLeague(league);
+
+  useEffect(() => {
+    setSelectedTeamId('');
+  }, [league?.id, user.uid]);
+
   const activeTeam = useMemo(() => {
     if (selectedTeamId) {
       const found = teams.find((t) => t.id === selectedTeamId);
@@ -85,18 +91,20 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
     }
     const owned = teams.find((t) => t.ownerId === user.uid);
     if (owned) return owned;
-    const coCoached = teams.find(
-      (t) =>
-        (t.coCoachUids ?? []).includes(user.uid) ||
-        (Boolean(userEmailLower) &&
-          (t.coCoachEmails ?? []).map((e) => e.toLowerCase()).includes(userEmailLower)),
-    );
-    return coCoached ?? teams[0] ?? null;
-  }, [teams, selectedTeamId, user.uid, userEmailLower]);
+    if (isCustomLeagueActive) {
+      const coCoached = teams.find(
+        (t) =>
+          (t.coCoachUids ?? []).includes(user.uid) ||
+          (Boolean(userEmailLower) &&
+            (t.coCoachEmails ?? []).map((e) => e.toLowerCase()).includes(userEmailLower)),
+      );
+      if (coCoached) return coCoached;
+    }
+    return null;
+  }, [teams, selectedTeamId, user.uid, userEmailLower, isCustomLeagueActive]);
 
   useEffect(() => {
     if (!activeTeam) return;
-    setSelectedTeamId(activeTeam.id);
     setDraftFormation(activeTeam.formation);
     setDraftStarters([...activeTeam.starterIds]);
     setDraftBench([...activeTeam.benchIds]);
@@ -286,6 +294,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   };
 
   const handleFormationChange = (f: FutsalFormation) => {
+    if (!canEditLineup) return;
     setDraftFormation(f);
     if (f !== 'custom') {
       const tpl = FORMATION_TEMPLATES[f];
@@ -544,8 +553,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
         <div className="grid xl:grid-cols-12 gap-6 items-start">
           {/* Team selector column */}
           <div className="xl:col-span-3 space-y-2.5">
-            {teams.map((t) => {
+            {teams
+              .slice()
+              .sort((a, b) => (a.ownerId === user.uid ? -1 : b.ownerId === user.uid ? 1 : 0))
+              .map((t) => {
               const selected = activeTeam?.id === t.id;
+              const isMine = t.ownerId === user.uid;
               const count = players.filter((p) => p.teamId === t.id).length;
               return (
                 <button
@@ -555,7 +568,9 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                   className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer flex items-center gap-3 shadow-xs ${
                     selected
                       ? 'bg-sky-50 border-[#0EA5E9] ring-1 ring-[#0EA5E9]'
-                      : 'bg-white border-sky-200 hover:border-sky-400'
+                      : isMine
+                      ? 'bg-white border-sky-300 hover:border-[#0EA5E9]'
+                      : 'bg-white/85 border-slate-200 hover:border-sky-300'
                   }`}
                 >
                   <TeamCrest
@@ -568,7 +583,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm text-[#0B2F6B] truncate">{t.name}</div>
                     <div className="text-xs text-[#5574A6] tabular-nums">
-                      {count} gioc. · {t.credits} cr{t.ownerId === user.uid ? ' · La tua' : ''}
+                      {count} gioc. · {t.credits} cr · {isMine ? 'La tua' : 'Sola lettura'}
                     </div>
                   </div>
                   <TeamJersey
@@ -582,6 +597,32 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
               );
             })}
           </div>
+
+          {!activeTeam && (
+            <div className="xl:col-span-9 p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs space-y-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EEF6FF] border border-sky-200 flex items-center justify-center text-[#0B3B8C]">
+                <Shirt className="w-7 h-7" />
+              </div>
+              <div>
+                <h3 className="font-display font-bold text-lg text-[#0B2F6B]">
+                  Non hai ancora creato la tua squadra
+                </h3>
+                <p className="text-sm text-[#4A6797] mt-1 max-w-md mx-auto">
+                  Crea la tua squadra personale per gestire maglia, formazione e rosa. Puoi selezionare una squadra a sinistra solo in visualizzazione.
+                </p>
+              </div>
+              {canCreateTeam && (
+                <button
+                  type="button"
+                  onClick={openCreate}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Crea la tua squadra
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Interactive Futsal Court */}
           {activeTeam && (

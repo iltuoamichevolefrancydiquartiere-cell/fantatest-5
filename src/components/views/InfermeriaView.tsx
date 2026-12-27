@@ -125,7 +125,7 @@ export function InfermeriaView({
 
   const injuredStartersInMyTeams = useMemo(() => {
     return teams
-      .filter((t) => t.ownerId === user.uid || isAdmin)
+      .filter((t) => t.ownerId === user.uid || (customMode && (t.coCoachUids ?? []).includes(user.uid)))
       .flatMap((t) =>
         (t.starterIds || [])
           .filter(Boolean)
@@ -133,7 +133,7 @@ export function InfermeriaView({
           .filter((p): p is Player => Boolean(p && p.injury && p.injury.status !== 'recupero'))
           .map((player) => ({ team: t, player })),
       );
-  }, [teams, players, user.uid, isAdmin]);
+  }, [teams, players, user.uid, customMode]);
 
   const counts = useMemo(() => {
     let infortunati = 0;
