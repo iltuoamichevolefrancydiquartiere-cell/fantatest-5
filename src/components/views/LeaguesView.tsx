@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
-import { Copy, Check, Plus, Trash2, KeyRound, Settings2, Users } from 'lucide-react';
+import { Copy, Check, Plus, Trash2, KeyRound, Settings2, Users, Sparkles } from 'lucide-react';
 import {
   COLOR_SWATCHES,
   CREST_PRESETS,
+  DEFAULT_CUSTOM_SCORING_RULES,
+  DEFAULT_CUSTOM_SETTINGS,
+  FUTSAL_CUSTOM_MAX_PARTICIPANTS,
+  isCustomLeague,
   League,
   LeagueMember,
 } from '../../types/futsal';
@@ -125,6 +129,34 @@ export function LeaguesView({
     }
   };
 
+  const handleEnableCustomMode = async () => {
+    if (!activeLeague || !isAdmin) return;
+    setSaving(true);
+    setError('');
+    try {
+      await updateLeagueSettings(activeLeague, {
+        mode: 'custom',
+        dataSource: activeLeague.dataSource ?? 'manual',
+        customSettings: activeLeague.customSettings ?? DEFAULT_CUSTOM_SETTINGS,
+        scoringRules: {
+          ...DEFAULT_CUSTOM_SCORING_RULES,
+          ...activeLeague.scoringRules,
+          baseVote: activeLeague.scoringRules.baseVote ?? 6,
+        },
+        maxParticipants: Math.min(
+          Math.max(activeLeague.maxParticipants, activeLeague.memberUids.length),
+          Math.max(FUTSAL_CUSTOM_MAX_PARTICIPANTS, activeLeague.memberUids.length),
+        ),
+      });
+      setFeedback('Modalità CUSTOM attivata per questa lega! Tutte le nuove funzionalità sono ora disponibili.');
+      setTimeout(() => setFeedback(''), 4000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore nell’attivazione della modalità CUSTOM.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -232,21 +264,45 @@ export function LeaguesView({
                   size="lg"
                 />
                 <div>
-                  <h3 className="font-display font-bold text-xl text-[#0B2F6B]">{activeLeague.name}</h3>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-display font-bold text-xl text-[#0B2F6B]">{activeLeague.name}</h3>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                        isCustomLeague(activeLeague)
+                          ? 'bg-sky-100 text-[#0B3B8C] border border-sky-300'
+                          : 'bg-slate-100 text-slate-600 border border-slate-200'
+                      }`}
+                    >
+                      {isCustomLeague(activeLeague) ? 'CUSTOM' : 'STANDARD'}
+                    </span>
+                  </div>
                   <p className="text-xs text-[#5574A6] mt-1">
                     {activeLeague.description || 'Nessuna descrizione inserita.'}
                   </p>
                 </div>
               </div>
               {isAdmin && (
-                <button
-                  type="button"
-                  onClick={openEdit}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#F0F7FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
-                >
+                <div className="flex items-center gap-2 flex-wrap">
+                  {!isCustomLeague(activeLeague) && (
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={handleEnableCustomMode}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Attiva modalità CUSTOM
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={openEdit}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#F0F7FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
+                  >
                   <Settings2 className="w-3.5 h-3.5" />
                   Modifica lega
                 </button>
+                </div>
               )}
             </div>
 

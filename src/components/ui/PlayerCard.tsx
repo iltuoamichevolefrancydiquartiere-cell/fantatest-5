@@ -14,11 +14,13 @@ import {
 } from '../../lib/imageUtils';
 import { usePlayerAvatars } from '../../context/CrestContext';
 import { TeamCrest } from './TeamCrest';
+import { StylizedFace } from './StylizedFace';
 
 interface PlayerCardProps {
   firstName: string;
   lastName: string;
   role: FutsalRole;
+  secondaryRole?: string;
   overall: number;
   shirtNumber: number;
   value?: number;
@@ -46,6 +48,7 @@ export function PlayerCard({
   firstName,
   lastName,
   role,
+  secondaryRole,
   overall,
   shirtNumber,
   value,
@@ -102,7 +105,6 @@ export function PlayerCard({
   }, [resolvedUrl]);
 
   const showStarCrown = overall >= 85;
-  const initials = `${(firstName || 'N')[0] ?? ''}${(lastName || 'C')[0] ?? ''}`.toUpperCase();
   const isMd = size === 'md';
   const canDragCrop = Boolean(isLiveRawPreview && previewCrop && onPreviewCropChange);
 
@@ -266,10 +268,10 @@ export function PlayerCard({
         </div>
 
         {/* Central Portrait / Caricature Bust Frame */}
-        <div className="relative mt-[8%] flex flex-col items-center justify-center flex-1 w-full">
+        <div className="absolute inset-x-0 top-[20%] flex flex-col items-center justify-center">
           {showStarCrown && (
             <Crown
-              className="w-5 h-5 text-amber-300 fill-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.75)] -mb-1.5 z-10 -rotate-6"
+              className="w-5 h-5 text-amber-300 fill-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.75)] -mb-1.5 z-10 -rotate-6 anim-float"
               aria-hidden="true"
             />
           )}
@@ -282,7 +284,7 @@ export function PlayerCard({
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             className={`relative rounded-full overflow-hidden flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.55)] border-[3px] bg-[#08132B] ${
-              isMd ? 'w-[126px] h-[126px]' : 'w-[58%] aspect-square'
+              isMd ? 'w-[114px] h-[114px]' : 'w-[54%] aspect-square'
             } ${canDragCrop ? 'pointer-events-auto cursor-grab active:cursor-grabbing touch-none' : ''}`}
             style={{
               borderColor: '#FFFFFF',
@@ -331,23 +333,12 @@ export function PlayerCard({
                 />
               )
             ) : (
-              <div
-                className="w-full h-full flex flex-col items-center justify-center"
-                style={{
-                  background: `radial-gradient(circle at 35% 28%, ${accent} 0%, #0D1E45 68%, #060D1E 100%)`,
-                }}
-              >
-                <span
-                  className={`font-display font-black text-white tracking-tight leading-none ${
-                    isMd ? 'text-4xl' : 'text-3xl'
-                  }`}
-                >
-                  {initials}
-                </span>
-                <span className="font-mono text-[10px] font-bold text-white/80 mt-1 tabular-nums">
-                  #{shirtNumber}
-                </span>
-              </div>
+              <StylizedFace
+                seed={`${firstName}-${lastName}-${shirtNumber}-${role}`}
+                accentColor={accent}
+                jerseyColor={team?.primaryColor || accent}
+                className="w-full h-full"
+              />
             )}
 
             {/* Subtle centering crosshair target while framing */}
@@ -373,18 +364,18 @@ export function PlayerCard({
           </div>
         </div>
 
-        {/* Stacked Name */}
-        <div className="w-[84%] text-center mb-[11%] leading-tight">
+        {/* Stacked Name — cleanly anchored right above bottom role badge */}
+        <div className="absolute bottom-[13%] left-1/2 -translate-x-1/2 w-[82%] text-center leading-tight">
           <div
             className={`font-display font-semibold text-white/90 truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${
-              isMd ? 'text-xs' : 'text-[10px]'
+              isMd ? 'text-[11px]' : 'text-[9px]'
             }`}
           >
             {firstName || 'Nome'}
           </div>
           <div
             className={`font-display font-black text-white uppercase tracking-tight truncate drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] ${
-              isMd ? 'text-xl -mt-0.5' : 'text-[15px] -mt-0.5'
+              isMd ? 'text-[15px] leading-tight' : 'text-[12px] leading-tight'
             }`}
           >
             {lastName || 'Giocatore'}
@@ -392,9 +383,12 @@ export function PlayerCard({
         </div>
 
         {/* Bottom Curved Role Badge */}
-        <div className="absolute bottom-[3.2%] left-1/2 -translate-x-1/2 flex items-center gap-1 font-display font-black text-white tracking-wide drop-shadow-sm">
-          <span className={isMd ? 'text-sm' : 'text-[11px]'}>{ROLE_SHORT_BADGE[role]}</span>
-          <span className="text-[9px] font-mono opacity-90">{role}</span>
+        <div className="absolute bottom-[3.2%] left-1/2 -translate-x-1/2 flex items-center gap-1 font-display font-black text-white tracking-wide drop-shadow-sm whitespace-nowrap">
+          <span className={isMd ? 'text-xs' : 'text-[10px]'}>{ROLE_SHORT_BADGE[role]}</span>
+          <span className="text-[9px] font-mono opacity-90">
+            {role}
+            {secondaryRole ? `/${secondaryRole}` : ''}
+          </span>
         </div>
       </div>
     </Wrapper>

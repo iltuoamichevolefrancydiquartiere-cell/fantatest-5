@@ -13,9 +13,9 @@ interface TeamJerseyProps {
 const SIZE_CLASSES: Record<NonNullable<TeamJerseyProps['size']>, string> = {
   xs: 'w-9 h-9',
   sm: 'w-14 h-14',
-  md: 'w-20 h-20',
+  md: 'w-22 h-22',
   lg: 'w-32 h-32',
-  xl: 'w-48 h-48',
+  xl: 'w-52 h-52',
 };
 
 function safeHex(val: string, fallback: string): string {
@@ -39,14 +39,20 @@ export function TeamJersey({
   className = '',
 }: TeamJerseyProps) {
   const uid = useId().replace(/:/g, '');
-  const bodyClipId = `jersey-body-${uid}`;
-  const fullClipId = `jersey-full-${uid}`;
-  const sheenId = `jersey-sheen-${uid}`;
-  const shadeId = `jersey-shade-${uid}`;
-  const gradId = `jersey-grad-${uid}`;
-  const checkPatternId = `jersey-check-${uid}`;
-  const dragonPatternId = `jersey-dragon-${uid}`;
-  const shadowFilterId = `jersey-shadow-${uid}`;
+  const fullClipId = `jr-full-${uid}`;
+  const bodyClipId = `jr-body-${uid}`;
+  const leftSleeveClipId = `jr-ls-${uid}`;
+  const rightSleeveClipId = `jr-rs-${uid}`;
+  const crestClipId = `jr-cr-${uid}`;
+  const bodyCylGradId = `jr-cyl-${uid}`;
+  const verticalShadeId = `jr-vs-${uid}`;
+  const sleeveLShadeId = `jr-sl-${uid}`;
+  const sleeveRShadeId = `jr-sr-${uid}`;
+  const patternGradId = `jr-pg-${uid}`;
+  const checkPatternId = `jr-chk-${uid}`;
+  const neckDepthId = `jr-nd-${uid}`;
+  const dropShadowId = `jr-ds-${uid}`;
+  const chestGlowId = `jr-cg-${uid}`;
 
   const primary = safeHex(kit.primaryColor, '#0EA5E9');
   const secondary = safeHex(kit.secondaryColor, '#FFFFFF');
@@ -57,20 +63,32 @@ export function TeamJersey({
     : 10;
 
   const isVeryLight = getLuminance(primary) > 0.85;
-  const outlineColor = isVeryLight ? '#94A3B8' : 'rgba(8, 36, 82, 0.35)';
+  const isLightBody = getLuminance(primary) > 0.62;
+  const outlineColor = isVeryLight ? 'rgba(100, 116, 139, 0.55)' : 'rgba(6, 20, 52, 0.36)';
+  const chestTextColor = isLightBody ? '#0B2A5B' : '#FFFFFF';
+  const chestTextStroke = isLightBody ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.32)';
   const numberStroke = getLuminance(numberColor) > 0.75 ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.45)';
 
-  // Athletic jersey paths (viewBox 0 0 120 120)
-  const torsoPath =
-    'M38 14 Q60 22 82 14 L96 20 L89 48 L88 106 Q60 111 32 106 L31 48 L24 20 Z';
-  const leftSleevePath = 'M24 20 L7 42 L20 53 L32 39 L31 48 Z';
-  const rightSleevePath = 'M96 20 L113 42 L100 53 L88 39 L89 48 Z';
+  // Realistic 3D athletic slim-fit silhouette (viewBox 0 0 140 140)
+  // Tapered shoulders -> curved angled sleeves -> athletic fitted waist -> flared hem
   const fullShirtPath =
-    'M38 14 Q60 22 82 14 L96 20 L113 42 L100 53 L88 39 L88 106 Q60 111 32 106 L32 39 L20 53 L7 42 L24 20 Z';
+    'M51 11 C59 14.8, 81 14.8, 89 11 L108 18 C117 22, 122 33, 126.5 49 L129.5 60.5 Q120.5 65.5 110.5 66.5 L103.5 49.5 C101.5 55.5, 100.5 62, 100.2 68.5 C99.2 86, 100.6 105, 104 123 Q70 128.5 36 123 C39.4 105, 40.8 86, 39.8 68.5 C39.5 62, 38.5 55.5, 36.5 49.5 L29.5 66.5 Q19.5 65.5 10.5 60.5 L13.5 49 C18 33, 23 22, 32 18 Z';
 
-  // Sleeve cuffs
-  const leftCuffPath = 'M7.5 41.5 L20.5 52.5 L24 48.5 L11 37.5 Z';
-  const rightCuffPath = 'M112.5 41.5 L99.5 52.5 L96 48.5 L109 37.5 Z';
+  const torsoPath =
+    'M51 11 C59 14.8, 81 14.8, 89 11 L108 18 L103.5 49.5 C101.5 55.5, 100.5 62, 100.2 68.5 C99.2 86, 100.6 105, 104 123 Q70 128.5 36 123 C39.4 105, 40.8 86, 39.8 68.5 C39.5 62, 38.5 55.5, 36.5 49.5 L32 18 Z';
+
+  const leftSleevePath =
+    'M32 18 C23 22, 18 33, 13.5 49 L10.5 60.5 Q19.5 65.5 29.5 66.5 L36.5 49.5 Z';
+  const rightSleevePath =
+    'M108 18 C117 22, 122 33, 126.5 49 L129.5 60.5 Q120.5 65.5 110.5 66.5 L103.5 49.5 Z';
+
+  // Thick realistic ribbed cuffs
+  const leftCuffPath = 'M11.8 55 Q20.6 60 30.8 61.2 L29.5 66.5 Q19.5 65.5 10.5 60.5 Z';
+  const rightCuffPath = 'M128.2 55 Q119.4 60 109.2 61.2 L110.5 66.5 Q120.5 65.5 129.5 60.5 Z';
+
+  // Collar trim & inner neck depth
+  const collarTrimColor = kit.collar === 'vneck' || kit.collar === 'polo' ? secondary : accent;
+  const cuffTrimColor = kit.pattern === 'dragon' || kit.pattern === 'gradient' ? secondary : accent;
 
   const shortLabel = clubLabel
     .trim()
@@ -78,89 +96,122 @@ export function TeamJersey({
     .replace(/[^A-Z0-9\s]/g, '')
     .slice(0, 10);
 
+  // Sharp modern lightning/shard graphic inspired by pro geometric jerseys
+  const renderDynamicShardGraphic = () => (
+    <g>
+      {/* Golden/accent diagonal base splashes rising up lower waist */}
+      <polygon points="34,128 38,94 64,104 54,114 98,108 106,128" fill={accent} />
+      <polygon points="36,124 44,103 60,111 46,118 82,113 102,124" fill={primary} opacity="0.28" />
+      <polygon points="82,82 103,64 102,77 88,89 96,78" fill={accent} />
+      <polygon points="90,89 102,80 102,86 92,94" fill={accent} opacity="0.85" />
+      {/* Bold white/secondary jagged lightning shards cutting across midriff */}
+      <polygon points="35,84 74,97 64,104 82,91 74,104 103,86 105,109 86,102 62,114 70,101 36,92" fill={secondary} />
+      {/* Micro-stripes accent on left ribcage */}
+      <g fill={secondary} opacity="0.92">
+        <polygon points="38,71 50,76 50,78 38,73" />
+        <polygon points="38,75 51,80 51,82 38,77" />
+        <polygon points="38,79 52,84 52,86 38,81" />
+        <polygon points="38,83 48,87 48,88.5 38,84.5" />
+      </g>
+      {/* Sharp contrasting outline shards */}
+      <polyline
+        points="42,102 58,98 52,112 79,103 96,109"
+        fill="none"
+        stroke={primary}
+        strokeWidth="1.8"
+        opacity="0.72"
+      />
+      <polygon points="48,113 62,107 58,115" fill={secondary} opacity="0.92" />
+      <polygon points="75,92 84,88 79,99" fill="#CBD5E1" opacity="0.5" />
+    </g>
+  );
+
   const renderPattern = () => {
     switch (kit.pattern) {
       case 'stripes':
         return (
           <g>
-            <rect x="33" y="10" width="9" height="104" fill={secondary} />
-            <rect x="51" y="10" width="9" height="104" fill={secondary} />
-            <rect x="69" y="10" width="9" height="104" fill={secondary} />
-            <rect x="87" y="10" width="9" height="104" fill={secondary} />
+            {[36, 52, 68, 84, 100].map((x) => (
+              <rect key={x} x={x} y="8" width="8.5" height="122" fill={secondary} />
+            ))}
           </g>
         );
       case 'stripes_wide':
         return (
           <g>
-            <rect x="26" y="10" width="16" height="104" fill={secondary} />
-            <rect x="52" y="10" width="16" height="104" fill={secondary} />
-            <rect x="78" y="10" width="16" height="104" fill={secondary} />
+            <rect x="30" y="8" width="18" height="122" fill={secondary} />
+            <rect x="61" y="8" width="18" height="122" fill={secondary} />
+            <rect x="92" y="8" width="18" height="122" fill={secondary} />
           </g>
         );
       case 'hoops':
         return (
           <g>
-            <rect x="0" y="28" width="120" height="11" fill={secondary} />
-            <rect x="0" y="50" width="120" height="11" fill={secondary} />
-            <rect x="0" y="72" width="120" height="11" fill={secondary} />
-            <rect x="0" y="94" width="120" height="11" fill={secondary} />
+            {[30, 56, 82, 108].map((y) => (
+              <rect key={y} x="0" y={y} width="140" height="13" fill={secondary} />
+            ))}
           </g>
         );
       case 'halves':
-        return <rect x="60" y="10" width="60" height="104" fill={secondary} />;
+        return <rect x="70" y="8" width="70" height="122" fill={secondary} />;
       case 'sash':
         return (
           <g>
-            <polygon points="18,10 42,10 104,114 80,114" fill={secondary} />
-            <polygon points="14,10 18,10 80,114 76,114" fill={accent} opacity="0.85" />
+            <polygon points="22,8 48,8 118,132 90,132" fill={secondary} />
+            <polygon points="17,8 22,8 90,132 85,132" fill={accent} opacity="0.9" />
           </g>
         );
       case 'chevron':
         return (
           <g>
-            <polygon points="22,36 60,64 98,36 98,52 60,80 22,52" fill={secondary} />
-            <polygon points="22,52 60,80 98,52 98,57 60,85 22,57" fill={accent} />
+            <polygon points="26,42 70,74 114,42 114,60 70,92 26,60" fill={secondary} />
+            <polygon points="26,60 70,92 114,60 114,66 70,98 26,66" fill={accent} />
           </g>
         );
       case 'cross':
         return (
           <g>
-            <rect x="52" y="10" width="16" height="104" fill={secondary} />
-            <rect x="20" y="42" width="80" height="16" fill={secondary} />
-            <rect x="58" y="10" width="4" height="104" fill={accent} opacity="0.9" />
-            <rect x="20" y="48" width="80" height="4" fill={accent} opacity="0.9" />
+            <rect x="61" y="8" width="18" height="122" fill={secondary} />
+            <rect x="20" y="48" width="100" height="18" fill={secondary} />
+            <rect x="67.5" y="8" width="5" height="122" fill={accent} opacity="0.95" />
+            <rect x="20" y="54.5" width="100" height="5" fill={accent} opacity="0.95" />
           </g>
         );
       case 'band_horizontal':
         return (
           <g>
-            <rect x="20" y="42" width="80" height="22" fill={secondary} />
-            <rect x="20" y="40" width="80" height="2.8" fill={accent} />
-            <rect x="20" y="64" width="80" height="2.8" fill={accent} />
+            <rect x="20" y="48" width="100" height="24" fill={secondary} />
+            <rect x="20" y="45" width="100" height="3.2" fill={accent} />
+            <rect x="20" y="72" width="100" height="3.2" fill={accent} />
           </g>
         );
       case 'vertical_center':
         return (
           <g>
-            <rect x="44" y="10" width="32" height="104" fill={secondary} />
-            <rect x="42.5" y="10" width="1.8" height="104" fill={accent} opacity="0.8" />
-            <rect x="75.7" y="10" width="1.8" height="104" fill={accent} opacity="0.8" />
+            <rect x="52" y="8" width="36" height="122" fill={secondary} />
+            <rect x="50" y="8" width="2.2" height="122" fill={accent} opacity="0.88" />
+            <rect x="87.8" y="8" width="2.2" height="122" fill={accent} opacity="0.88" />
           </g>
         );
       case 'pinstripes':
         return (
           <g opacity="0.85">
-            {[36, 44, 52, 60, 68, 76, 84].map((x) => (
-              <rect key={x} x={x} y="10" width="1.6" height="104" fill={secondary} />
+            {[42, 50, 58, 66, 74, 82, 90, 98].map((x) => (
+              <rect key={x} x={x} y="8" width="1.8" height="122" fill={secondary} />
             ))}
           </g>
         );
       case 'gradient':
-        return <rect x="0" y="10" width="120" height="104" fill={`url(#${gradId})`} />;
+        return (
+          <g>
+            <rect x="0" y="8" width="140" height="122" fill={`url(#${patternGradId})`} />
+            <g opacity="0.45">{renderDynamicShardGraphic()}</g>
+          </g>
+        );
       case 'checkers':
-        return <rect x="20" y="10" width="80" height="104" fill={`url(#${checkPatternId})`} />;
+        return <rect x="25" y="8" width="90" height="122" fill={`url(#${checkPatternId})`} />;
       case 'dragon':
-        return <rect x="20" y="10" width="80" height="104" fill={`url(#${dragonPatternId})`} />;
+        return renderDynamicShardGraphic();
       case 'solid':
       default:
         return null;
@@ -171,59 +222,85 @@ export function TeamJersey({
     if (kit.collar === 'vneck') {
       return (
         <g>
+          {/* Deep realistic inside back-neck opening */}
           <path
-            d="M42 15.5 L60 34 L78 15.5 L82 14 Q60 21 38 14 Z"
-            fill={accent}
-            stroke={outlineColor}
-            strokeWidth="0.8"
+            d="M52 11.5 C60 15, 80 15, 88 11.5 L83 18.5 L70 29 L57 18.5 Z"
+            fill={`url(#${neckDepthId})`}
           />
-          <path d="M46 15.5 L60 29.5 L74 15.5 Q60 21 46 15.5 Z" fill={view === 'back' ? primary : '#082452'} opacity={view === 'back' ? '0.2' : '0.25'} />
+          {/* Subtle inner tag shadow */}
+          <path d="M58 14 Q70 17.5 82 14" fill="none" stroke="rgba(0,0,0,0.22)" strokeWidth="1" />
+          {/* Crisp 3D ribbed V-neck outer collar band */}
+          <path
+            d="M49 11 C57 14.5, 83 14.5, 91 11 L89.5 14.2 L70 34.5 L50.5 14.2 Z"
+            fill="none"
+            stroke={collarTrimColor}
+            strokeWidth="4.6"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M49 11 C57 14.5, 83 14.5, 91 11 L89.5 14.2 L70 34.5 L50.5 14.2 Z"
+            fill="none"
+            stroke={outlineColor}
+            strokeWidth="0.7"
+            strokeLinejoin="round"
+            opacity="0.6"
+          />
+          {/* Back collar ridge */}
+          <path
+            d="M50.5 11.3 C58 15.2, 82 15.2, 89.5 11.3"
+            fill="none"
+            stroke={collarTrimColor}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
         </g>
       );
     }
+
     if (kit.collar === 'polo') {
       return (
         <g>
-          {/* Placket */}
+          <path d="M52 11.5 Q70 17 88 11.5 L84 20 L56 20 Z" fill={`url(#${neckDepthId})`} />
           {view === 'front' && (
             <g>
-              <rect x="57" y="21" width="6" height="15" rx="1" fill={accent} />
-              <circle cx="60" cy="26" r="1" fill={primary} />
-              <circle cx="60" cy="31.5" r="1" fill={primary} />
+              <rect x="66.5" y="21" width="7" height="17" rx="1.2" fill={collarTrimColor} stroke={outlineColor} strokeWidth="0.6" />
+              <circle cx="70" cy="27" r="1.2" fill={primary} />
+              <circle cx="70" cy="33" r="1.2" fill={primary} />
             </g>
           )}
-          {/* Folded collar flaps */}
           <path
-            d="M36 14 L59 23 L48 29 L33 19 Z"
-            fill={accent}
+            d="M48 11 L69.5 23 L56 30 L42 17 Z"
+            fill={collarTrimColor}
             stroke={outlineColor}
             strokeWidth="0.8"
           />
           <path
-            d="M84 14 L61 23 L72 29 L87 19 Z"
-            fill={accent}
+            d="M92 11 L70.5 23 L84 30 L98 17 Z"
+            fill={collarTrimColor}
             stroke={outlineColor}
             strokeWidth="0.8"
           />
-          <path d="M39 14 Q60 22 81 14 Q60 19 39 14 Z" fill={secondary} opacity="0.22" />
         </g>
       );
     }
-    // Round neck
+
+    // Round ribbed crew neck with 3D inside depth
     return (
       <g>
+        <path d="M51 11.5 Q70 22 89 11.5 Q70 15 51 11.5 Z" fill={`url(#${neckDepthId})`} />
         <path
-          d="M39 14.2 Q60 27 81 14.2 L82 14 Q60 21 38 14 Z"
-          fill={accent}
-          stroke={outlineColor}
-          strokeWidth="0.7"
+          d="M49 11.5 Q70 29 91 11.5"
+          fill="none"
+          stroke={collarTrimColor}
+          strokeWidth="4.4"
+          strokeLinecap="round"
         />
         <path
-          d="M42.5 14.5 Q60 23.5 77.5 14.5"
+          d="M51 11.8 Q70 26.5 89 11.8"
           fill="none"
           stroke={outlineColor}
-          strokeWidth="0.8"
-          opacity="0.6"
+          strokeWidth="0.7"
+          opacity="0.55"
         />
       </g>
     );
@@ -231,144 +308,209 @@ export function TeamJersey({
 
   return (
     <div className={`inline-flex items-center justify-center shrink-0 ${SIZE_CLASSES[size]} ${className}`}>
-      <svg viewBox="0 0 120 120" className="w-full h-full overflow-visible" aria-label={`Maglia da gioco ${clubLabel}`}>
+      <svg
+        viewBox="0 0 140 140"
+        className="w-full h-full overflow-visible"
+        aria-label={`Maglia da gioco ${clubLabel}`}
+      >
         <defs>
-          <clipPath id={bodyClipId}>
-            <path d={torsoPath} />
-          </clipPath>
           <clipPath id={fullClipId}>
             <path d={fullShirtPath} />
           </clipPath>
-          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <clipPath id={bodyClipId}>
+            <path d={torsoPath} />
+          </clipPath>
+          <clipPath id={leftSleeveClipId}>
+            <path d={leftSleevePath} />
+          </clipPath>
+          <clipPath id={rightSleeveClipId}>
+            <path d={rightSleevePath} />
+          </clipPath>
+          <clipPath id={crestClipId}>
+            <rect x="81" y="34.5" width="14.5" height="17.5" rx="2.5" />
+          </clipPath>
+
+          {/* 3D cylindrical torso lighting */}
+          <linearGradient id={bodyCylGradId} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#000000" stopOpacity="0.28" />
+            <stop offset="14%" stopColor="#000000" stopOpacity="0.06" />
+            <stop offset="38%" stopColor="#FFFFFF" stopOpacity="0.2" />
+            <stop offset="56%" stopColor="#FFFFFF" stopOpacity="0.08" />
+            <stop offset="84%" stopColor="#000000" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.3" />
+          </linearGradient>
+
+          {/* Top-to-bottom natural jersey highlight & hem shade */}
+          <linearGradient id={verticalShadeId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+            <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.04" />
+            <stop offset="76%" stopColor="#000000" stopOpacity="0.04" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.26" />
+          </linearGradient>
+
+          {/* Left/Right sleeve cylindrical lighting */}
+          <linearGradient id={sleeveLShadeId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.22" />
+            <stop offset="55%" stopColor="#000000" stopOpacity="0.02" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.32" />
+          </linearGradient>
+          <linearGradient id={sleeveRShadeId} x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.2" />
+            <stop offset="55%" stopColor="#000000" stopOpacity="0.02" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.32" />
+          </linearGradient>
+
+          {/* Neck inner depth */}
+          <linearGradient id={neckDepthId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#000000" stopOpacity="0.52" />
+            <stop offset="100%" stopColor={primary} stopOpacity="0.88" />
+          </linearGradient>
+
+          <radialGradient id={chestGlowId} cx="50%" cy="28%" r="46%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.2" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
+
+          <linearGradient id={patternGradId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={primary} stopOpacity="0" />
-            <stop offset="45%" stopColor={secondary} stopOpacity="0.45" />
-            <stop offset="100%" stopColor={secondary} stopOpacity="0.95" />
+            <stop offset="48%" stopColor={secondary} stopOpacity="0.45" />
+            <stop offset="100%" stopColor={accent} stopOpacity="0.95" />
           </linearGradient>
-          <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#000000" stopOpacity="0.16" />
-            <stop offset="22%" stopColor="#FFFFFF" stopOpacity="0.14" />
-            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.06" />
-            <stop offset="80%" stopColor="#000000" stopOpacity="0.08" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0.2" />
-          </linearGradient>
-          <linearGradient id={shadeId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.12" />
-            <stop offset="70%" stopColor="#000000" stopOpacity="0" />
-            <stop offset="100%" stopColor="#000000" stopOpacity="0.2" />
-          </linearGradient>
+
           <pattern id={checkPatternId} width="20" height="20" patternUnits="userSpaceOnUse">
             <rect width="10" height="10" fill={primary} />
             <rect x="10" width="10" height="10" fill={secondary} />
             <rect y="10" width="10" height="10" fill={secondary} />
             <rect x="10" y="10" width="10" height="10" fill={primary} />
           </pattern>
-          <pattern id={dragonPatternId} width="24" height="20" patternUnits="userSpaceOnUse">
-            <polygon points="12,0 24,10 12,20 0,10" fill={secondary} opacity="0.52" />
-            <polygon points="12,4 20,10 12,16 4,10" fill={primary} opacity="0.55" />
-          </pattern>
-          <filter id={shadowFilterId} x="-15%" y="-15%" width="130%" height="135%">
-            <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#082452" floodOpacity="0.22" />
+
+          <filter id={dropShadowId} x="-15%" y="-15%" width="130%" height="135%">
+            <feDropShadow dx="0" dy="5" stdDeviation="3.5" floodColor="#041230" floodOpacity="0.36" />
           </filter>
         </defs>
 
-        <g filter={size === 'xs' ? undefined : `url(#${shadowFilterId})`}>
+        <g filter={size === 'xs' ? undefined : `url(#${dropShadowId})`}>
           {/* Base jersey fill */}
           <path d={fullShirtPath} fill={primary} />
 
-          {/* Secondary sleeve color accent on stripes_wide / halves */}
+          {/* Dynamic sleeve accents for halves / hoops / dragon / gradient */}
           {kit.pattern === 'halves' && (
             <path d={rightSleevePath} fill={secondary} clipPath={`url(#${fullClipId})`} />
           )}
           {kit.pattern === 'hoops' && (
             <g clipPath={`url(#${fullClipId})`}>
-              <rect x="0" y="28" width="120" height="11" fill={secondary} />
-              <rect x="0" y="50" width="120" height="11" fill={secondary} />
+              <rect x="0" y="30" width="140" height="13" fill={secondary} />
+              <rect x="0" y="56" width="140" height="13" fill={secondary} />
+            </g>
+          )}
+          {(kit.pattern === 'dragon' || kit.pattern === 'gradient') && (
+            <g clipPath={`url(#${fullClipId})`}>
+              <polygon points="10,55 18,37 22,49 27,47 22,62" fill={secondary} opacity="0.45" />
+              <polygon points="130,55 122,37 118,49 113,47 118,62" fill={secondary} opacity="0.45" />
             </g>
           )}
 
-          {/* Pattern clipped to torso (clean classic look) */}
+          {/* Pattern clipped to athletic torso */}
+          <g clipPath={`url(#${bodyClipId})`}>{renderPattern()}</g>
+
+          {/* Realistic 3D cylindrical torso shading + chest highlight */}
           <g clipPath={`url(#${bodyClipId})`}>
-            {renderPattern()}
+            <rect x="0" y="0" width="140" height="140" fill={`url(#${bodyCylGradId})`} />
+            <rect x="0" y="0" width="140" height="140" fill={`url(#${chestGlowId})`} />
+            <rect x="0" y="0" width="140" height="140" fill={`url(#${verticalShadeId})`} />
+            {/* Realistic fabric crease folds around armpits & lower waist */}
+            <path d="M39 49 Q47 59 42 74" fill="none" stroke="rgba(0,0,0,0.16)" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M101 49 Q93 59 98 74" fill="none" stroke="rgba(0,0,0,0.16)" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M40 94 Q50 98 56 96" fill="none" stroke="rgba(0,0,0,0.14)" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M100 94 Q90 98 84 96" fill="none" stroke="rgba(0,0,0,0.14)" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M42 108 Q52 111 60 109" fill="none" stroke="rgba(0,0,0,0.12)" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M98 108 Q88 111 80 109" fill="none" stroke="rgba(0,0,0,0.12)" strokeWidth="1.5" strokeLinecap="round" />
           </g>
 
-          {/* Subtle side seam shadows & fabric sheen */}
-          <g clipPath={`url(#${fullClipId})`}>
-            <rect x="0" y="0" width="120" height="120" fill={`url(#${sheenId})`} />
-            <rect x="0" y="0" width="120" height="120" fill={`url(#${shadeId})`} />
-          </g>
+          {/* Individual 3D shading on sleeves */}
+          <path d={leftSleevePath} fill={`url(#${sleeveLShadeId})`} clipPath={`url(#${leftSleeveClipId})`} />
+          <path d={rightSleevePath} fill={`url(#${sleeveRShadeId})`} clipPath={`url(#${rightSleeveClipId})`} />
 
-          {/* Bottom hem trim */}
+          {/* Ribbed sleeve cuffs */}
+          <path d={leftCuffPath} fill={cuffTrimColor} clipPath={`url(#${fullClipId})`} />
+          <path d={rightCuffPath} fill={cuffTrimColor} clipPath={`url(#${fullClipId})`} />
+          <path d="M11.8 55 Q20.6 60 30.8 61.2" fill="none" stroke={outlineColor} strokeWidth="0.6" opacity="0.5" />
+          <path d="M128.2 55 Q119.4 60 109.2 61.2" fill="none" stroke={outlineColor} strokeWidth="0.6" opacity="0.5" />
+
+          {/* Bottom stitched hem shadow */}
           <path
-            d="M32 103.5 Q60 108.5 88 103.5 L88 106 Q60 111 32 106 Z"
-            fill={accent}
-            opacity="0.9"
+            d="M36 121.2 Q70 126.7 104 121.2 L104 123 Q70 128.5 36 123 Z"
+            fill="rgba(0,0,0,0.22)"
           />
 
-          {/* Sleeve cuffs */}
-          <path d={leftCuffPath} fill={accent} clipPath={`url(#${fullClipId})`} />
-          <path d={rightCuffPath} fill={accent} clipPath={`url(#${fullClipId})`} />
+          {/* Natural shoulder / armpit seam curves */}
+          <path d="M32 18 Q36 33 36.5 49.5" fill="none" stroke={outlineColor} strokeWidth="0.85" opacity="0.5" />
+          <path d="M108 18 Q104 33 103.5 49.5" fill="none" stroke={outlineColor} strokeWidth="0.85" opacity="0.5" />
 
-          {/* Sleeve shoulder seams */}
-          <path d="M24 20 L32 39" fill="none" stroke={outlineColor} strokeWidth="0.9" opacity="0.55" />
-          <path d="M96 20 L88 39" fill="none" stroke={outlineColor} strokeWidth="0.9" opacity="0.55" />
-
-          {/* Front details: crest & small number */}
+          {/* === FRONT DETAILS === */}
           {view === 'front' && (
             <g>
-              {/* Left chest crest badge */}
-              {crestDataUrl ? (
+              {/* Left chest: Team crest only (if uploaded) */}
+              {crestDataUrl && (
                 <image
                   href={crestDataUrl}
-                  x="67"
-                  y="36"
-                  width="13"
-                  height="13"
+                  x="81"
+                  y="34.5"
+                  width="14.5"
+                  height="17.5"
+                  clipPath={`url(#${crestClipId})`}
                   preserveAspectRatio="xMidYMid slice"
                 />
-              ) : (
-                <g transform="translate(68, 36)">
-                  <path
-                    d="M6 0 L12 2.2 V6.8 C12 10.2 9.4 12.6 6 13.8 C2.6 12.6 0 10.2 0 6.8 V2.2 Z"
-                    fill={accent}
-                    stroke="#FFFFFF"
-                    strokeWidth="0.9"
-                  />
-                  <path
-                    d="M6 2.2 L9.5 3.6 V6.6 C9.5 8.8 7.8 10.5 6 11.4 C4.2 10.5 2.5 8.8 2.5 6.6 V3.6 Z"
-                    fill={primary}
-                  />
-                </g>
               )}
 
-              {/* Front jersey number on larger previews */}
+              {/* Centered bold chest club wordmark */}
               {size !== 'xs' && (
-                <text
-                  x="60"
-                  y="79"
-                  textAnchor="middle"
-                  fill={numberColor}
-                  fontSize="24"
-                  fontWeight="800"
-                  fontFamily="var(--font-display), system-ui, sans-serif"
-                  style={{ paintOrder: 'stroke', stroke: numberStroke, strokeWidth: '2px' }}
-                >
-                  {displayNum}
-                </text>
+                shortLabel ? (
+                  <g>
+                    <text
+                      x="70"
+                      y="69"
+                      textAnchor="middle"
+                      fill={chestTextColor}
+                      fontSize={shortLabel.length > 7 ? '9.2' : '11.4'}
+                      fontWeight="900"
+                      letterSpacing="0.04em"
+                      fontStyle="italic"
+                      fontFamily="var(--font-display), system-ui, sans-serif"
+                      style={{ paintOrder: 'stroke', stroke: chestTextStroke, strokeWidth: '1.2px' }}
+                    >
+                      {shortLabel}
+                    </text>
+                  </g>
+                ) : (
+                  <text
+                    x="70"
+                    y="75"
+                    textAnchor="middle"
+                    fill={numberColor}
+                    fontSize="24"
+                    fontWeight="900"
+                    fontFamily="var(--font-display), system-ui, sans-serif"
+                    style={{ paintOrder: 'stroke', stroke: numberStroke, strokeWidth: '2px' }}
+                  >
+                    {displayNum}
+                  </text>
+                )
               )}
             </g>
           )}
 
-          {/* Back details: club/player label & large number */}
+          {/* === BACK DETAILS === */}
           {view === 'back' && (
             <g>
               {shortLabel && size !== 'xs' && (
                 <text
-                  x="60"
-                  y="41"
+                  x="70"
+                  y="45"
                   textAnchor="middle"
                   fill={numberColor}
-                  fontSize={shortLabel.length > 7 ? '8' : '9.5'}
-                  fontWeight="800"
+                  fontSize={shortLabel.length > 7 ? '9' : '11'}
+                  fontWeight="900"
                   letterSpacing="0.06em"
                   fontFamily="var(--font-display), system-ui, sans-serif"
                   style={{ paintOrder: 'stroke', stroke: numberStroke, strokeWidth: '1.8px' }}
@@ -377,30 +519,30 @@ export function TeamJersey({
                 </text>
               )}
               <text
-                x="60"
-                y="84"
+                x="70"
+                y="93"
                 textAnchor="middle"
                 fill={numberColor}
-                fontSize="36"
+                fontSize="41"
                 fontWeight="900"
                 fontFamily="var(--font-display), system-ui, sans-serif"
-                style={{ paintOrder: 'stroke', stroke: numberStroke, strokeWidth: '2.5px' }}
+                style={{ paintOrder: 'stroke', stroke: numberStroke, strokeWidth: '2.8px' }}
               >
                 {displayNum}
               </text>
             </g>
           )}
 
-          {/* Outer contour */}
+          {/* Crisp outer contour */}
           <path
             d={fullShirtPath}
             fill="none"
             stroke={outlineColor}
-            strokeWidth="1.25"
+            strokeWidth="1.2"
             strokeLinejoin="round"
           />
 
-          {/* Collar on top */}
+          {/* 3D collar on top */}
           {renderCollar()}
         </g>
       </svg>

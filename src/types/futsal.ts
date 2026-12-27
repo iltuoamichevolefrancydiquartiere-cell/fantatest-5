@@ -13,6 +13,37 @@ export enum FutsalRole {
   UNI = 'UNI',
 }
 
+export type SecondaryRole = FutsalRole | 'CEN' | '';
+
+export const SECONDARY_ROLE_LABELS: Record<Exclude<SecondaryRole, ''>, string> = {
+  [FutsalRole.POR]: 'Portiere',
+  [FutsalRole.ULT]: 'Ultimo',
+  [FutsalRole.LAT]: 'Laterale',
+  [FutsalRole.PIV]: 'Pivot',
+  [FutsalRole.UNI]: 'Universale',
+  CEN: 'Centrocampista',
+};
+
+export type LeagueMode = 'standard' | 'custom';
+export type LeagueDataSource = 'manual' | 'external' | 'import';
+
+export const FUTSAL_CUSTOM_MAX_PARTICIPANTS = 10;
+
+export const DATA_SOURCE_LABELS: Record<LeagueDataSource, { label: string; description: string }> = {
+  manual: {
+    label: 'Manuale (ufficiale lega)',
+    description: 'Inserisci tu o il creatore i voti e le statistiche reali della giornata.',
+  },
+  external: {
+    label: 'Fonte esterna (Serie A C5)',
+    description: 'Collega un feed API esterno quando disponibile. Nessun voto viene simulato automaticamente.',
+  },
+  import: {
+    label: 'Importazione pagelle',
+    description: 'Prepara e inserisci i dati ufficiali provenienti da tabellini o file della lega.',
+  },
+};
+
 export const FUTSAL_ROLE_LABELS: Record<FutsalRole, string> = {
   [FutsalRole.POR]: 'Portiere',
   [FutsalRole.ULT]: 'Ultimo',
@@ -55,14 +86,24 @@ export interface FormationTemplate {
   slotY: number[]; // 0..100 vertical (0 = opponent goal, 100 = own goal)
 }
 
+export const FORMATION_ORDER: FutsalFormation[] = [
+  '1-2-1',
+  '2-2',
+  '3-1',
+  '1-1-2',
+  '2-1-1',
+  '4-0',
+  'custom',
+];
+
 export const FORMATION_TEMPLATES: Record<Exclude<FutsalFormation, 'custom'>, FormationTemplate> = {
   '1-2-1': {
     key: '1-2-1',
     label: '1-2-1 (Rombo)',
     description: 'Classico rombo Futsal con ultimo, due laterali larghi e pivot avanzato.',
     slotLabels: ['POR', 'ULT', 'LAT SX', 'LAT DX', 'PIV'],
-    slotX: [50, 50, 20, 80, 50],
-    slotY: [88, 67, 46, 46, 20],
+    slotX: [50, 50, 19, 81, 50],
+    slotY: [88, 67, 46, 46, 19],
   },
   '2-2': {
     key: '2-2',
@@ -70,7 +111,7 @@ export const FORMATION_TEMPLATES: Record<Exclude<FutsalFormation, 'custom'>, For
     description: 'Due linee compatte per pressing alto e rotazioni rapide.',
     slotLabels: ['POR', 'ULT SX', 'ULT DX', 'PIV SX', 'PIV DX'],
     slotX: [50, 28, 72, 28, 72],
-    slotY: [88, 63, 63, 27, 27],
+    slotY: [88, 63, 63, 26, 26],
   },
   '3-1': {
     key: '3-1',
@@ -99,12 +140,41 @@ export const FORMATION_TEMPLATES: Record<Exclude<FutsalFormation, 'custom'>, For
   '4-0': {
     key: '4-0',
     label: '4-0 (Movimento)',
-    description: 'Tutti i quattro di movimento sulla stessa linea senza pivot fisso.',
-    slotLabels: ['POR', 'UNI 1', 'UNI 2', 'UNI 3', 'UNI 4'],
+    description: 'Tutti i quattro di movimento sulla stessa linea: ammette fino a 4 laterali o universali.',
+    slotLabels: ['POR', 'LAT 1', 'LAT 2', 'LAT 3', 'LAT 4'],
     slotX: [50, 16, 38, 62, 84],
     slotY: [88, 48, 54, 54, 48],
   },
 };
+
+export function getFormationSlotAllowedRoles(
+  formation: FutsalFormation,
+  slotIndex: number,
+): FutsalRole[] | null {
+  if (formation === 'custom') return null; // Custom allows full freedom
+  if (slotIndex === 0) return [FutsalRole.POR]; // Fixed goalkeeper in predefined formations
+  const tpl = FORMATION_TEMPLATES[formation];
+  const label = (tpl.slotLabels[slotIndex] || '').toUpperCase();
+  if (label.startsWith('ULT')) return [FutsalRole.ULT, FutsalRole.UNI];
+  if (label.startsWith('LAT')) return [FutsalRole.LAT, FutsalRole.UNI];
+  if (label.startsWith('PIV')) return [FutsalRole.PIV, FutsalRole.UNI];
+  if (label.startsWith('UNI')) return [FutsalRole.UNI, FutsalRole.LAT, FutsalRole.ULT, FutsalRole.PIV];
+  return [FutsalRole.ULT, FutsalRole.LAT, FutsalRole.PIV, FutsalRole.UNI];
+}
+
+export function canPlayerFillSlot(
+  player: Pick<Player, 'role' | 'secondaryRole'>,
+  formation: FutsalFormation,
+  slotIndex: number,
+): boolean {
+  const allowed = getFormationSlotAllowedRoles(formation, slotIndex);
+  if (!allowed) return true;
+  if (allowed.includes(player.role)) return true;
+  if (player.secondaryRole && player.secondaryRole !== 'CEN' && allowed.includes(player.secondaryRole)) {
+    return true;
+  }
+  return false;
+}
 
 export interface ScoringRules {
   goal: number;
@@ -120,7 +190,42 @@ export interface ScoringRules {
   goalConcededGK: number;
   mvpBonus: number;
   captainMultiplier: number;
+  // Optional CUSTOM-only scoring fields (never break STANDARD docs)
+  baseVote?: number;
+  penaltyMissed?: number;
+  winningGoal?: number;
+  drawGoal?: number;
+  foulNormal?: number;
+  foulNoCard?: number;
+  foulFreeKick?: number;
+  derbyHomeBonus?: number;
 }
+
+export interface CustomLeagueSettings {
+  useBaseVoteSix: boolean;
+  enableProgressiveGoals: boolean;
+  enableSavesBonus: boolean;
+  enableCaptain: boolean;
+  enableViceCaptain: boolean;
+  enableMvp: boolean;
+  enableWinningGoal: boolean;
+  enableDrawGoal: boolean;
+  enableDerby: boolean;
+  enableFouls: boolean;
+}
+
+export const DEFAULT_CUSTOM_SETTINGS: CustomLeagueSettings = {
+  useBaseVoteSix: true,
+  enableProgressiveGoals: true,
+  enableSavesBonus: true,
+  enableCaptain: true,
+  enableViceCaptain: true,
+  enableMvp: true,
+  enableWinningGoal: true,
+  enableDrawGoal: true,
+  enableDerby: true,
+  enableFouls: true,
+};
 
 export const DEFAULT_SCORING_RULES: ScoringRules = {
   goal: 3,
@@ -138,6 +243,30 @@ export const DEFAULT_SCORING_RULES: ScoringRules = {
   captainMultiplier: 1.5,
 };
 
+export const DEFAULT_CUSTOM_SCORING_RULES: ScoringRules = {
+  ...DEFAULT_SCORING_RULES,
+  baseVote: 6,
+  penaltyMissed: -3,
+  winningGoal: 1,
+  drawGoal: 0.5,
+  foulNormal: -0.2,
+  foulNoCard: -0.1,
+  foulFreeKick: -0.5,
+  derbyHomeBonus: 0.5,
+};
+
+export function getProgressiveGoalValue(goalNumber: number): number {
+  const n = Math.max(1, Math.round(goalNumber));
+  return 30 + (n - 1) * 6;
+}
+
+export function getProgressiveGoalSequence(count = 6): Array<{ goalNumber: number; quota: number }> {
+  return Array.from({ length: count }, (_, idx) => ({
+    goalNumber: idx + 1,
+    quota: getProgressiveGoalValue(idx + 1),
+  }));
+}
+
 export interface League {
   id: string;
   name: string;
@@ -154,8 +283,22 @@ export interface League {
   scoringRules: ScoringRules;
   ownerId: string;
   memberUids: string[];
+  mode?: LeagueMode;
+  dataSource?: LeagueDataSource;
+  customSettings?: CustomLeagueSettings;
   createdAt?: unknown;
   updatedAt?: unknown;
+}
+
+export function isCustomLeague(league?: Pick<League, 'mode'> | null): boolean {
+  return league?.mode === 'custom';
+}
+
+export function resolveCustomSettings(league?: Pick<League, 'customSettings'> | null): CustomLeagueSettings {
+  return {
+    ...DEFAULT_CUSTOM_SETTINGS,
+    ...(league?.customSettings ?? {}),
+  };
 }
 
 export interface LeagueMember {
@@ -181,6 +324,9 @@ export interface Team {
   starterIds: string[];
   benchIds: string[];
   captainId: string;
+  viceCaptainId?: string;
+  coCoachEmails?: string[];
+  coCoachUids?: string[];
   slotX: number[];
   slotY: number[];
   kit?: TeamKit;
@@ -235,6 +381,7 @@ export interface Player {
   lastName: string;
   age: number;
   role: FutsalRole;
+  secondaryRole?: SecondaryRole;
   nationality: string;
   clubName: string;
   teamId: string;
@@ -318,6 +465,7 @@ export interface Match {
   awayFantasyPoints: number;
   mvpPlayerId: string;
   mvpPlayerName: string;
+  isDerby?: boolean;
   notes: string;
   playedAt: string;
   updatedBy: string;
@@ -346,6 +494,14 @@ export interface MatchPerformance {
   ownGoals: number;
   isMvp: boolean;
   isCaptain: boolean;
+  isViceCaptain?: boolean;
+  isWinningGoal?: boolean;
+  isDrawGoal?: boolean;
+  penaltyMissed?: number;
+  foulsNormal?: number;
+  foulsNoCard?: number;
+  foulsFreeKick?: number;
+  baseVote?: number;
   fantasyPoints: number;
   updatedAt?: unknown;
 }
@@ -354,12 +510,34 @@ export interface MatchEvent {
   id: string;
   minute: number;
   half: 1 | 2;
-  type: 'goal' | 'save' | 'yellow' | 'red' | 'sub' | 'own_goal' | 'penalty_saved';
+  type: 'goal' | 'save' | 'yellow' | 'red' | 'sub' | 'own_goal' | 'penalty_saved' | 'injury';
   teamId: string;
   playerId: string;
   playerName: string;
   secondaryPlayerId: string;
   secondaryPlayerName: string;
+  createdAt?: unknown;
+}
+
+export type LeagueNotificationType =
+  | 'goal'
+  | 'assist'
+  | 'goal_conceded'
+  | 'red'
+  | 'yellow'
+  | 'injury';
+
+export interface LeagueNotification {
+  id: string;
+  leagueId: string;
+  matchId: string;
+  type: LeagueNotificationType;
+  title: string;
+  body: string;
+  teamId: string;
+  playerName: string;
+  minute: number;
+  createdBy: string;
   createdAt?: unknown;
 }
 
@@ -385,6 +563,8 @@ export type AppView =
   | 'infirmary'
   | 'market'
   | 'championship'
+  | 'pressroom'
+  | 'stats'
   | 'scoring';
 
 export const CREST_PRESETS = [
@@ -466,6 +646,69 @@ export function calculatePerformancePoints(
   }
 
   return Math.round(pts * 100) / 100;
+}
+
+export function calculateCustomPerformancePoints(
+  perf: Omit<MatchPerformance, 'fantasyPoints' | 'updatedAt'>,
+  rules: ScoringRules,
+  settings: CustomLeagueSettings,
+  options?: { isHomeTeam?: boolean; isDerby?: boolean },
+): { total: number; baseVote: number; bonusTotal: number; derbyBonus: number } {
+  const baseVote = settings.useBaseVoteSix ? (perf.baseVote ?? rules.baseVote ?? 6) : 0;
+  let bonus = 0;
+
+  bonus += perf.goals * rules.goal;
+  bonus += perf.assists * rules.assist;
+  if (settings.enableSavesBonus) {
+    bonus += perf.saves * rules.save;
+  }
+  bonus += perf.penaltiesSaved * rules.penaltySaved;
+  if (perf.role === FutsalRole.POR) {
+    if (perf.cleanSheet) bonus += rules.cleanSheetGK;
+    bonus += perf.goalsConceded * rules.goalConcededGK;
+  }
+  bonus += perf.yellowCards * rules.yellowCard;
+  if (perf.doubleYellowRed) {
+    bonus += rules.doubleYellowRed;
+  } else {
+    bonus += perf.redCards * rules.redCard;
+  }
+  bonus += perf.ownGoals * rules.ownGoal;
+  bonus += (perf.penaltyMissed ?? 0) * (rules.penaltyMissed ?? -3);
+
+  if (settings.enableWinningGoal && perf.isWinningGoal) {
+    bonus += rules.winningGoal ?? 1;
+  }
+  if (settings.enableDrawGoal && perf.isDrawGoal) {
+    bonus += rules.drawGoal ?? 0.5;
+  }
+  if (settings.enableFouls) {
+    bonus += (perf.foulsNormal ?? 0) * (rules.foulNormal ?? -0.2);
+    bonus += (perf.foulsNoCard ?? 0) * (rules.foulNoCard ?? -0.1);
+    bonus += (perf.foulsFreeKick ?? 0) * (rules.foulFreeKick ?? -0.5);
+  }
+  if (settings.enableMvp && perf.isMvp) {
+    bonus += rules.mvpBonus;
+  }
+
+  let total = baseVote + bonus;
+
+  if (settings.enableCaptain && perf.isCaptain && rules.captainMultiplier > 1) {
+    total = total * rules.captainMultiplier;
+  }
+
+  const derbyBonus =
+    settings.enableDerby && options?.isDerby && options?.isHomeTeam
+      ? (rules.derbyHomeBonus ?? 0.5)
+      : 0;
+  total += derbyBonus;
+
+  return {
+    total: Math.round(total * 100) / 100,
+    baseVote: Math.round(baseVote * 100) / 100,
+    bonusTotal: Math.round(bonus * 100) / 100,
+    derbyBonus,
+  };
 }
 
 export function computeStandings(teams: Team[], matches: Match[]): StandingRow[] {

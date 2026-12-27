@@ -20,6 +20,7 @@ import {
   formatTimestamp,
   FUTSAL_ROLE_COLORS,
   FutsalRole,
+  isCustomLeague,
   League,
   Player,
   Team,
@@ -472,15 +473,21 @@ export function MarketView({
             Aste in tempo reale con base d’asta, rilancio minimo e offerte variabili. Anti-snipe automatico negli ultimi 20 secondi.
           </p>
         </div>
-        <button
-          type="button"
-          disabled={freeAgentsAll.length === 0}
-          onClick={() => openNewAuctionModal()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0B3B8C] to-[#1256C9] hover:from-[#0A2F73] hover:to-[#0B3B8C] disabled:opacity-45 text-white text-sm font-semibold shadow-sm cursor-pointer transition-all"
-        >
-          <Plus className="w-4 h-4" />
-          Nuova asta
-        </button>
+        {(!isCustomLeague(league) || isAdmin) ? (
+          <button
+            type="button"
+            disabled={freeAgentsAll.length === 0}
+            onClick={() => openNewAuctionModal()}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0B3B8C] to-[#1256C9] hover:from-[#0A2F73] hover:to-[#0B3B8C] disabled:opacity-45 text-white text-sm font-semibold shadow-sm cursor-pointer transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            Nuova asta
+          </button>
+        ) : (
+          <span className="px-3 py-1.5 rounded-lg bg-[#EEF6FF] border border-sky-200 text-xs font-medium text-[#4A6797]">
+            Solo il creatore apre le aste · Puoi rilanciare liberamente
+          </span>
+        )}
       </div>
 
       {/* Team credits strip with committed auction amounts */}

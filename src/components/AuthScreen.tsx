@@ -439,10 +439,10 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
             <div className="max-w-lg">
               <div className="text-xs font-semibold text-[#0B3B8C] mb-2">07. Maglie storiche RGB &amp; App Mobile</div>
               <h3 className="font-display font-bold text-xl text-[#0B2F6B] mb-2">
-                Divise iconiche personalizzabili e installazione Android
+                Divise iconiche personalizzabili e accesso rapido
               </h3>
               <p className="text-sm text-[#4A6797] leading-relaxed">
-                Scegli template storici come Milan 2007, Juve 2016 e Inter 2010, modifica ogni colore dalla tavola RGB e usa l’app a schermo intero su telefono e tablet con layout compatto e supporto offline.
+                Scegli template storici come Milan 2007, Juve 2016 e Inter 2010, modifica ogni colore dalla tavola RGB e aggiungi l’app alla schermata Home direttamente dal browser.
               </p>
             </div>
             <div className="flex items-center gap-3 shrink-0">

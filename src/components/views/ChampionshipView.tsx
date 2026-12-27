@@ -1,23 +1,27 @@
 import { useMemo, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
-import { Calendar, Plus, Trash2, Award, ClipboardEdit } from 'lucide-react';
+import { Calendar, Plus, Trash2, Award, ClipboardEdit, Radio, Flame } from 'lucide-react';
 import {
+  calculateCustomPerformancePoints,
   calculatePerformancePoints,
   computeStandings,
   FUTSAL_ROLE_COLORS,
   FutsalRole,
+  isCustomLeague,
   League,
   makeId,
   Match,
   MatchEvent,
   MatchPerformance,
   Player,
+  resolveCustomSettings,
   Team,
 } from '../../types/futsal';
 import {
   generateLeagueSchedule,
   loadMatchDetails,
   saveMatchResult,
+  toggleMatchDerby,
 } from '../../lib/futsalService';
 import { TeamCrest } from '../ui/TeamCrest';
 import { PlayerAvatar } from '../ui/PlayerAvatar';
@@ -30,6 +34,7 @@ interface ChampionshipViewProps {
   players: Player[];
   matches: Match[];
   isAdmin: boolean;
+  onOpenMatchDetail?: (match: Match) => void;
 }
 
 type ChampTab = 'calendar' | 'standings' | 'scorers' | 'assists' | 'goalkeepers' | 'mvp';
@@ -41,6 +46,7 @@ export function ChampionshipView({
   players,
   matches,
   isAdmin,
+  onOpenMatchDetail,
 }: ChampionshipViewProps) {
   const [tab, setTab] = useState<ChampTab>('calendar');
   const [matchdayFilter, setMatchdayFilter] = useState<number | 'ALL'>('ALL');
@@ -122,6 +128,19 @@ export function ChampionshipView({
       </div>
     );
   }
+
+  const customMode = isCustomLeague(league);
+  const customSettings = resolveCustomSettings(league);
+
+  const handleToggleDerby = async (m: Match) => {
+    try {
+      await toggleMatchDerby(league.id, m.id, !m.isDerby, user.uid);
+      setFeedback(!m.isDerby ? `Derby attivato: ${m.homeTeamName} riceve +0.5 casa.` : 'Derby disattivato.');
+      setTimeout(() => setFeedback(''), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore nell’aggiornamento del derby.');
+    }
+  };
 
   const handleGenerate = async () => {
     setGenerating(true);
@@ -402,12 +421,42 @@ export function ChampionshipView({
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-end gap-3 shrink-0 sm:w-44">
+                  <div className="flex items-center justify-end gap-2 shrink-0 flex-wrap">
+                    {customMode && m.isDerby && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[10px] font-bold text-amber-800">
+                        <Flame className="w-3 h-3" />
+                        DERBY
+                      </span>
+                    )}
                     {m.mvpPlayerName && (
                       <span className="hidden lg:inline-flex items-center gap-1 text-[11px] font-medium text-[#0EA5E9] truncate max-w-[110px]">
                         <Award className="w-3 h-3 shrink-0" />
                         {m.mvpPlayerName.split(' ').pop()}
                       </span>
+                    )}
+                    {customMode && customSettings.enableDerby && isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleDerby(m)}
+                        title={m.isDerby ? 'Rimuovi Derby' : 'Imposta come Derby (+0.5 casa)'}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                          m.isDerby
+                            ? 'bg-amber-400 border-amber-500 text-[#0B2A5B]'
+                            : 'bg-white border-sky-200 text-[#5574A6] hover:border-amber-400 hover:text-amber-700'
+                        }`}
+                      >
+                        <Flame className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {onOpenMatchDetail && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenMatchDetail(m)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B3B8C] hover:bg-[#1256C9] text-white text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        <Radio className="w-3.5 h-3.5" />
+                        Live
+                      </button>
                     )}
                     {isAdmin && (
                       <button
@@ -682,11 +731,21 @@ export function ChampionshipView({
                         const teamZero =
                           (p.teamId === editingMatch.homeTeamId && awayGoals === 0) ||
                           (p.teamId === editingMatch.awayTeamId && homeGoals === 0);
-                        const previewPts = calculatePerformancePoints(
-                          { ...p, isMvp: p.playerId === mvpId },
-                          league.scoringRules,
-                          teamZero,
-                        );
+                        const previewPts = customMode
+                          ? calculateCustomPerformancePoints(
+                              { ...p, isMvp: p.playerId === mvpId, cleanSheet: p.role === FutsalRole.POR ? (teamZero || p.cleanSheet) : p.cleanSheet },
+                              league.scoringRules,
+                              customSettings,
+                              {
+                                isHomeTeam: p.teamId === editingMatch.homeTeamId,
+                                isDerby: Boolean(editingMatch.isDerby),
+                              },
+                            ).total
+                          : calculatePerformancePoints(
+                              { ...p, isMvp: p.playerId === mvpId },
+                              league.scoringRules,
+                              teamZero,
+                            );
                         return (
                           <tr key={p.playerId}>
                             <td className="py-2 px-3">
@@ -746,6 +805,7 @@ export function ChampionshipView({
                       <option value="yellow">Ammonizione</option>
                       <option value="red">Espulsione</option>
                       <option value="own_goal">Autogol</option>
+                      {customMode && <option value="injury">Infortunio</option>}
                     </select>
                   </div>
                   <div>

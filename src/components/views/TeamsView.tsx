@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
-import { Plus, Pencil, Trash2, Crown, Save, Upload, X, Shirt } from 'lucide-react';
+import { Plus, Pencil, Trash2, Crown, Save, Upload, X, Shirt, UserPlus, ShieldCheck, AlertTriangle } from 'lucide-react';
 import {
+  canPlayerFillSlot,
   createDefaultTeamKit,
   CREST_PRESETS,
+  FORMATION_ORDER,
   FORMATION_TEMPLATES,
   FutsalFormation,
   FUTSAL_ROLE_COLORS,
+  getFormationSlotAllowedRoles,
+  isCustomLeague,
   League,
   Player,
+  resolveCustomSettings,
   resolveTeamKit,
   Team,
   TeamKit,
@@ -46,9 +51,13 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   const [draftStarters, setDraftStarters] = useState<string[]>([]);
   const [draftBench, setDraftBench] = useState<string[]>([]);
   const [draftCaptain, setDraftCaptain] = useState<string>('');
+  const [draftViceCaptain, setDraftViceCaptain] = useState<string>('');
   const [draftSlotX, setDraftSlotX] = useState<number[]>([...FORMATION_TEMPLATES['1-2-1'].slotX]);
   const [draftSlotY, setDraftSlotY] = useState<number[]>([...FORMATION_TEMPLATES['1-2-1'].slotY]);
   const [tacticsDirty, setTacticsDirty] = useState(false);
+  const [coCoachEmailInput, setCoCoachEmailInput] = useState('');
+  const [savingCoCoach, setSavingCoCoach] = useState(false);
+  const [roleWarning, setRoleWarning] = useState('');
 
   const uploadedCrests = useUploadedCrests();
   const [crestMode, setCrestMode] = useState<'preset' | 'upload' | 'url'>('preset');
@@ -80,10 +89,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
     setDraftStarters([...activeTeam.starterIds]);
     setDraftBench([...activeTeam.benchIds]);
     setDraftCaptain(activeTeam.captainId);
+    setDraftViceCaptain(activeTeam.viceCaptainId || '');
     setDraftSlotX(activeTeam.slotX.length === 5 ? [...activeTeam.slotX] : [...FORMATION_TEMPLATES['1-2-1'].slotX]);
     setDraftSlotY(activeTeam.slotY.length === 5 ? [...activeTeam.slotY] : [...FORMATION_TEMPLATES['1-2-1'].slotY]);
     setSelectedSlot(null);
     setTacticsDirty(false);
+    setRoleWarning('');
   }, [activeTeam?.id, activeTeam?.updatedAt]);
 
   const rosterPlayers = useMemo(
@@ -99,9 +110,29 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
     );
   }
 
-  const canManageTeam = Boolean(activeTeam && (isAdmin || activeTeam.ownerId === user.uid));
+  const customMode = isCustomLeague(league);
+  const customSettings = resolveCustomSettings(league);
+  const userEmailLower = (user.email || '').trim().toLowerCase();
+  const isOwner = Boolean(activeTeam && activeTeam.ownerId === user.uid);
+  const isCoCoach = Boolean(
+    customMode &&
+      activeTeam &&
+      ((activeTeam.coCoachUids ?? []).includes(user.uid) ||
+        (userEmailLower && (activeTeam.coCoachEmails ?? []).map((e) => e.toLowerCase()).includes(userEmailLower))),
+  );
+  const canManageTeam = Boolean(activeTeam && (isAdmin || isOwner));
+  const canEditLineup = Boolean(
+    activeTeam && (customMode ? isOwner || isCoCoach : isAdmin || isOwner),
+  );
+  const userOwnedTeamsCount = teams.filter((t) => t.ownerId === user.uid).length;
+  const canCreateTeam = customMode ? userOwnedTeamsCount < 1 : true;
 
   const openCreate = () => {
+    if (customMode && userOwnedTeamsCount >= 1) {
+      setError('In modalità CUSTOM ogni partecipante può creare al massimo una squadra nella lega.');
+      setTimeout(() => setError(''), 4000);
+      return;
+    }
     setEditingTeam(null);
     setModalTab('identity');
     setCrestMode('preset');
@@ -235,7 +266,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   };
 
   const handleMoveSlot = (slotIdx: number, x: number, y: number) => {
-    if (!canManageTeam) return;
+    if (!canEditLineup) return;
+    if (customMode && draftFormation !== 'custom' && slotIdx === 0) {
+      setRoleWarning('Nelle formazioni predefinite il portiere resta fisso. Passa a "Custom" per spostarlo liberamente.');
+      setTimeout(() => setRoleWarning(''), 3500);
+      return;
+    }
     const nextX = [...draftSlotX];
     const nextY = [...draftSlotY];
     nextX[slotIdx] = x;
@@ -247,12 +283,21 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   };
 
   const handleAssignToStarter = (playerId: string) => {
-    if (!canManageTeam) return;
+    if (!canEditLineup) return;
+    const player = rosterPlayers.find((p) => p.id === playerId);
     const nextStarters = [...draftStarters];
     const nextBench = draftBench.filter((id) => id !== playerId);
 
     const existingIdx = nextStarters.indexOf(playerId);
     if (selectedSlot !== null) {
+      if (customMode && player && draftFormation !== 'custom' && !canPlayerFillSlot(player, draftFormation, selectedSlot)) {
+        const allowed = getFormationSlotAllowedRoles(draftFormation, selectedSlot) ?? [];
+        setRoleWarning(
+          `In ${draftFormation}, lo slot ${selectedSlot + 1} richiede ${allowed.join(' / ')} (${player.firstName} ${player.lastName} è ${player.role}). Usa il modulo Custom per posizionamento libero.`,
+        );
+        setTimeout(() => setRoleWarning(''), 4500);
+        return;
+      }
       const displaced = nextStarters[selectedSlot] ?? '';
       if (existingIdx !== -1) {
         nextStarters[existingIdx] = displaced;
@@ -264,11 +309,41 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       setDraftStarters(nextStarters.slice(0, 5));
       setDraftBench(nextBench);
       setSelectedSlot(null);
+      setRoleWarning('');
       setTacticsDirty(true);
       return;
     }
 
     if (existingIdx !== -1) return;
+    if (customMode && player && draftFormation !== 'custom') {
+      let compatIdx = -1;
+      for (let i = 0; i < 5; i += 1) {
+        if (!nextStarters[i] && canPlayerFillSlot(player, draftFormation, i)) {
+          compatIdx = i;
+          break;
+        }
+      }
+      if (compatIdx !== -1) {
+        while (nextStarters.length <= compatIdx) nextStarters.push('');
+        nextStarters[compatIdx] = playerId;
+        setDraftStarters(nextStarters.slice(0, 5));
+        setDraftBench(nextBench);
+        setRoleWarning('');
+        setTacticsDirty(true);
+        return;
+      }
+      const anyEmpty = nextStarters.findIndex((id) => !id);
+      if (anyEmpty !== -1 || nextStarters.length < 5) {
+        const targetIdx = anyEmpty !== -1 ? anyEmpty : nextStarters.length;
+        if (!canPlayerFillSlot(player, draftFormation, targetIdx)) {
+          setRoleWarning(
+            `Nessuno slot libero compatibile con il ruolo ${player.role} in ${draftFormation}. Scegli 4-0 (per 4 laterali) o Custom per posizionamento libero.`,
+          );
+          setTimeout(() => setRoleWarning(''), 4500);
+          return;
+        }
+      }
+    }
     const emptyIdx = nextStarters.findIndex((id) => !id);
     if (emptyIdx !== -1) {
       nextStarters[emptyIdx] = playerId;
@@ -285,7 +360,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   };
 
   const handleToggleBench = (playerId: string) => {
-    if (!canManageTeam) return;
+    if (!canEditLineup) return;
     const inBench = draftBench.includes(playerId);
     if (inBench) {
       setDraftBench(draftBench.filter((id) => id !== playerId));
@@ -300,11 +375,60 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
     setDraftStarters(draftStarters.filter((id) => id !== playerId));
     setDraftBench([...draftBench, playerId]);
     if (draftCaptain === playerId) setDraftCaptain('');
+    if (draftViceCaptain === playerId) setDraftViceCaptain('');
     setTacticsDirty(true);
   };
 
+  const handleAddCoCoach = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeTeam || !canManageTeam) return;
+    const normalized = coCoachEmailInput.trim().toLowerCase();
+    if (!normalized || !normalized.includes('@')) {
+      setError('Inserisci un indirizzo e-mail valido per il secondo allenatore.');
+      return;
+    }
+    const existing = (activeTeam.coCoachEmails ?? []).map((x) => x.toLowerCase());
+    if (existing.includes(normalized)) {
+      setError('Questa e-mail è già presente tra i secondi allenatori.');
+      return;
+    }
+    if (existing.length >= 3) {
+      setError('Puoi invitare al massimo 3 secondi allenatori per squadra.');
+      return;
+    }
+    setSavingCoCoach(true);
+    setError('');
+    try {
+      await updateTeam(league.id, activeTeam.id, {
+        coCoachEmails: [...existing, normalized],
+      });
+      setCoCoachEmailInput('');
+      setFeedback(`Secondo allenatore invitato (${normalized}). Appena accede con questa email potrà gestire la formazione.`);
+      setTimeout(() => setFeedback(''), 4000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore nell’invito del secondo allenatore.');
+    } finally {
+      setSavingCoCoach(false);
+    }
+  };
+
+  const handleRemoveCoCoach = async (email: string) => {
+    if (!activeTeam || !canManageTeam) return;
+    setSavingCoCoach(true);
+    try {
+      const nextEmails = (activeTeam.coCoachEmails ?? []).filter((e) => e.toLowerCase() !== email.toLowerCase());
+      await updateTeam(league.id, activeTeam.id, { coCoachEmails: nextEmails });
+      setFeedback('Secondo allenatore rimosso.');
+      setTimeout(() => setFeedback(''), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Errore nella rimozione.');
+    } finally {
+      setSavingCoCoach(false);
+    }
+  };
+
   const handleSaveTactics = async () => {
-    if (!activeTeam) return;
+    if (!activeTeam || !canEditLineup) return;
     setSaving(true);
     setError('');
     try {
@@ -314,6 +438,14 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
         starterIds: cleanStarters,
         benchIds: draftBench.slice(0, league.benchSize),
         captainId: cleanStarters.includes(draftCaptain) ? draftCaptain : '',
+        ...(customMode
+          ? {
+              viceCaptainId:
+                cleanStarters.includes(draftViceCaptain) && draftViceCaptain !== draftCaptain
+                  ? draftViceCaptain
+                  : '',
+            }
+          : {}),
         slotX: draftSlotX,
         slotY: draftSlotY,
       });
@@ -336,14 +468,21 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
             Personalizza nome, stemma, colori RGB, modulo Futsal, 5 titolari, panchina e capitano.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          Nuova squadra
-        </button>
+        {canCreateTeam ? (
+          <button
+            type="button"
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer card-interactive"
+          >
+            <Plus className="w-4 h-4" />
+            Nuova squadra
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-medium text-[#0B3B8C]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0EA5E9]" />
+            Limite CUSTOM: max 1 squadra per persona
+          </span>
+        )}
       </div>
 
       {feedback && (
@@ -481,11 +620,11 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                {(['1-2-1', '2-2', '3-1', '1-1-2', '2-1-1', '4-0', 'custom'] as FutsalFormation[]).map((f) => (
+                {FORMATION_ORDER.map((f) => (
                   <button
                     key={f}
                     type="button"
-                    disabled={!canManageTeam}
+                    disabled={!canEditLineup}
                     onClick={() => handleFormationChange(f)}
                     className={`px-2.5 py-1.5 rounded-md text-xs font-mono font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
                       draftFormation === f
@@ -498,9 +637,26 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 ))}
               </div>
 
-              {selectedSlot !== null && canManageTeam && (
+              {customMode && !canEditLineup && (
+                <div className="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                  Sola visualizzazione: solo il proprietario o il secondo allenatore possono modificare questa formazione.
+                </div>
+              )}
+
+              {roleWarning && (
+                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-900 anim-pop-in">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>{roleWarning}</span>
+                </div>
+              )}
+
+              {selectedSlot !== null && canEditLineup && (
                 <div className="px-3 py-2 rounded-lg bg-sky-50 border border-sky-300 text-xs text-[#0B3B8C]">
-                  Slot {selectedSlot + 1} selezionato: clicca un punto qualsiasi sul campo per spostarlo, oppure scegli un giocatore dalla rosa a destra.
+                  Slot {selectedSlot + 1} selezionato
+                  {customMode && draftFormation !== 'custom' && (
+                    <> ({FORMATION_TEMPLATES[draftFormation].slotLabels[selectedSlot]})</>
+                  )}
+                  : clicca un punto sul campo per spostarlo o scegli un giocatore compatibile dalla rosa.
                 </div>
               )}
 
@@ -511,14 +667,15 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 starterIds={draftStarters}
                 players={rosterPlayers}
                 captainId={draftCaptain}
+                viceCaptainId={customMode && customSettings.enableViceCaptain ? draftViceCaptain : undefined}
                 primaryColor={activeTeam.primaryColor}
                 selectedSlot={selectedSlot}
-                interactive={canManageTeam}
+                interactive={canEditLineup}
                 onSelectSlot={(idx) => setSelectedSlot(selectedSlot === idx ? null : idx)}
                 onMoveSlot={handleMoveSlot}
               />
 
-              {canManageTeam && (
+              {canEditLineup && (
                 <button
                   type="button"
                   disabled={saving || !tacticsDirty}
@@ -528,6 +685,61 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                   <Save className="w-4 h-4" />
                   {saving ? 'Salvataggio...' : tacticsDirty ? 'Salva formazione 5 vs 5' : 'Formazione salvata'}
                 </button>
+              )}
+
+              {customMode && (
+                <div className="pt-3 border-t border-sky-100 space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#0B2F6B]">
+                    <UserPlus className="w-3.5 h-3.5 text-[#0EA5E9]" />
+                    <span>Secondo allenatore (Co-allenatore)</span>
+                  </div>
+                  {(activeTeam.coCoachEmails ?? []).length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {(activeTeam.coCoachEmails ?? []).map((email) => (
+                        <span
+                          key={email}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-medium text-[#0B3B8C]"
+                        >
+                          <span>{email}</span>
+                          {canManageTeam && (
+                            <button
+                              type="button"
+                              disabled={savingCoCoach}
+                              onClick={() => handleRemoveCoCoach(email)}
+                              aria-label={`Rimuovi ${email}`}
+                              className="text-[#5574A6] hover:text-red-600 cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-[#5574A6]">
+                      Nessun secondo allenatore invitato. Puoi aggiungerne fino a 3 tramite e-mail.
+                    </p>
+                  )}
+                  {canManageTeam && (
+                    <form onSubmit={handleAddCoCoach} className="flex items-center gap-2">
+                      <input
+                        type="email"
+                        required
+                        value={coCoachEmailInput}
+                        onChange={(e) => setCoCoachEmailInput(e.target.value)}
+                        placeholder="email.allenatore@esempio.it"
+                        className="flex-1 min-w-0 bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-1.5 text-xs text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={savingCoCoach}
+                        className="px-3 py-1.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer shrink-0"
+                      >
+                        Invita
+                      </button>
+                    </form>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -551,6 +763,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                     const isStarter = draftStarters.includes(p.id);
                     const isBench = draftBench.includes(p.id);
                     const isCap = draftCaptain === p.id;
+                    const isVice = draftViceCaptain === p.id;
                     return (
                       <div key={p.id} className="px-4 py-3 flex items-center gap-3">
                         <PlayerAvatar
@@ -569,11 +782,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                           <div className="text-[11px] text-[#5574A6]">
                             <span style={{ color: FUTSAL_ROLE_COLORS[p.role] }} className="font-mono font-semibold">
                               {p.role}
+                              {p.secondaryRole ? `/${p.secondaryRole}` : ''}
                             </span>{' '}
                             · OVR {p.overall} · {isStarter ? 'Titolare' : isBench ? 'Panchina' : 'Fuori lista'}
                           </div>
                         </div>
-                        {canManageTeam && (
+                        {canEditLineup && (
                           <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
@@ -597,26 +811,56 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                             >
                               P
                             </button>
-                            <button
-                              type="button"
-                              title="Nomina capitano"
-                              onClick={() => {
-                                if (!isStarter) {
-                                  setError('Il capitano deve essere uno dei 5 titolari in campo.');
-                                  setTimeout(() => setError(''), 3000);
-                                  return;
-                                }
-                                setDraftCaptain(isCap ? '' : p.id);
-                                setTacticsDirty(true);
-                              }}
-                              className={`w-7 h-7 flex items-center justify-center rounded cursor-pointer ${
-                                isCap
-                                  ? 'bg-amber-400 text-[#0B2A5B]'
-                                  : 'bg-[#F0F7FF] border border-sky-200 text-[#7A99C8] hover:text-amber-600'
-                              }`}
-                            >
-                              <Crown className="w-3.5 h-3.5" />
-                            </button>
+                            {(!customMode || customSettings.enableCaptain) && (
+                              <button
+                                type="button"
+                                title="Nomina capitano"
+                                onClick={() => {
+                                  if (!isStarter) {
+                                    setError('Il capitano deve essere uno dei 5 titolari in campo.');
+                                    setTimeout(() => setError(''), 3000);
+                                    return;
+                                  }
+                                  setDraftCaptain(isCap ? '' : p.id);
+                                  if (draftViceCaptain === p.id && !isCap) setDraftViceCaptain('');
+                                  setTacticsDirty(true);
+                                }}
+                                className={`w-7 h-7 flex items-center justify-center rounded cursor-pointer ${
+                                  isCap
+                                    ? 'bg-amber-400 text-[#0B2A5B]'
+                                    : 'bg-[#F0F7FF] border border-sky-200 text-[#7A99C8] hover:text-amber-600'
+                                }`}
+                              >
+                                <Crown className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                            {customMode && customSettings.enableViceCaptain && (
+                              <button
+                                type="button"
+                                title="Nomina vicecapitano"
+                                onClick={() => {
+                                  if (!isStarter) {
+                                    setError('Il vicecapitano deve essere uno dei 5 titolari in campo.');
+                                    setTimeout(() => setError(''), 3000);
+                                    return;
+                                  }
+                                  if (isCap) {
+                                    setError('Il capitano non può essere anche vicecapitano.');
+                                    setTimeout(() => setError(''), 3000);
+                                    return;
+                                  }
+                                  setDraftViceCaptain(isVice ? '' : p.id);
+                                  setTacticsDirty(true);
+                                }}
+                                className={`w-7 h-7 flex items-center justify-center rounded font-mono text-[11px] font-bold cursor-pointer ${
+                                  isVice
+                                    ? 'bg-sky-600 text-white'
+                                    : 'bg-[#F0F7FF] border border-sky-200 text-[#5574A6] hover:text-sky-700'
+                                }`}
+                              >
+                                V
+                              </button>
+                            )}
                           </div>
                         )}
                       </div>
@@ -850,9 +1094,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                     onChange={(e) => setForm({ ...form, formation: e.target.value as FutsalFormation })}
                     className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
                   >
-                    {Object.values(FORMATION_TEMPLATES).map((tpl) => (
-                      <option key={tpl.key} value={tpl.key}>{tpl.label}</option>
-                    ))}
+                    {FORMATION_ORDER.map((key) => {
+                      const label = key === 'custom' ? 'Personalizzato (Custom)' : FORMATION_TEMPLATES[key].label;
+                      return (
+                        <option key={key} value={key}>{label}</option>
+                      );
+                    })}
                   </select>
                 </div>
               )}

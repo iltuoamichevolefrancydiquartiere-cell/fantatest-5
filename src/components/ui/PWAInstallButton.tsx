@@ -15,14 +15,15 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
   }
 
   const handleClick = () => {
-    if (isInstallable) {
-      void install();
-    } else {
-      setShowGuide(true);
-    }
+    setShowGuide(true);
   };
 
-  const showAndroidManualOption = !isInstallable && !isIOS;
+  const handleBrowserInstall = async () => {
+    const accepted = await install();
+    if (accepted) {
+      setShowGuide(false);
+    }
+  };
 
   return (
     <>
@@ -40,7 +41,7 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
           type="button"
           onClick={handleClick}
           aria-label="Installa app"
-          title="Installa su Android"
+          title="Aggiungi alla schermata Home dal browser"
           className="w-9 h-9 flex items-center justify-center rounded-full text-white hover:bg-white/15 cursor-pointer"
         >
           <Download className="w-5 h-5" />
@@ -72,45 +73,72 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
               </div>
               <div>
                 <h3 className="font-display font-bold text-base text-[#0B2F6B]">
-                  {isIOS ? 'Installa su iPhone / iPad' : 'Installa su Android'}
+                  Installa dal browser
                 </h3>
                 <p className="text-[11px] text-[#5574A6]">
-                  Usa LEGHE FANTAFUTSAL™ a schermo intero
+                  Puoi aggiungerla alla schermata Home o installarla tramite il browser.
                 </p>
               </div>
             </div>
 
-            {isIOS ? (
-              <ol className="text-xs text-[#2D4A7C] space-y-2 list-decimal pl-4 leading-relaxed">
-                <li>
-                  Apri questa pagina in <strong>Safari</strong>.
-                </li>
-                <li>
-                  Tocca il pulsante <strong>Condividi</strong> nella barra in basso.
-                </li>
-                <li>
-                  Seleziona <strong>Aggiungi alla schermata Home</strong>.
-                </li>
-              </ol>
-            ) : showAndroidManualOption ? (
-              <div className="space-y-3 text-xs text-[#2D4A7C] leading-relaxed">
-                <ol className="space-y-1.5 list-decimal pl-4">
-                  <li>
-                    Apri l’app in <strong>Google Chrome</strong> su Android.
-                  </li>
-                  <li>
-                    Tocca il menu <strong>⋮</strong> in alto a destra.
-                  </li>
-                  <li>
-                    Premi <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.
-                  </li>
-                </ol>
-                <div className="p-2.5 rounded-lg bg-[#F4F9FF] border border-sky-200 text-[11px] text-[#4A6797]">
-                  Per generare un file <strong>.APK</strong> firmabile, pubblica l’app e inserisci il link pubblico su{' '}
-                  <strong>PWABuilder.com</strong>.
-                </div>
-              </div>
-            ) : null}
+            {isInstallable && (
+              <button
+                type="button"
+                onClick={() => void handleBrowserInstall()}
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Installa ora dal browser
+              </button>
+            )}
+
+            <div className="space-y-3 text-xs text-[#2D4A7C] leading-relaxed">
+              {isIOS ? (
+                <>
+                  <div className="rounded-xl bg-[#F4F9FF] border border-sky-100 p-3 space-y-1.5">
+                    <div className="font-semibold text-[#0B2F6B]">iPhone / iPad (Safari)</div>
+                    <ol className="space-y-1 list-decimal pl-4">
+                      <li>Apri questa pagina in <strong>Safari</strong>.</li>
+                      <li>Tocca <strong>Condividi</strong> nella barra in basso.</li>
+                      <li>Seleziona <strong>Aggiungi alla schermata Home</strong>.</li>
+                    </ol>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
+                    <div className="font-semibold text-[#0B2F6B]">Android (Chrome)</div>
+                    <ol className="space-y-1 list-decimal pl-4">
+                      <li>Tocca il menu <strong>⋮</strong> in alto a destra.</li>
+                      <li>Premi <strong>Installa app</strong> o <strong>Aggiungi a schermata Home</strong>.</li>
+                    </ol>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-xl bg-[#F4F9FF] border border-sky-100 p-3 space-y-1.5">
+                    <div className="font-semibold text-[#0B2F6B]">Android (Chrome)</div>
+                    <ol className="space-y-1 list-decimal pl-4">
+                      <li>Apri il sito in <strong>Google Chrome</strong>.</li>
+                      <li>Tocca il menu <strong>⋮</strong> in alto a destra.</li>
+                      <li>Premi <strong>Installa app</strong> oppure <strong>Aggiungi a schermata Home</strong>.</li>
+                    </ol>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
+                    <div className="font-semibold text-[#0B2F6B]">iPhone / iPad (Safari)</div>
+                    <ol className="space-y-1 list-decimal pl-4">
+                      <li>Apri questa pagina in <strong>Safari</strong>.</li>
+                      <li>Tocca <strong>Condividi</strong> nella barra in basso.</li>
+                      <li>Seleziona <strong>Aggiungi alla schermata Home</strong>.</li>
+                    </ol>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
+                    <div className="font-semibold text-[#0B2F6B]">Computer (Chrome / Edge)</div>
+                    <ol className="space-y-1 list-decimal pl-4">
+                      <li>Clicca l’icona di installazione nella barra degli indirizzi oppure apri il menu del browser.</li>
+                      <li>Seleziona <strong>Installa app</strong>.</li>
+                    </ol>
+                  </div>
+                </>
+              )}
+            </div>
 
             <button
               type="button"

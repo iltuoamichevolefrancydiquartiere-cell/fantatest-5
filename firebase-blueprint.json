@@ -60,6 +60,9 @@
         "scoringRules": { "type": "object" },
         "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "memberUids": { "type": "array" },
+        "mode": { "type": "string", "enum": ["standard", "custom"] },
+        "dataSource": { "type": "string", "enum": ["manual", "external", "import"] },
+        "customSettings": { "type": "object" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -102,6 +105,9 @@
         "starterIds": { "type": "array" },
         "benchIds": { "type": "array" },
         "captainId": { "type": "string", "maxLength": 128 },
+        "viceCaptainId": { "type": "string", "maxLength": 128 },
+        "coCoachEmails": { "type": "array" },
+        "coCoachUids": { "type": "array" },
         "slotX": { "type": "array" },
         "slotY": { "type": "array" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -126,6 +132,7 @@
         "lastName": { "type": "string", "minLength": 1, "maxLength": 50 },
         "age": { "type": "integer" },
         "role": { "type": "string", "enum": ["POR", "ULT", "LAT", "PIV", "UNI"] },
+        "secondaryRole": { "type": "string", "enum": ["", "POR", "ULT", "LAT", "PIV", "UNI", "CEN"] },
         "nationality": { "type": "string", "minLength": 1, "maxLength": 50 },
         "clubName": { "type": "string", "minLength": 1, "maxLength": 60 },
         "teamId": { "type": "string", "maxLength": 128 },
@@ -192,6 +199,7 @@
         "awayFantasyPoints": { "type": "number" },
         "mvpPlayerId": { "type": "string", "maxLength": 128 },
         "mvpPlayerName": { "type": "string", "maxLength": 110 },
+        "isDerby": { "type": "boolean" },
         "notes": { "type": "string", "maxLength": 300 },
         "playedAt": { "type": "string", "maxLength": 40 },
         "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -250,7 +258,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "minute": { "type": "integer" },
         "half": { "type": "integer" },
-        "type": { "type": "string", "enum": ["goal", "save", "yellow", "red", "sub", "own_goal", "penalty_saved"] },
+        "type": { "type": "string", "enum": ["goal", "save", "yellow", "red", "sub", "own_goal", "penalty_saved", "injury"] },
         "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "playerName": { "type": "string", "minLength": 1, "maxLength": 110 },
@@ -337,6 +345,25 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "auctionId", "teamId", "teamName", "bidderUid", "amount", "createdAt"]
+    },
+    "LeagueNotification": {
+      "title": "LeagueNotification",
+      "description": "Notifica push in tempo reale per eventi partita in modalità CUSTOM.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "matchId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["goal", "assist", "goal_conceded", "red", "yellow", "injury"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "body": { "type": "string", "maxLength": 240 },
+        "teamId": { "type": "string", "maxLength": 128 },
+        "playerName": { "type": "string", "maxLength": 110 },
+        "minute": { "type": "integer" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "leagueId", "matchId", "type", "title", "body", "teamId", "playerName", "minute", "createdBy", "createdAt"]
     }
   },
   "firestore": {
@@ -399,6 +426,10 @@
     "/leagues/{leagueId}/auctions/{auctionId}/bids/{bidId}": {
       "schema": { "$ref": "#/entities/AuctionBid" },
       "description": "Storico dei rilanci effettuati per ogni asta."
+    },
+    "/leagues/{leagueId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/LeagueNotification" },
+      "description": "Notifiche push in tempo reale per gli eventi delle leghe CUSTOM."
     }
   }
 }

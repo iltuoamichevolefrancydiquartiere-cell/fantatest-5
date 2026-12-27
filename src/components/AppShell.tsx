@@ -16,10 +16,14 @@ import {
   X,
   Plus,
   Globe,
+  BarChart3,
+  Newspaper,
+  BellRing,
 } from 'lucide-react';
-import { AppView, GENERATED_IMAGES, League } from '../types/futsal';
+import { AppView, GENERATED_IMAGES, isCustomLeague, League } from '../types/futsal';
 import { TeamCrest } from './ui/TeamCrest';
 import { PWAInstallButton } from './ui/PWAInstallButton';
+import { useBrowserNotificationPermission } from '../hooks/useNotifications';
 
 interface AppShellProps {
   user: FirebaseUser;
@@ -35,7 +39,7 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard }> = [
+const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard; customOnly?: boolean }> = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'leagues', label: 'Leghe', icon: Shield },
   { id: 'teams', label: 'Squadre', icon: Shirt },
@@ -43,6 +47,8 @@ const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboar
   { id: 'players', label: 'Calciatori', icon: Users },
   { id: 'market', label: 'Mercato', icon: ArrowLeftRight },
   { id: 'championship', label: 'Campionato', icon: Calendar },
+  { id: 'stats', label: 'Statistiche', icon: BarChart3 },
+  { id: 'pressroom', label: 'Sala stampa', icon: Newspaper, customOnly: true },
   { id: 'scoring', label: 'Punteggi', icon: SlidersHorizontal },
 ];
 
@@ -62,6 +68,8 @@ const VIEW_TITLES: Record<AppView, string> = {
   players: 'Calciatori Futsal',
   market: 'Mercato Crediti',
   championship: 'Campionato e Risultati',
+  stats: 'Statistiche',
+  pressroom: 'Sala stampa',
   scoring: 'Regolamento e Punteggi',
 };
 
@@ -79,16 +87,32 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [clickedIcon, setClickedIcon] = useState<{ id: string; seq: number }>({ id: '', seq: 0 });
+  const customMode = isCustomLeague(activeLeague);
+  const { supported: pushSupported, permission: pushPermission, requestPermission } =
+    useBrowserNotificationPermission();
+
+  const visibleNavItems = NAV_ITEMS.filter((item) => !item.customOnly || customMode);
+
+  const triggerIconClick = (id: string) => {
+    setClickedIcon((prev) => ({ id, seq: prev.seq + 1 }));
+  };
 
   const handleNav = (view: AppView) => {
+    triggerIconClick(view);
     onSelectView(view);
     setMobileMenuOpen(false);
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-gradient-to-b from-[#0B3B8C] via-[#09327A] to-[#082452] border-r border-[#124FB5]/40 text-white">
+    <div className="relative flex flex-col h-full sidebar-aurora border-r border-[#124FB5]/45 text-white overflow-hidden">
+      {/* Soft moving vertical sheen across sidebar */}
+      <div
+        className="pointer-events-none absolute inset-x-0 h-44 bg-gradient-to-b from-transparent via-sky-300/20 to-transparent anim-sidebar-sheen"
+        aria-hidden="true"
+      />
       {/* Brand */}
-      <div className="px-4 h-16 flex items-center justify-between border-b border-white/15 shrink-0">
+      <div className="relative z-10 px-4 h-16 flex items-center justify-between border-b border-white/15 shrink-0">
         <button
           type="button"
           onClick={() => handleNav('dashboard')}
@@ -156,32 +180,45 @@ export function AppShell({
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Menu principale">
-        {NAV_ITEMS.map((item) => {
+      <nav className="relative z-10 flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Menu principale">
+        {visibleNavItems.map((item, idx) => {
           const Icon = item.icon;
           const active = activeView === item.id;
           const showBadge = item.id === 'infirmary' && injuredCount > 0;
+          const isClicked = clickedIcon.id === item.id;
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => handleNav(item.id)}
-              className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              style={{ animationDelay: `${idx * 35}ms` }}
+              className={`group w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap icon-hover-bounce hover:translate-x-1 active:scale-[0.98] anim-slide-up ${
                 active
-                  ? 'bg-white text-[#0B3B8C] font-semibold shadow-sm'
-                  : 'text-sky-100/90 hover:text-white hover:bg-white/12'
+                  ? 'bg-white text-[#0B3B8C] font-semibold shadow-[0_6px_16px_rgba(0,0,0,0.22)]'
+                  : 'text-sky-100/90 hover:text-white hover:bg-white/14'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
-                <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? 'text-[#0EA5E9]' : showBadge ? 'text-red-400' : 'text-sky-300'
+                <span
+                  key={isClicked ? `ic-${clickedIcon.seq}` : `ic-idle`}
+                  className={`inline-flex items-center justify-center ${
+                    isClicked ? 'anim-icon-click' : ''
                   }`}
-                />
+                >
+                  <Icon
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                      active
+                        ? 'text-[#0EA5E9]'
+                        : showBadge
+                        ? 'text-red-400 anim-heartbeat'
+                        : 'text-sky-300 group-hover:text-white'
+                    }`}
+                  />
+                </span>
                 <span>{item.label}</span>
               </span>
               {showBadge && (
-                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center tabular-nums">
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center tabular-nums anim-pop-in">
                   {injuredCount}
                 </span>
               )}
@@ -250,10 +287,10 @@ export function AppShell({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#082452]/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#082452]/60 backdrop-blur-sm anim-backdrop-in"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl">
+          <aside className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl anim-drawer-in">
             {sidebarContent}
           </aside>
         </div>
@@ -360,16 +397,27 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
+            {customMode && pushSupported && pushPermission !== 'granted' && (
+              <button
+                type="button"
+                onClick={() => void requestPermission()}
+                title="Attiva notifiche push per eventi live"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 hover:bg-sky-100 text-[#0B3B8C] text-xs font-semibold transition-colors cursor-pointer icon-hover-bounce"
+              >
+                <BellRing className="w-3.5 h-3.5 text-[#0EA5E9] anim-wiggle" />
+                <span>Notifiche</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleNav('infirmary')}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer icon-hover-bounce ${
                 injuredCount > 0
                   ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'
                   : 'bg-[#F4F9FF] border-sky-200 text-[#0B3B8C] hover:bg-sky-100'
               }`}
             >
-              <HeartPulse className={`w-3.5 h-3.5 ${injuredCount > 0 ? 'text-red-500' : 'text-[#0EA5E9]'}`} />
+              <HeartPulse className={`w-3.5 h-3.5 ${injuredCount > 0 ? 'text-red-500 anim-heartbeat' : 'text-[#0EA5E9]'}`} />
               <span>{injuredCount > 0 ? `${injuredCount} in infermeria` : 'Infermeria'}</span>
             </button>
             {activeLeague ? (
@@ -408,16 +456,20 @@ export function AppShell({
               const Icon = item.icon;
               const active = activeView === item.id;
               const showBadge = item.id === 'infirmary' && injuredCount > 0;
+              const isClicked = clickedIcon.id === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => handleNav(item.id)}
-                  className={`relative flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
+                  className={`relative flex flex-col items-center justify-center gap-1 transition-all duration-200 cursor-pointer active:scale-95 ${
                     active ? 'text-[#38BDF8]' : 'text-sky-100/65 hover:text-white'
                   }`}
                 >
-                  <div className="relative">
+                  <div
+                    key={isClicked ? `mob-${clickedIcon.seq}` : 'mob-idle'}
+                    className={`relative ${isClicked ? 'anim-icon-click' : ''}`}
+                  >
                     <Icon className="w-5 h-5" />
                     {showBadge && (
                       <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border border-[#082452] tabular-nums">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { isSafeHttpUrl, isValidHex, FutsalRole, FUTSAL_ROLE_COLORS } from '../../types/futsal';
 import { isSafeImageDataUrl } from '../../lib/imageUtils';
 import { usePlayerAvatars } from '../../context/CrestContext';
+import { StylizedFace } from './StylizedFace';
 
 interface PlayerAvatarProps {
   firstName: string;
@@ -12,6 +13,9 @@ interface PlayerAvatarProps {
   accentColor?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg';
   previewDataUrl?: string;
+  useStylizedFace?: boolean;
+  rounded?: 'lg' | 'full';
+  className?: string;
 }
 
 const SIZE_CLASSES = {
@@ -30,7 +34,11 @@ export function PlayerAvatar({
   accentColor,
   size = 'md',
   previewDataUrl,
+  useStylizedFace = true,
+  rounded = 'lg',
+  className = '',
 }: PlayerAvatarProps) {
+  const shapeClass = rounded === 'full' ? 'rounded-full' : 'rounded-lg';
   const [failed, setFailed] = useState(false);
   const playerAvatars = usePlayerAvatars();
   const bg = accentColor && isValidHex(accentColor) ? accentColor : FUTSAL_ROLE_COLORS[role];
@@ -56,7 +64,7 @@ export function PlayerAvatar({
   if (resolvedUrl && !failed) {
     return (
       <div
-        className={`${SIZE_CLASSES[size]} shrink-0 rounded-lg overflow-hidden bg-white border-2 shadow-xs`}
+        className={`${SIZE_CLASSES[size]} shrink-0 ${shapeClass} overflow-hidden bg-white border-2 shadow-xs ${className}`}
         style={{ borderColor: `${bg}CC` }}
       >
         <img
@@ -70,9 +78,29 @@ export function PlayerAvatar({
     );
   }
 
+  if (useStylizedFace) {
+    return (
+      <div
+        className={`${SIZE_CLASSES[size]} shrink-0 ${shapeClass} overflow-hidden border-2 shadow-xs relative bg-[#082452] ${className}`}
+        style={{ borderColor: `${bg}CC` }}
+        aria-label={`${firstName} ${lastName}`}
+      >
+        <StylizedFace seed={`${firstName}-${lastName}-${shirtNumber}-${role}`} accentColor={bg} />
+        {size !== 'xs' && rounded !== 'full' && (
+          <span
+            className="absolute bottom-0 right-0 px-1 rounded-tl font-mono text-[8px] font-bold text-white leading-tight tabular-nums"
+            style={{ backgroundColor: bg }}
+          >
+            {shirtNumber}
+          </span>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
-      className={`${SIZE_CLASSES[size]} shrink-0 rounded-lg flex flex-col items-center justify-center font-display font-bold text-white border border-sky-200/40 select-none`}
+      className={`${SIZE_CLASSES[size]} shrink-0 ${shapeClass} flex flex-col items-center justify-center font-display font-bold text-white border border-sky-200/40 select-none ${className}`}
       style={{
         background: `linear-gradient(135deg, ${bg} 0%, #0B3B8C 100%)`,
       }}
@@ -87,4 +115,5 @@ export function PlayerAvatar({
     </div>
   );
 }
+
 

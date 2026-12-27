@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import {
   ArrowRight,
   Calendar,
   Check,
@@ -200,16 +191,6 @@ export function DashboardView({
         .sort((a, b) => b.stats.saves - a.stats.saves || b.stats.cleanSheets - a.stats.cleanSheets)
         .slice(0, 4),
     [players],
-  );
-
-  const chartData = useMemo(
-    () =>
-      standings.slice(0, 8).map((row) => ({
-        name: row.team.name.length > 10 ? `${row.team.name.slice(0, 9)}…` : row.team.name,
-        Punti: row.points,
-        Gol: row.goalsFor,
-      })),
-    [standings],
   );
 
   const getTeam = (id: string) => teams.find((t) => t.id === id);
@@ -1587,49 +1568,23 @@ export function DashboardView({
       {/* 5. STATISTICHE SQUADRE & LEADERBOARD FUTSAL */}
       {(standings.length > 0 || topScorers.length > 0 || topKeepers.length > 0) && (
         <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-6 rounded-xl bg-white border border-sky-200 p-5 shadow-xs">
-            <div className="mb-4">
+          <div className="lg:col-span-6 rounded-xl bg-gradient-to-br from-[#F4F9FF] to-white border border-sky-200 p-6 shadow-xs flex flex-col justify-between gap-4">
+            <div>
               <h3 className="font-display font-bold text-[#0B2F6B] text-base">
-                Statistiche squadre
+                Statistiche squadre e grafici
               </h3>
-              <p className="text-xs text-[#5574A6]">Punti e gol segnati nel torneo</p>
+              <p className="text-xs text-[#5574A6] mt-1">
+                Consulta il grafico completo di punti, gol fatti, gol subiti e classifiche individuali nella sezione dedicata.
+              </p>
             </div>
-            {chartData.length > 0 ? (
-              <div className="h-[230px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                    <CartesianGrid stroke="#E0EEFF" strokeDasharray="3 3" vertical={false} />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fill: '#5574A6', fontSize: 11 }}
-                      axisLine={{ stroke: '#CFE4FF' }}
-                      tickLine={false}
-                    />
-                    <YAxis
-                      tick={{ fill: '#5574A6', fontSize: 11 }}
-                      axisLine={false}
-                      tickLine={false}
-                      allowDecimals={false}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        border: '1px solid #BAE6FD',
-                        borderRadius: '10px',
-                        color: '#0B2F6B',
-                        fontSize: '12px',
-                      }}
-                    />
-                    <Bar dataKey="Punti" fill="#0B3B8C" radius={[5, 5, 0, 0]} />
-                    <Bar dataKey="Gol" fill="#0EA5E9" radius={[5, 5, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="h-[200px] flex items-center justify-center text-sm text-[#5574A6]">
-                Aggiungi squadre per visualizzare il grafico.
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={() => onNavigate('stats')}
+              className="inline-flex items-center justify-center gap-2 self-start px-4 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-bold shadow-xs transition-all cursor-pointer icon-hover-bounce"
+            >
+              Apri Statistiche
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
 
           <div className="lg:col-span-3 rounded-xl bg-white border border-sky-200 p-5 shadow-xs">

@@ -11,15 +11,19 @@ import {
   Upload,
   X,
   RotateCcw,
+  Building2,
 } from 'lucide-react';
 import {
   EMPTY_PLAYER_STATS,
   FUTSAL_ROLE_COLORS,
   FUTSAL_ROLE_LABELS,
   FutsalRole,
+  isCustomLeague,
   League,
   Player,
   PlayerAttributes,
+  SECONDARY_ROLE_LABELS,
+  SecondaryRole,
   Team,
 } from '../../types/futsal';
 import {
@@ -68,8 +72,9 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | FutsalRole>('ALL');
   const [teamFilter, setTeamFilter] = useState<string>('ALL');
+  const [clubFilter, setClubFilter] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<'overall' | 'value' | 'goals' | 'assists' | 'saves'>('overall');
-  const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [viewMode, setViewMode] = useState<'cards' | 'table' | 'clubs'>('cards');
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Player | null>(null);
@@ -93,6 +98,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
     lastName: '',
     age: 24,
     role: FutsalRole.LAT,
+    secondaryRole: '' as SecondaryRole,
     nationality: 'Italia',
     clubName: 'Svincolato',
     teamId: '',
@@ -104,6 +110,16 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
     attributes: { ...DEFAULT_ATTRS },
   });
 
+  const customMode = isCustomLeague(league);
+
+  const uniqueClubs = useMemo(
+    () =>
+      Array.from(new Set(players.map((p) => (p.clubName || 'Svincolato').trim()).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    [players],
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return players
@@ -111,6 +127,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
         if (roleFilter !== 'ALL' && p.role !== roleFilter) return false;
         if (teamFilter === 'FREE' && p.teamId !== '') return false;
         if (teamFilter !== 'ALL' && teamFilter !== 'FREE' && p.teamId !== teamFilter) return false;
+        if (customMode && clubFilter !== 'ALL' && (p.clubName || 'Svincolato').trim() !== clubFilter) return false;
         if (!q) return true;
         return `${p.firstName} ${p.lastName} ${p.clubName} ${p.nationality}`.toLowerCase().includes(q);
       })
@@ -121,7 +138,18 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
         if (sortBy === 'saves') return b.stats.saves - a.stats.saves;
         return b.overall - a.overall;
       });
-  }, [players, search, roleFilter, teamFilter, sortBy]);
+  }, [players, search, roleFilter, teamFilter, clubFilter, customMode, sortBy]);
+
+  const groupedByClub = useMemo(() => {
+    const map = new Map<string, Player[]>();
+    for (const p of filtered) {
+      const club = (p.clubName || 'Svincolato').trim() || 'Svincolato';
+      const arr = map.get(club);
+      if (arr) arr.push(p);
+      else map.set(club, [p]);
+    }
+    return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [filtered]);
 
   if (!league) {
     return (
@@ -149,6 +177,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
       lastName: '',
       age: 24,
       role: FutsalRole.LAT,
+      secondaryRole: '' as SecondaryRole,
       nationality: 'Italia',
       clubName: '',
       teamId: '',
@@ -186,6 +215,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
       lastName: player.lastName,
       age: player.age,
       role: player.role,
+      secondaryRole: (player.secondaryRole || '') as SecondaryRole,
       nationality: player.nationality,
       clubName: player.clubName,
       teamId: player.teamId,
@@ -398,19 +428,32 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
           ))}
         </select>
 
+        {customMode && (
+          <select
+            value={clubFilter}
+            onChange={(e) => setClubFilter(e.target.value)}
+            className="bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs text-[#0B2F6B] font-medium focus:outline-none focus:border-[#0EA5E9] focus:bg-white"
+          >
+            <option value="ALL">Tutti i club ({uniqueClubs.length})</option>
+            {uniqueClubs.map((club) => (
+              <option key={club} value={club}>{club}</option>
+            ))}
+          </select>
+        )}
+
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
           className="bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs text-[#0B2F6B] font-medium focus:outline-none focus:border-[#0EA5E9] focus:bg-white"
         >
           <option value="overall">Ordina: Valutazione</option>
-          <option value="value">Ordina: Valore</option>
+          <option value="value">Ordina: Quotazione</option>
           <option value="goals">Ordina: Gol</option>
           <option value="assists">Ordina: Assist</option>
           <option value="saves">Ordina: Parate</option>
         </select>
 
-        {/* View Toggle: Collectible Cards vs Table */}
+        {/* View Toggle: Collectible Cards vs Table vs Clubs (CUSTOM) */}
         <div className="flex items-center gap-1 p-1 bg-[#F4F9FF] border border-sky-200 rounded-lg">
           <button
             type="button"
@@ -434,6 +477,19 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
             <List className="w-3.5 h-3.5" />
             Tabella
           </button>
+          {customMode && (
+            <button
+              type="button"
+              onClick={() => setViewMode('clubs')}
+              aria-label="Listone per club"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                viewMode === 'clubs' ? 'bg-[#1256C9] text-white shadow-xs' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+              }`}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              Per club
+            </button>
+          )}
         </div>
       </div>
 
@@ -471,6 +527,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
                   firstName={p.firstName}
                   lastName={p.lastName}
                   role={p.role}
+                  secondaryRole={customMode ? p.secondaryRole : undefined}
                   overall={p.overall}
                   shirtNumber={p.shirtNumber}
                   value={p.value}
@@ -513,6 +570,76 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
               </div>
             );
           })}
+        </div>
+      ) : customMode && viewMode === 'clubs' ? (
+        /* CUSTOM Listone Grouped Strictly by Club Name */
+        <div className="space-y-5">
+          {groupedByClub.map(([clubName, clubPlayers]) => (
+            <section
+              key={clubName}
+              className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs"
+            >
+              <div className="px-5 py-3.5 bg-[#F4F9FF] border-b border-sky-200 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Building2 className="w-4 h-4 text-[#0EA5E9]" />
+                  <h3 className="font-display font-bold text-base text-[#0B2F6B]">{clubName}</h3>
+                </div>
+                <span className="font-mono text-xs font-semibold text-[#5574A6] tabular-nums">
+                  {clubPlayers.length} gioc.
+                </span>
+              </div>
+              <div className="divide-y divide-sky-100">
+                {clubPlayers.map((p) => {
+                  const fantasyTeam = teams.find((t) => t.id === p.teamId);
+                  return (
+                    <div
+                      key={p.id}
+                      onClick={() => setSelected(p)}
+                      className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#F7FBFF] cursor-pointer transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <PlayerAvatar
+                          firstName={p.firstName}
+                          lastName={p.lastName}
+                          shirtNumber={p.shirtNumber}
+                          role={p.role}
+                          photoUrl={p.photoUrl}
+                          accentColor={p.avatarAccent}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-semibold text-sm text-[#0B2F6B] truncate">
+                            {p.firstName} {p.lastName}
+                          </div>
+                          <div className="text-[11px] text-[#5574A6] flex items-center gap-1.5 flex-wrap">
+                            <span
+                              className="inline-flex px-1.5 py-0.5 rounded font-mono text-[10px] font-bold text-white"
+                              style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
+                            >
+                              {p.role}
+                              {p.secondaryRole ? `/${p.secondaryRole}` : ''}
+                            </span>
+                            <span>{fantasyTeam ? fantasyTeam.name : 'Svincolato'}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4 shrink-0 text-right">
+                        <div className="hidden sm:block text-[11px] text-[#5574A6] font-mono tabular-nums">
+                          {p.stats.goals}G · {p.stats.assists}A · {p.stats.saves}P
+                        </div>
+                        <div className="font-mono font-bold text-xs text-[#0284C7] tabular-nums">
+                          {p.value} cr
+                        </div>
+                        <div className="font-mono font-extrabold text-sm text-[#0B2F6B] tabular-nums w-8">
+                          {p.overall}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </div>
       ) : (
         /* Table View */
@@ -740,6 +867,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
                 firstName={form.firstName}
                 lastName={form.lastName}
                 role={form.role}
+                secondaryRole={customMode ? form.secondaryRole || undefined : undefined}
                 overall={form.overall}
                 shirtNumber={form.shirtNumber}
                 value={form.value}
@@ -987,6 +1115,23 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
                 ))}
               </select>
             </div>
+            {customMode && (
+              <div>
+                <label className="block text-xs font-medium text-[#2D4A7C] mb-1.5">Secondo ruolo (opzionale)</label>
+                <select
+                  value={form.secondaryRole}
+                  onChange={(e) => setForm({ ...form, secondaryRole: e.target.value as SecondaryRole })}
+                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-sm text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9] focus:bg-white"
+                >
+                  <option value="">Nessuno</option>
+                  {(['CEN', FutsalRole.LAT, FutsalRole.ULT, FutsalRole.PIV, FutsalRole.UNI, FutsalRole.POR] as const).map((sr) => (
+                    <option key={sr} value={sr}>
+                      {sr} — {SECONDARY_ROLE_LABELS[sr]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label className="block text-xs font-medium text-[#2D4A7C] mb-1.5">Età (14–60)</label>
               <input

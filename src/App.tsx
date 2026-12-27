@@ -7,9 +7,10 @@ import {
   query,
   where,
 } from 'firebase/firestore';
-import { Trophy, Sparkles } from 'lucide-react';
+import { Trophy, Sparkles, Bell, X } from 'lucide-react';
 import { auth, db, handleFirestoreError, OperationType } from './lib/firebase';
 import {
+  autoLinkCoCoachUid,
   createLeague,
   ensureUserProfile,
   joinLeagueByCode,
@@ -25,13 +26,17 @@ import {
   AppView,
   Auction,
   CREST_PRESETS,
+  FUTSAL_CUSTOM_MAX_PARTICIPANTS,
+  isCustomLeague,
   League,
   LeagueMember,
+  LeagueNotification,
   Match,
   Player,
   Team,
   Transfer,
 } from './types/futsal';
+import { useLiveNotificationToasts } from './hooks/useNotifications';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AuthScreen } from './components/AuthScreen';
 import { AppShell } from './components/AppShell';
@@ -48,6 +53,9 @@ import { MarketView } from './components/views/MarketView';
 import { ChampionshipView } from './components/views/ChampionshipView';
 import { ScoringView } from './components/views/ScoringView';
 import { InfermeriaView } from './components/views/InfermeriaView';
+import { StatsView } from './components/views/StatsView';
+import { PressRoomView } from './components/views/PressRoomView';
+import { MatchLiveView } from './components/views/MatchLiveView';
 
 const ACTIVE_LEAGUE_STORAGE_KEY = 'fantacreator_active_league_id';
 
@@ -73,6 +81,8 @@ function FantaCreatorApp() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [auctions, setAuctions] = useState<Auction[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
+  const [notifications, setNotifications] = useState<LeagueNotification[]>([]);
+  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [uploadedCrests, setUploadedCrests] = useState<Record<string, string>>({});
   const [uploadedPlayerAvatars, setUploadedPlayerAvatars] = useState<Record<string, string>>({});
 
@@ -119,6 +129,8 @@ function FantaCreatorApp() {
         setTransfers([]);
         setAuctions([]);
         setMatches([]);
+        setNotifications([]);
+        setSelectedMatchId(null);
         setUploadedCrests({});
         setUploadedPlayerAvatars({});
         setLeaguesLoaded(false);
@@ -178,6 +190,8 @@ function FantaCreatorApp() {
       setTransfers([]);
       setAuctions([]);
       setMatches([]);
+      setNotifications([]);
+      setSelectedMatchId(null);
       setUploadedCrests({});
       setUploadedPlayerAvatars({});
       return;
@@ -261,6 +275,27 @@ function FantaCreatorApp() {
       (err) => handleFirestoreError(err, OperationType.LIST, `${base}/auctions`),
     );
 
+    const isSelectedCustom = activeLeague?.mode === 'custom';
+    const unsubNotifications = isSelectedCustom
+      ? onSnapshot(
+          query(collection(db, base, 'notifications'), limit(30)),
+          (snap) => {
+            const rows = snap.docs.map((d) => d.data() as LeagueNotification);
+            rows.sort((a, b) => {
+              const ta = (a.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+              const tb = (b.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+              return tb - ta;
+            });
+            setNotifications(rows);
+          },
+          () => setNotifications([]),
+        )
+      : () => {};
+
+    if (!isSelectedCustom) {
+      setNotifications([]);
+    }
+
     return () => {
       unsubMembers();
       unsubTeams();
@@ -270,8 +305,44 @@ function FantaCreatorApp() {
       unsubMatches();
       unsubCrests();
       unsubPlayerAvatars();
+      unsubNotifications();
     };
-  }, [authReady, uid, selectedId]);
+  }, [authReady, uid, selectedId, activeLeague?.mode]);
+
+  const activeLeagueIsCustom = isCustomLeague(activeLeague);
+  const { toasts, dismissToast } = useLiveNotificationToasts(notifications, activeLeagueIsCustom);
+
+  // Auto-link co-coach UID when invited user signs into a CUSTOM league
+  useEffect(() => {
+    if (!user || !activeLeague || !activeLeagueIsCustom || !user.email) return;
+    const emailLower = user.email.trim().toLowerCase();
+    for (const t of teams) {
+      const invited = (t.coCoachEmails ?? []).map((e) => e.toLowerCase()).includes(emailLower);
+      const linked = (t.coCoachUids ?? []).includes(user.uid);
+      if (invited && !linked) {
+        void autoLinkCoCoachUid(activeLeague.id, t, user);
+      }
+    }
+  }, [user, activeLeague, activeLeagueIsCustom, teams]);
+
+  // Clear selected match when switching away from championship
+  useEffect(() => {
+    if (activeView !== 'championship') {
+      setSelectedMatchId(null);
+    }
+  }, [activeView, activeLeague?.id]);
+
+  // Redirect away from pressroom if user switches to a STANDARD league
+  useEffect(() => {
+    if (activeView === 'pressroom' && !activeLeagueIsCustom) {
+      setActiveView('dashboard');
+    }
+  }, [activeView, activeLeagueIsCustom]);
+
+  const selectedMatch = useMemo(
+    () => (selectedMatchId ? matches.find((m) => m.id === selectedMatchId) ?? null : null),
+    [matches, selectedMatchId],
+  );
 
   const isAdmin = useMemo(() => {
     if (!user || !activeLeague) return false;
@@ -315,7 +386,17 @@ function FantaCreatorApp() {
     setModalSaving(true);
     setModalError('');
     try {
-      const id = await createLeague(newLeagueForm, user);
+      const id = await createLeague(
+        {
+          ...newLeagueForm,
+          mode: leaguePreset === 'custom' ? 'custom' : 'standard',
+          maxParticipants:
+            leaguePreset === 'custom'
+              ? Math.min(FUTSAL_CUSTOM_MAX_PARTICIPANTS, Math.max(2, newLeagueForm.maxParticipants))
+              : newLeagueForm.maxParticipants,
+        },
+        user,
+      );
       if (leaguePreset === 'serie_a1') {
         await seedSerieA1IntoLeague(id, user.uid, {
           includeRealTeams: serieA1IncludeTeams,
@@ -495,13 +576,44 @@ function FantaCreatorApp() {
               />
             )}
             {activeView === 'championship' && (
-              <ChampionshipView
+              selectedMatch && activeLeague ? (
+                <MatchLiveView
+                  user={user}
+                  league={activeLeague}
+                  match={selectedMatch}
+                  teams={teams}
+                  players={players}
+                  isAdmin={isAdmin}
+                  onBack={() => setSelectedMatchId(null)}
+                />
+              ) : (
+                <ChampionshipView
+                  user={user}
+                  league={activeLeague}
+                  teams={teams}
+                  players={players}
+                  matches={matches}
+                  isAdmin={isAdmin}
+                  onOpenMatchDetail={(m) => setSelectedMatchId(m.id)}
+                />
+              )
+            )}
+            {activeView === 'stats' && (
+              <StatsView
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                matches={matches}
+              />
+            )}
+            {activeView === 'pressroom' && activeLeagueIsCustom && (
+              <PressRoomView
                 user={user}
                 league={activeLeague}
                 teams={teams}
                 players={players}
                 matches={matches}
-                isAdmin={isAdmin}
+                notifications={notifications}
               />
             )}
             {activeView === 'scoring' && (
@@ -510,6 +622,34 @@ function FantaCreatorApp() {
           </>
         )}
       </AppShell>
+
+      {/* Live Push Notification Toasts (CUSTOM leagues only) */}
+      {activeLeagueIsCustom && toasts.length > 0 && (
+        <div className="fixed top-4 right-4 z-[70] flex flex-col gap-2 w-[320px] max-w-[calc(100vw-2rem)] pointer-events-none">
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              className="pointer-events-auto anim-toast-in bg-[#0B2F6B] text-white border border-sky-400/40 rounded-xl p-3.5 shadow-xl flex items-start gap-3"
+            >
+              <Bell className="w-4 h-4 text-sky-300 shrink-0 mt-0.5 anim-wiggle" />
+              <div className="min-w-0 flex-1">
+                <div className="font-display font-bold text-xs leading-tight">{toast.title}</div>
+                {toast.body && (
+                  <p className="text-[11px] text-sky-100/90 mt-0.5 leading-snug">{toast.body}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => dismissToast(toast.id)}
+                aria-label="Chiudi notifica"
+                className="text-sky-200 hover:text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Create New League Modal */}
       <Modal
@@ -677,11 +817,15 @@ function FantaCreatorApp() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Partecipanti massimi (2–20)</label>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+                {leaguePreset === 'custom'
+                  ? `Partecipanti massimi (2–${FUTSAL_CUSTOM_MAX_PARTICIPANTS})`
+                  : 'Partecipanti massimi (2–20)'}
+              </label>
               <input
                 type="number"
                 min={2}
-                max={20}
+                max={leaguePreset === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : 20}
                 value={newLeagueForm.maxParticipants}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, maxParticipants: Number(e.target.value) })}
                 className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"

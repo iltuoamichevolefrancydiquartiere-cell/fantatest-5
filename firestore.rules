@@ -61,6 +61,19 @@ service cloud.firestore {
         get(/databases/$(database)/documents/leagues/$(leagueId)/teams/$(teamId)).data.ownerId == request.auth.uid;
     }
 
+    function isLeagueCustom(leagueId) {
+      return exists(/databases/$(database)/documents/leagues/$(leagueId)) &&
+        'mode' in get(/databases/$(database)/documents/leagues/$(leagueId)).data &&
+        get(/databases/$(database)/documents/leagues/$(leagueId)).data.mode == 'custom';
+    }
+
+    function isCoCoachOf(data) {
+      return isSignedIn() &&
+        'coCoachUids' in data &&
+        data.coCoachUids is list &&
+        request.auth.uid in data.coCoachUids;
+    }
+
     function isStringOrEmpty(val, maxLen) {
       return val is string && val.size() <= maxLen;
     }
@@ -113,7 +126,9 @@ service cloud.firestore {
         rules.keys().hasOnly([
           'goal', 'assist', 'cleanSheetGK', 'cleanSheetTeam', 'save',
           'penaltySaved', 'yellowCard', 'doubleYellowRed', 'redCard',
-          'ownGoal', 'goalConcededGK', 'mvpBonus', 'captainMultiplier'
+          'ownGoal', 'goalConcededGK', 'mvpBonus', 'captainMultiplier',
+          'baseVote', 'penaltyMissed', 'winningGoal', 'drawGoal',
+          'foulNormal', 'foulNoCard', 'foulFreeKick', 'derbyHomeBonus'
         ]) &&
         rules.goal is number && rules.goal >= -20 && rules.goal <= 20 &&
         rules.assist is number && rules.assist >= -20 && rules.assist <= 20 &&
@@ -127,7 +142,23 @@ service cloud.firestore {
         rules.ownGoal is number && rules.ownGoal >= -20 && rules.ownGoal <= 20 &&
         rules.goalConcededGK is number && rules.goalConcededGK >= -20 && rules.goalConcededGK <= 20 &&
         rules.mvpBonus is number && rules.mvpBonus >= -20 && rules.mvpBonus <= 20 &&
-        rules.captainMultiplier is number && rules.captainMultiplier >= 1 && rules.captainMultiplier <= 3;
+        rules.captainMultiplier is number && rules.captainMultiplier >= 1 && rules.captainMultiplier <= 3 &&
+        (!('baseVote' in rules) || (rules.baseVote is number && rules.baseVote >= 0 && rules.baseVote <= 10)) &&
+        (!('penaltyMissed' in rules) || (rules.penaltyMissed is number && rules.penaltyMissed >= -20 && rules.penaltyMissed <= 20)) &&
+        (!('winningGoal' in rules) || (rules.winningGoal is number && rules.winningGoal >= -20 && rules.winningGoal <= 20)) &&
+        (!('drawGoal' in rules) || (rules.drawGoal is number && rules.drawGoal >= -20 && rules.drawGoal <= 20)) &&
+        (!('foulNormal' in rules) || (rules.foulNormal is number && rules.foulNormal >= -5 && rules.foulNormal <= 5)) &&
+        (!('foulNoCard' in rules) || (rules.foulNoCard is number && rules.foulNoCard >= -5 && rules.foulNoCard <= 5)) &&
+        (!('foulFreeKick' in rules) || (rules.foulFreeKick is number && rules.foulFreeKick >= -5 && rules.foulFreeKick <= 5)) &&
+        (!('derbyHomeBonus' in rules) || (rules.derbyHomeBonus is number && rules.derbyHomeBonus >= 0 && rules.derbyHomeBonus <= 5));
+    }
+
+    function isValidCustomSettings(cs) {
+      return cs is map && cs.keys().hasOnly([
+        'useBaseVoteSix', 'enableProgressiveGoals', 'enableSavesBonus',
+        'enableCaptain', 'enableViceCaptain', 'enableMvp',
+        'enableWinningGoal', 'enableDrawGoal', 'enableDerby', 'enableFouls'
+      ]);
     }
 
     function isValidLeague(data) {
@@ -141,7 +172,7 @@ service cloud.firestore {
           'id', 'name', 'description', 'primaryColor', 'secondaryColor', 'logoKey',
           'inviteCode', 'maxParticipants', 'initialCredits', 'benchSize',
           'halfDurationMinutes', 'doubleRoundRobin', 'scoringRules', 'ownerId',
-          'memberUids', 'createdAt', 'updatedAt'
+          'memberUids', 'mode', 'dataSource', 'customSettings', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
@@ -158,6 +189,9 @@ service cloud.firestore {
         isValidScoringRules(data.scoringRules) &&
         isValidId(data.ownerId) &&
         data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 20 && data.memberUids[0] is string &&
+        (!('mode' in data) || data.mode in ['standard', 'custom']) &&
+        (!('dataSource' in data) || data.dataSource in ['manual', 'external', 'import']) &&
+        (!('customSettings' in data) || isValidCustomSettings(data.customSettings)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -207,7 +241,8 @@ service cloud.firestore {
         data.keys().hasOnly([
           'id', 'leagueId', 'ownerId', 'name', 'shortName', 'crestKey',
           'primaryColor', 'secondaryColor', 'credits', 'formation',
-          'starterIds', 'benchIds', 'captainId', 'slotX', 'slotY',
+          'starterIds', 'benchIds', 'captainId', 'viceCaptainId',
+          'coCoachEmails', 'coCoachUids', 'slotX', 'slotY',
           'kit', 'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
@@ -225,6 +260,9 @@ service cloud.firestore {
         data.benchIds is list && data.benchIds.size() <= 10 &&
         (data.benchIds.size() == 0 || data.benchIds[0] is string) &&
         isOptionalId(data.captainId) &&
+        (!('viceCaptainId' in data) || isOptionalId(data.viceCaptainId)) &&
+        (!('coCoachEmails' in data) || (data.coCoachEmails is list && data.coCoachEmails.size() <= 3)) &&
+        (!('coCoachUids' in data) || (data.coCoachUids is list && data.coCoachUids.size() <= 3)) &&
         data.slotX is list && data.slotX.size() == 5 && data.slotX[0] is number &&
         data.slotY is list && data.slotY.size() == 5 && data.slotY[0] is number &&
         (!('kit' in data) || isValidTeamKit(data.kit)) &&
@@ -296,7 +334,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'id', 'leagueId', 'createdBy', 'firstName', 'lastName', 'age',
-          'role', 'nationality', 'clubName', 'teamId', 'value', 'overall',
+          'role', 'secondaryRole', 'nationality', 'clubName', 'teamId', 'value', 'overall',
           'shirtNumber', 'photoUrl', 'avatarAccent', 'stats', 'attributes',
           'injury', 'createdAt', 'updatedAt'
         ]) &&
@@ -307,6 +345,7 @@ service cloud.firestore {
         data.lastName is string && data.lastName.size() >= 1 && data.lastName.size() <= 50 &&
         data.age is int && data.age >= 14 && data.age <= 60 &&
         data.role in ['POR', 'ULT', 'LAT', 'PIV', 'UNI'] &&
+        (!('secondaryRole' in data) || data.secondaryRole in ['', 'POR', 'ULT', 'LAT', 'PIV', 'UNI', 'CEN']) &&
         data.nationality is string && data.nationality.size() >= 1 && data.nationality.size() <= 50 &&
         data.clubName is string && data.clubName.size() >= 1 && data.clubName.size() <= 60 &&
         isOptionalId(data.teamId) &&
@@ -360,7 +399,7 @@ service cloud.firestore {
           'id', 'leagueId', 'matchday', 'leg', 'homeTeamId', 'homeTeamName',
           'awayTeamId', 'awayTeamName', 'status', 'halfDurationMinutes',
           'homeGoals', 'awayGoals', 'homeFantasyPoints', 'awayFantasyPoints',
-          'mvpPlayerId', 'mvpPlayerName', 'notes', 'playedAt', 'updatedBy',
+          'mvpPlayerId', 'mvpPlayerName', 'isDerby', 'notes', 'playedAt', 'updatedBy',
           'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
@@ -379,6 +418,7 @@ service cloud.firestore {
         data.awayFantasyPoints is number &&
         isOptionalId(data.mvpPlayerId) &&
         isStringOrEmpty(data.mvpPlayerName, 110) &&
+        (!('isDerby' in data) || data.isDerby is bool) &&
         isStringOrEmpty(data.notes, 300) &&
         isStringOrEmpty(data.playedAt, 40) &&
         isValidId(data.updatedBy) &&
@@ -399,6 +439,8 @@ service cloud.firestore {
           'subbedOut', 'minutesPlayed', 'goals', 'assists', 'saves',
           'penaltiesSaved', 'cleanSheet', 'goalsConceded', 'yellowCards',
           'doubleYellowRed', 'redCards', 'ownGoals', 'isMvp', 'isCaptain',
+          'isViceCaptain', 'isWinningGoal', 'isDrawGoal', 'penaltyMissed',
+          'foulsNormal', 'foulsNoCard', 'foulsFreeKick', 'baseVote',
           'fantasyPoints', 'updatedAt'
         ]) &&
         isValidId(data.playerId) &&
@@ -421,6 +463,14 @@ service cloud.firestore {
         data.ownGoals is int && data.ownGoals >= 0 && data.ownGoals <= 10 &&
         data.isMvp is bool &&
         data.isCaptain is bool &&
+        (!('isViceCaptain' in data) || data.isViceCaptain is bool) &&
+        (!('isWinningGoal' in data) || data.isWinningGoal is bool) &&
+        (!('isDrawGoal' in data) || data.isDrawGoal is bool) &&
+        (!('penaltyMissed' in data) || (data.penaltyMissed is int && data.penaltyMissed >= 0 && data.penaltyMissed <= 10)) &&
+        (!('foulsNormal' in data) || (data.foulsNormal is int && data.foulsNormal >= 0 && data.foulsNormal <= 30)) &&
+        (!('foulsNoCard' in data) || (data.foulsNoCard is int && data.foulsNoCard >= 0 && data.foulsNoCard <= 30)) &&
+        (!('foulsFreeKick' in data) || (data.foulsFreeKick is int && data.foulsFreeKick >= 0 && data.foulsFreeKick <= 20)) &&
+        (!('baseVote' in data) || (data.baseVote is number && data.baseVote >= 0 && data.baseVote <= 10)) &&
         data.fantasyPoints is number &&
         data.updatedAt is timestamp;
     }
@@ -437,7 +487,7 @@ service cloud.firestore {
         isValidId(data.id) &&
         data.minute is int && data.minute >= 0 && data.minute <= 100 &&
         data.half in [1, 2] &&
-        data.type in ['goal', 'save', 'yellow', 'red', 'sub', 'own_goal', 'penalty_saved'] &&
+        data.type in ['goal', 'save', 'yellow', 'red', 'sub', 'own_goal', 'penalty_saved', 'injury'] &&
         isValidId(data.teamId) &&
         isValidId(data.playerId) &&
         data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 110 &&
@@ -519,6 +569,28 @@ service cloud.firestore {
         data.teamName is string && data.teamName.size() >= 1 && data.teamName.size() <= 80 &&
         isValidId(data.bidderUid) &&
         data.amount is number && data.amount >= 1 && data.amount <= 50000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'id', 'leagueId', 'matchId', 'type', 'title', 'body',
+          'teamId', 'playerName', 'minute', 'createdBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'leagueId', 'matchId', 'type', 'title', 'body',
+          'teamId', 'playerName', 'minute', 'createdBy', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.leagueId) &&
+        isOptionalId(data.matchId) &&
+        data.type in ['goal', 'assist', 'goal_conceded', 'red', 'yellow', 'injury'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        isStringOrEmpty(data.body, 240) &&
+        isOptionalId(data.teamId) &&
+        isStringOrEmpty(data.playerName, 110) &&
+        data.minute is int && data.minute >= 0 && data.minute <= 120 &&
+        isValidId(data.createdBy) &&
         data.createdAt is timestamp;
     }
 
@@ -633,7 +705,8 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly([
               'name', 'description', 'primaryColor', 'secondaryColor', 'logoKey',
               'maxParticipants', 'initialCredits', 'benchSize',
-              'halfDurationMinutes', 'doubleRoundRobin', 'scoringRules', 'updatedAt'
+              'halfDurationMinutes', 'doubleRoundRobin', 'scoringRules',
+              'mode', 'dataSource', 'customSettings', 'updatedAt'
             ])
           ) ||
           // Action 2: Authenticated user joins atomically with matching invite code
@@ -739,6 +812,7 @@ service cloud.firestore {
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'name', 'shortName', 'crestKey', 'primaryColor', 'secondaryColor',
                 'credits', 'formation', 'starterIds', 'benchIds', 'captainId',
+                'viceCaptainId', 'coCoachEmails', 'coCoachUids',
                 'slotX', 'slotY', 'kit', 'updatedAt'
               ])
             ) ||
@@ -747,8 +821,22 @@ service cloud.firestore {
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'name', 'shortName', 'crestKey', 'primaryColor', 'secondaryColor',
                 'credits', 'formation', 'starterIds', 'benchIds', 'captainId',
+                'viceCaptainId', 'coCoachEmails', 'coCoachUids',
                 'slotX', 'slotY', 'kit', 'updatedAt'
               ])
+            ) ||
+            (
+              isCoCoachOf(existing()) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'formation', 'starterIds', 'benchIds', 'captainId', 'viceCaptainId',
+                'slotX', 'slotY', 'updatedAt'
+              ])
+            ) ||
+            (
+              'coCoachEmails' in existing() &&
+              request.auth.token.email is string &&
+              request.auth.token.email.lower() in existing().coCoachEmails &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['coCoachUids', 'updatedAt'])
             )
           );
         allow delete: if isVerified() &&
@@ -830,7 +918,7 @@ service cloud.firestore {
             (
               isLeagueAdmin(leagueId) &&
               incoming().diff(existing()).affectedKeys().hasOnly([
-                'firstName', 'lastName', 'age', 'role', 'nationality', 'clubName',
+                'firstName', 'lastName', 'age', 'role', 'secondaryRole', 'nationality', 'clubName',
                 'teamId', 'value', 'overall', 'shirtNumber', 'photoUrl',
                 'avatarAccent', 'stats', 'attributes', 'injury', 'updatedAt'
               ])
@@ -942,7 +1030,7 @@ service cloud.firestore {
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'status', 'halfDurationMinutes', 'homeGoals', 'awayGoals',
                 'homeFantasyPoints', 'awayFantasyPoints', 'mvpPlayerId',
-                'mvpPlayerName', 'notes', 'playedAt', 'updatedBy', 'updatedAt'
+                'mvpPlayerName', 'isDerby', 'notes', 'playedAt', 'updatedBy', 'updatedAt'
               ])
             ) ||
             (
@@ -951,7 +1039,7 @@ service cloud.firestore {
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'status', 'halfDurationMinutes', 'homeGoals', 'awayGoals',
                 'homeFantasyPoints', 'awayFantasyPoints', 'mvpPlayerId',
-                'mvpPlayerName', 'notes', 'playedAt', 'updatedBy', 'updatedAt'
+                'mvpPlayerName', 'isDerby', 'notes', 'playedAt', 'updatedBy', 'updatedAt'
               ])
             )
           );
@@ -988,7 +1076,10 @@ service cloud.firestore {
               'playerName', 'role', 'started', 'subbedIn', 'subbedOut',
               'minutesPlayed', 'goals', 'assists', 'saves', 'penaltiesSaved',
               'cleanSheet', 'goalsConceded', 'yellowCards', 'doubleYellowRed',
-              'redCards', 'ownGoals', 'isMvp', 'isCaptain', 'fantasyPoints', 'updatedAt'
+              'redCards', 'ownGoals', 'isMvp', 'isCaptain',
+              'isViceCaptain', 'isWinningGoal', 'isDrawGoal', 'penaltyMissed',
+              'foulsNormal', 'foulsNoCard', 'foulsFreeKick', 'baseVote',
+              'fantasyPoints', 'updatedAt'
             ]);
           allow delete: if isVerified() &&
             isValidId(leagueId) &&
@@ -1040,8 +1131,10 @@ service cloud.firestore {
           incoming().highestBidderTeamId == '' &&
           incoming().highestBidderUid == '' &&
           incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time &&
-          isLeagueMember(leagueId);
+          incoming().updatedAt == request.time && (
+            (isLeagueCustom(leagueId) && isLeagueAdmin(leagueId)) ||
+            (!isLeagueCustom(leagueId) && isLeagueMember(leagueId))
+          );
         allow update: if isVerified() &&
           isValidId(leagueId) &&
           isValidId(auctionId) &&
@@ -1112,6 +1205,28 @@ service cloud.firestore {
             isValidId(bidId) &&
             isLeagueAdmin(leagueId);
         }
+      }
+
+      // ----------------------------------------------------------------
+      // /leagues/{leagueId}/notifications/{notifId}
+      // ----------------------------------------------------------------
+      match /notifications/{notifId} {
+        allow get: if isValidId(leagueId) && isValidId(notifId) && isLeagueMember(leagueId);
+        allow list: if isLeagueMember(leagueId);
+        allow create: if isVerified() &&
+          isValidId(leagueId) &&
+          isValidId(notifId) &&
+          isValidNotification(incoming()) &&
+          incoming().id == notifId &&
+          incoming().leagueId == leagueId &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          isLeagueAdmin(leagueId);
+        allow update: if false;
+        allow delete: if isVerified() &&
+          isValidId(leagueId) &&
+          isValidId(notifId) &&
+          isLeagueAdmin(leagueId);
       }
     }
   }

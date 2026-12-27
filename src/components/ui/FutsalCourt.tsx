@@ -8,6 +8,7 @@ import {
 } from '../../types/futsal';
 import { isSafeImageDataUrl } from '../../lib/imageUtils';
 import { usePlayerAvatars } from '../../context/CrestContext';
+import { StylizedFace } from './StylizedFace';
 
 interface FutsalCourtProps {
   formation: FutsalFormation;
@@ -16,6 +17,7 @@ interface FutsalCourtProps {
   starterIds: string[];
   players: Player[];
   captainId: string;
+  viceCaptainId?: string;
   primaryColor: string;
   selectedSlot: number | null;
   interactive?: boolean;
@@ -30,6 +32,7 @@ export function FutsalCourt({
   starterIds,
   players,
   captainId,
+  viceCaptainId = '',
   primaryColor,
   selectedSlot,
   interactive = false,
@@ -126,6 +129,7 @@ export function FutsalCourt({
         const y = slotY[idx] ?? 50;
         const isSelected = selectedSlot === idx;
         const isCaptain = Boolean(player && captainId === player.id);
+        const isViceCaptain = Boolean(player && !isCaptain && viceCaptainId === player.id);
         const roleColor = player ? FUTSAL_ROLE_COLORS[player.role] : '#475569';
 
         let faceUrl = '';
@@ -144,17 +148,17 @@ export function FutsalCourt({
             type="button"
             data-slot-node="true"
             onClick={() => onSelectSlot?.(idx)}
-            className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 group focus-visible:outline-none cursor-pointer transition-transform duration-150 hover:scale-105"
+            className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 group focus-visible:outline-none cursor-pointer transition-all duration-200 hover:scale-105"
             style={{ left: `${x}%`, top: `${y}%` }}
           >
             <div className="relative">
               <div
-                className={`w-12 h-12 rounded-full overflow-hidden flex flex-col items-center justify-center border-2 transition-colors ${
+                className={`w-12 h-12 rounded-full overflow-hidden flex flex-col items-center justify-center border-2 transition-all ${
                   isSelected
-                    ? 'border-white ring-4 ring-blue-400/50'
+                    ? 'border-white ring-4 ring-sky-300/70 scale-105'
                     : player
-                    ? 'border-white/90'
-                    : 'border-dashed border-white/50 bg-[#08152B]/80'
+                    ? 'border-white/95 shadow-md'
+                    : 'border-dashed border-white/55 bg-[#08152B]/80'
                 }`}
                 style={
                   player
@@ -172,33 +176,36 @@ export function FutsalCourt({
                     className="w-full h-full object-cover object-top"
                   />
                 ) : player ? (
-                  <>
-                    <span className="font-display font-bold text-sm text-white leading-none tabular-nums">
-                      {player.shirtNumber}
-                    </span>
-                    <span className="font-mono text-[9px] text-white/85 leading-none mt-0.5">
-                      {player.role}
-                    </span>
-                  </>
+                  <StylizedFace
+                    seed={`${player.firstName}-${player.lastName}-${player.shirtNumber}-${player.role}`}
+                    accentColor={roleColor}
+                    jerseyColor={primaryColor || roleColor}
+                    className="w-full h-full"
+                  />
                 ) : (
-                  <span className="font-mono text-[10px] text-slate-300">+</span>
+                  <span className="font-mono text-[10px] text-slate-200 font-bold">{idx === 0 ? 'POR' : '+'}</span>
                 )}
               </div>
-              {player && faceUrl && (
+              {player && (
                 <span
-                  className="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-mono font-bold text-white flex items-center justify-center border border-[#050A14] tabular-nums"
+                  className="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-mono font-bold text-white flex items-center justify-center border border-[#050A14] tabular-nums shadow-xs"
                   style={{ backgroundColor: roleColor }}
                 >
                   {player.shirtNumber}
                 </span>
               )}
               {isCaptain && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-[#050A14] font-display font-extrabold text-[10px] flex items-center justify-center border border-[#050A14]">
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-[#050A14] font-display font-extrabold text-[10px] flex items-center justify-center border border-[#050A14] shadow-xs">
                   C
                 </span>
               )}
+              {isViceCaptain && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-sky-300 text-[#050A14] font-display font-extrabold text-[10px] flex items-center justify-center border border-[#050A14] shadow-xs">
+                  V
+                </span>
+              )}
             </div>
-            <span className="max-w-[92px] truncate px-2 py-0.5 rounded bg-[#050A14]/88 text-[11px] font-semibold text-white border border-white/10">
+            <span className="max-w-[96px] truncate px-2 py-0.5 rounded bg-[#050A14]/88 text-[11px] font-semibold text-white border border-white/15 shadow-xs">
               {player ? player.lastName : templateLabels[idx]}
             </span>
           </button>

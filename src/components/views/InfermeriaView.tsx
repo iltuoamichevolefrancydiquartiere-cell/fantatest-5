@@ -21,6 +21,7 @@ import {
   INJURY_STATUS_LABELS,
   InjurySeverity,
   InjuryStatus,
+  isCustomLeague,
   League,
   Player,
   Team,
@@ -77,9 +78,21 @@ export function InfermeriaView({
     notes: '',
   });
 
+  const customMode = isCustomLeague(league);
+
   const myTeamIds = useMemo(
-    () => new Set(teams.filter((t) => t.ownerId === user.uid).map((t) => t.id)),
+    () =>
+      new Set(
+        teams
+          .filter((t) => t.ownerId === user.uid || (t.coCoachUids ?? []).includes(user.uid))
+          .map((t) => t.id),
+      ),
     [teams, user.uid],
+  );
+
+  const scopedPool = useMemo(
+    () => (customMode ? players.filter((p) => myTeamIds.has(p.teamId)) : players),
+    [customMode, players, myTeamIds],
   );
 
   const canReportForPlayer = (_p: Player) => isAdmin;
@@ -99,7 +112,7 @@ export function InfermeriaView({
 
   const injuredPlayers = useMemo(
     () =>
-      players
+      scopedPool
         .filter((p) => Boolean(p.injury))
         .sort((a, b) => {
           const order: Record<InjuryStatus, number> = { infortunato: 0, in_dubbio: 1, recupero: 2 };
@@ -107,7 +120,7 @@ export function InfermeriaView({
           if (sDiff !== 0) return sDiff;
           return (b.injury!.reportedAt || '').localeCompare(a.injury!.reportedAt || '');
         }),
-    [players],
+    [scopedPool],
   );
 
   const injuredStartersInMyTeams = useMemo(() => {
@@ -135,9 +148,9 @@ export function InfermeriaView({
       infortunati,
       inDubbio,
       recupero,
-      disponibili: Math.max(0, players.length - injuredPlayers.length),
+      disponibili: Math.max(0, scopedPool.length - injuredPlayers.length),
     };
-  }, [injuredPlayers, players.length]);
+  }, [injuredPlayers, scopedPool.length]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -239,12 +252,19 @@ export function InfermeriaView({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0284C7] mb-1">
-            <HeartPulse className="w-3.5 h-3.5 text-red-500" />
+            <HeartPulse className="w-3.5 h-3.5 text-red-500 anim-heartbeat" />
             Centro Medico Futsal
           </div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">Infermeria</h2>
+          <h2 className="font-display font-bold text-2xl text-[#0B2F6B] flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
+              <HeartPulse className="w-5 h-5 text-red-500 anim-heartbeat" />
+            </span>
+            Infermeria
+          </h2>
           <p className="text-sm text-[#5574A6] mt-0.5">
-            Tieni sotto controllo gli infortuni, i giocatori in dubbio e i tempi di rientro di tutta la lega.
+            {customMode
+              ? 'Visualizza esclusivamente i giocatori della tua rosa con stato medico e rientro previsto.'
+              : 'Tieni sotto controllo gli infortuni, i giocatori in dubbio e i tempi di rientro di tutta la lega.'}
           </p>
         </div>
         {isAdmin ? (
@@ -388,7 +408,7 @@ export function InfermeriaView({
           ))}
         </div>
 
-        {myTeamIds.size > 0 && (
+        {!customMode && myTeamIds.size > 0 && (
           <div className="flex items-center gap-1 p-1 bg-[#F4F9FF] border border-sky-200 rounded-lg">
             <button
               type="button"

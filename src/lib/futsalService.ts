@@ -19,10 +19,14 @@ import { isSafeImageDataUrl } from './imageUtils';
 import {
   Auction,
   AuctionBid,
+  calculateCustomPerformancePoints,
   calculatePerformancePoints,
+  CustomLeagueSettings,
+  DEFAULT_CUSTOM_SETTINGS,
   DEFAULT_SCORING_RULES,
   EMPTY_PLAYER_STATS,
   FORMATION_TEMPLATES,
+  FUTSAL_CUSTOM_MAX_PARTICIPANTS,
   FutsalFormation,
   FutsalRole,
   generateInviteCode,
@@ -31,13 +35,17 @@ import {
   InjuryStatus,
   INJURY_SEVERITY_LABELS,
   INJURY_STATUS_LABELS,
+  isCustomLeague,
   isValidHex,
   KitCollar,
   KitPattern,
   KIT_COLLAR_LABELS,
   KIT_PATTERN_LABELS,
   League,
+  LeagueDataSource,
   LeagueMember,
+  LeagueMode,
+  LeagueNotificationType,
   makeId,
   Match,
   MatchEvent,
@@ -46,7 +54,9 @@ import {
   PlayerAttributes,
   PlayerInjury,
   PlayerStats,
+  resolveCustomSettings,
   ScoringRules,
+  SecondaryRole,
   Team,
   TeamKit,
   FUTSAL_ROLE_COLORS,
@@ -146,10 +156,28 @@ export interface CreateLeagueInput {
   halfDurationMinutes: number;
   doubleRoundRobin: boolean;
   scoringRules?: Partial<ScoringRules>;
+  mode?: LeagueMode;
+  dataSource?: LeagueDataSource;
+  customSettings?: Partial<CustomLeagueSettings>;
 }
 
-export function sanitizeScoringRules(input?: Partial<ScoringRules>): ScoringRules {
+export function sanitizeCustomSettings(input?: Partial<CustomLeagueSettings>): CustomLeagueSettings {
   return {
+    useBaseVoteSix: input?.useBaseVoteSix ?? DEFAULT_CUSTOM_SETTINGS.useBaseVoteSix,
+    enableProgressiveGoals: input?.enableProgressiveGoals ?? DEFAULT_CUSTOM_SETTINGS.enableProgressiveGoals,
+    enableSavesBonus: input?.enableSavesBonus ?? DEFAULT_CUSTOM_SETTINGS.enableSavesBonus,
+    enableCaptain: input?.enableCaptain ?? DEFAULT_CUSTOM_SETTINGS.enableCaptain,
+    enableViceCaptain: input?.enableViceCaptain ?? DEFAULT_CUSTOM_SETTINGS.enableViceCaptain,
+    enableMvp: input?.enableMvp ?? DEFAULT_CUSTOM_SETTINGS.enableMvp,
+    enableWinningGoal: input?.enableWinningGoal ?? DEFAULT_CUSTOM_SETTINGS.enableWinningGoal,
+    enableDrawGoal: input?.enableDrawGoal ?? DEFAULT_CUSTOM_SETTINGS.enableDrawGoal,
+    enableDerby: input?.enableDerby ?? DEFAULT_CUSTOM_SETTINGS.enableDerby,
+    enableFouls: input?.enableFouls ?? DEFAULT_CUSTOM_SETTINGS.enableFouls,
+  };
+}
+
+export function sanitizeScoringRules(input?: Partial<ScoringRules>, mode?: LeagueMode): ScoringRules {
+  const base: ScoringRules = {
     goal: clampNum(input?.goal ?? DEFAULT_SCORING_RULES.goal, -20, 20, DEFAULT_SCORING_RULES.goal),
     assist: clampNum(input?.assist ?? DEFAULT_SCORING_RULES.assist, -20, 20, DEFAULT_SCORING_RULES.assist),
     cleanSheetGK: clampNum(input?.cleanSheetGK ?? DEFAULT_SCORING_RULES.cleanSheetGK, -20, 20, DEFAULT_SCORING_RULES.cleanSheetGK),
@@ -164,6 +192,18 @@ export function sanitizeScoringRules(input?: Partial<ScoringRules>): ScoringRule
     mvpBonus: clampNum(input?.mvpBonus ?? DEFAULT_SCORING_RULES.mvpBonus, -20, 20, DEFAULT_SCORING_RULES.mvpBonus),
     captainMultiplier: clampNum(input?.captainMultiplier ?? DEFAULT_SCORING_RULES.captainMultiplier, 1, 3, DEFAULT_SCORING_RULES.captainMultiplier),
   };
+
+  if (mode === 'custom' || input?.baseVote !== undefined || input?.foulNormal !== undefined) {
+    base.baseVote = clampNum(input?.baseVote ?? 6, 0, 10, 6);
+    base.penaltyMissed = clampNum(input?.penaltyMissed ?? -3, -20, 20, -3);
+    base.winningGoal = clampNum(input?.winningGoal ?? 1, -20, 20, 1);
+    base.drawGoal = clampNum(input?.drawGoal ?? 0.5, -20, 20, 0.5);
+    base.foulNormal = clampNum(input?.foulNormal ?? -0.2, -5, 5, -0.2);
+    base.foulNoCard = clampNum(input?.foulNoCard ?? -0.1, -5, 5, -0.1);
+    base.foulFreeKick = clampNum(input?.foulFreeKick ?? -0.5, -5, 5, -0.5);
+    base.derbyHomeBonus = clampNum(input?.derbyHomeBonus ?? 0.5, 0, 5, 0.5);
+  }
+  return base;
 }
 
 export async function createLeague(input: CreateLeagueInput, user: FirebaseUser): Promise<string> {
@@ -171,6 +211,8 @@ export async function createLeague(input: CreateLeagueInput, user: FirebaseUser)
   const inviteCode = generateInviteCode();
   const displayName = cleanStr(user.displayName || user.email?.split('@')[0] || 'Mister', 80, 'Mister');
   const leagueName = cleanStr(input.name, 80, 'Nuova Lega Futsal');
+  const mode: LeagueMode = input.mode ?? 'custom';
+  const maxCap = mode === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : 20;
 
   try {
     const batch = writeBatch(db);
@@ -178,7 +220,7 @@ export async function createLeague(input: CreateLeagueInput, user: FirebaseUser)
     const memberRef = doc(db, 'leagues', leagueId, 'members', user.uid);
     const inviteRef = doc(db, 'leagueInvites', inviteCode);
 
-    batch.set(leagueRef, {
+    const payload: Record<string, unknown> = {
       id: leagueId,
       name: leagueName,
       description: cleanStr(input.description, 400, ''),
@@ -186,17 +228,24 @@ export async function createLeague(input: CreateLeagueInput, user: FirebaseUser)
       secondaryColor: cleanHex(input.secondaryColor, '#FFFFFF'),
       logoKey: cleanStr(input.logoKey, 300, 'shield'),
       inviteCode,
-      maxParticipants: clampInt(input.maxParticipants, 2, 20, 8),
+      maxParticipants: clampInt(input.maxParticipants, 2, maxCap, Math.min(8, maxCap)),
       initialCredits: clampInt(input.initialCredits, 50, 10000, 500),
       benchSize: clampInt(input.benchSize, 1, 10, 5),
       halfDurationMinutes: clampInt(input.halfDurationMinutes, 10, 120, 60),
       doubleRoundRobin: Boolean(input.doubleRoundRobin),
-      scoringRules: sanitizeScoringRules(input.scoringRules),
+      scoringRules: sanitizeScoringRules(input.scoringRules, mode),
       ownerId: user.uid,
       memberUids: [user.uid],
+      mode,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (mode === 'custom') {
+      payload.dataSource = input.dataSource ?? 'manual';
+      payload.customSettings = sanitizeCustomSettings(input.customSettings);
+    }
+
+    batch.set(leagueRef, payload);
 
     batch.set(memberRef, {
       uid: user.uid,
@@ -287,27 +336,42 @@ export async function updateLeagueSettings(
     halfDurationMinutes: number;
     doubleRoundRobin: boolean;
     scoringRules: ScoringRules;
+    mode: LeagueMode;
+    dataSource: LeagueDataSource;
+    customSettings: CustomLeagueSettings;
   }>,
 ): Promise<void> {
   const path = `leagues/${league.id}`;
+  const effectiveMode = patch.mode ?? league.mode ?? 'standard';
+  const maxCap = effectiveMode === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : 20;
   try {
     const leagueName = cleanStr(patch.name ?? league.name, 80, league.name);
     const minParticipants = Math.max(2, league.memberUids.length);
     const batch = writeBatch(db);
-    batch.update(doc(db, 'leagues', league.id), {
+    const payload: Record<string, unknown> = {
       name: leagueName,
       description: cleanStr(patch.description ?? league.description, 400, ''),
       primaryColor: cleanHex(patch.primaryColor ?? league.primaryColor, league.primaryColor),
       secondaryColor: cleanHex(patch.secondaryColor ?? league.secondaryColor, league.secondaryColor),
       logoKey: cleanStr(patch.logoKey ?? league.logoKey, 300, 'shield'),
-      maxParticipants: clampInt(patch.maxParticipants ?? league.maxParticipants, minParticipants, 20, league.maxParticipants),
+      maxParticipants: clampInt(
+        patch.maxParticipants ?? league.maxParticipants,
+        minParticipants,
+        Math.max(maxCap, minParticipants),
+        Math.min(league.maxParticipants, maxCap),
+      ),
       initialCredits: clampInt(patch.initialCredits ?? league.initialCredits, 50, 10000, league.initialCredits),
       benchSize: clampInt(patch.benchSize ?? league.benchSize, 1, 10, league.benchSize),
       halfDurationMinutes: clampInt(patch.halfDurationMinutes ?? league.halfDurationMinutes, 10, 120, league.halfDurationMinutes),
       doubleRoundRobin: patch.doubleRoundRobin ?? league.doubleRoundRobin,
-      scoringRules: sanitizeScoringRules(patch.scoringRules ?? league.scoringRules),
+      scoringRules: sanitizeScoringRules(patch.scoringRules ?? league.scoringRules, effectiveMode),
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (patch.mode !== undefined) payload.mode = patch.mode;
+    if (patch.dataSource !== undefined) payload.dataSource = patch.dataSource;
+    if (patch.customSettings !== undefined) payload.customSettings = sanitizeCustomSettings(patch.customSettings);
+
+    batch.update(doc(db, 'leagues', league.id), payload);
     if (patch.name && leagueName !== league.name) {
       batch.update(doc(db, 'leagueInvites', league.inviteCode), {
         leagueName,
@@ -442,6 +506,9 @@ export async function updateTeam(
     starterIds: string[];
     benchIds: string[];
     captainId: string;
+    viceCaptainId: string;
+    coCoachEmails: string[];
+    coCoachUids: string[];
     slotX: number[];
     slotY: number[];
     kit: TeamKit;
@@ -460,6 +527,14 @@ export async function updateTeam(
   if (patch.starterIds !== undefined) data.starterIds = patch.starterIds.slice(0, 5);
   if (patch.benchIds !== undefined) data.benchIds = patch.benchIds.slice(0, 10);
   if (patch.captainId !== undefined) data.captainId = cleanStr(patch.captainId, 128, '');
+  if (patch.viceCaptainId !== undefined) data.viceCaptainId = cleanStr(patch.viceCaptainId, 128, '');
+  if (patch.coCoachEmails !== undefined) {
+    data.coCoachEmails = patch.coCoachEmails
+      .map((e) => e.trim().toLowerCase())
+      .filter((e) => e.includes('@') && e.length <= 200)
+      .slice(0, 3);
+  }
+  if (patch.coCoachUids !== undefined) data.coCoachUids = patch.coCoachUids.slice(0, 3);
   if (patch.slotX !== undefined && patch.slotX.length === 5) {
     data.slotX = patch.slotX.map((n) => clampNum(n, 8, 92, 50));
   }
@@ -496,6 +571,22 @@ export async function updateTeam(
   }
 }
 
+export async function autoLinkCoCoachUid(leagueId: string, team: Team, user: FirebaseUser): Promise<void> {
+  const email = (user.email || '').trim().toLowerCase();
+  if (!email) return;
+  const emails = (team.coCoachEmails ?? []).map((e) => e.toLowerCase());
+  const uids = team.coCoachUids ?? [];
+  if (!emails.includes(email) || uids.includes(user.uid)) return;
+  try {
+    await updateDoc(doc(db, 'leagues', leagueId, 'teams', team.id), {
+      coCoachUids: arrayUnion(user.uid),
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-fatal if rules deny on race
+  }
+}
+
 export async function deleteTeam(leagueId: string, teamId: string, teamPlayers: Player[], hasUploadedCrest = false): Promise<void> {
   try {
     const batch = writeBatch(db);
@@ -520,6 +611,7 @@ export interface CreatePlayerInput {
   lastName: string;
   age: number;
   role: FutsalRole;
+  secondaryRole?: SecondaryRole;
   nationality: string;
   clubName: string;
   teamId: string;
@@ -618,6 +710,7 @@ export async function createPlayer(
       lastName: cleanStr(input.lastName, 50, 'Cognome'),
       age: clampInt(input.age, 14, 60, 24),
       role: input.role,
+      ...(input.secondaryRole ? { secondaryRole: input.secondaryRole } : {}),
       nationality: cleanStr(input.nationality, 50, 'Italia'),
       clubName: cleanStr(input.clubName, 60, 'Svincolato'),
       teamId: cleanStr(input.teamId, 128, ''),
@@ -658,6 +751,7 @@ export async function updatePlayer(
   if (patch.lastName !== undefined) data.lastName = cleanStr(patch.lastName, 50, 'Cognome');
   if (patch.age !== undefined) data.age = clampInt(patch.age, 14, 60, 24);
   if (patch.role !== undefined) data.role = patch.role;
+  if (patch.secondaryRole !== undefined) data.secondaryRole = patch.secondaryRole;
   if (patch.nationality !== undefined) data.nationality = cleanStr(patch.nationality, 50, 'Italia');
   if (patch.clubName !== undefined) data.clubName = cleanStr(patch.clubName, 60, 'Svincolato');
   if (patch.value !== undefined) data.value = clampNum(patch.value, 1, 50000, 10);
@@ -983,10 +1077,18 @@ export async function saveMatchResult(input: SaveMatchResultInput): Promise<void
   let homeFantasyPoints = 0;
   let awayFantasyPoints = 0;
 
+  const isCustom = isCustomLeague(league);
+  const customSettings = resolveCustomSettings(league);
+
   const computedPerfs = performances.map((p) => {
     const isHome = p.teamId === match.homeTeamId;
     const teamZero = isHome ? homeConcededZero : awayConcededZero;
-    const pts = calculatePerformancePoints(p, league.scoringRules, teamZero);
+    const pts = isCustom
+      ? calculateCustomPerformancePoints(p, league.scoringRules, customSettings, {
+          isHomeTeam: isHome,
+          isDerby: Boolean(match.isDerby),
+        }).total
+      : calculatePerformancePoints(p, league.scoringRules, teamZero);
     if (isHome) homeFantasyPoints += pts;
     else if (p.teamId === match.awayTeamId) awayFantasyPoints += pts;
     return { ...p, fantasyPoints: pts };
@@ -1007,7 +1109,7 @@ export async function saveMatchResult(input: SaveMatchResultInput): Promise<void
     const batch = writeBatch(db);
     const matchRef = doc(db, 'leagues', league.id, 'matches', match.id);
 
-    batch.update(matchRef, {
+    const matchPatch: Record<string, unknown> = {
       status: 'played',
       halfDurationMinutes: clampInt(input.halfDurationMinutes, 10, 120, league.halfDurationMinutes),
       homeGoals: clampInt(input.homeGoals, 0, 100, 0),
@@ -1020,12 +1122,15 @@ export async function saveMatchResult(input: SaveMatchResultInput): Promise<void
       playedAt: match.playedAt || new Date().toISOString().slice(0, 10),
       updatedBy: adminUid,
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (match.isDerby !== undefined) matchPatch.isDerby = Boolean(match.isDerby);
+
+    batch.update(matchRef, matchPatch);
 
     // Save performances
     for (const p of computedPerfs) {
       const perfRef = doc(db, 'leagues', league.id, 'matches', match.id, 'performances', p.playerId);
-      batch.set(perfRef, {
+      const perfPayload: Record<string, unknown> = {
         playerId: p.playerId,
         playerName: cleanStr(p.playerName, 110),
         teamId: p.teamId,
@@ -1048,7 +1153,18 @@ export async function saveMatchResult(input: SaveMatchResultInput): Promise<void
         isCaptain: Boolean(p.isCaptain),
         fantasyPoints: p.fantasyPoints,
         updatedAt: serverTimestamp(),
-      });
+      };
+      if (isCustom) {
+        perfPayload.isViceCaptain = Boolean(p.isViceCaptain);
+        perfPayload.isWinningGoal = Boolean(p.isWinningGoal);
+        perfPayload.isDrawGoal = Boolean(p.isDrawGoal);
+        perfPayload.penaltyMissed = clampInt(p.penaltyMissed ?? 0, 0, 10, 0);
+        perfPayload.foulsNormal = clampInt(p.foulsNormal ?? 0, 0, 30, 0);
+        perfPayload.foulsNoCard = clampInt(p.foulsNoCard ?? 0, 0, 30, 0);
+        perfPayload.foulsFreeKick = clampInt(p.foulsFreeKick ?? 0, 0, 20, 0);
+        perfPayload.baseVote = clampNum(p.baseVote ?? league.scoringRules.baseVote ?? 6, 0, 10, 6);
+      }
+      batch.set(perfRef, perfPayload);
     }
 
     // Delete removed old events and write new events
@@ -1650,4 +1766,57 @@ export async function loadAuctionBids(leagueId: string, auctionId: string): Prom
     handleFirestoreError(error, OperationType.LIST, path);
   }
 }
+
+export async function toggleMatchDerby(
+  leagueId: string,
+  matchId: string,
+  isDerby: boolean,
+  updatedBy: string,
+): Promise<void> {
+  const path = `leagues/${leagueId}/matches/${matchId}`;
+  try {
+    await updateDoc(doc(db, path), {
+      isDerby: Boolean(isDerby),
+      updatedBy,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function pushLeagueNotification(
+  leagueId: string,
+  userId: string,
+  input: {
+    matchId?: string;
+    type: LeagueNotificationType;
+    title: string;
+    body: string;
+    teamId?: string;
+    playerName?: string;
+    minute?: number;
+  },
+): Promise<void> {
+  const notifId = makeId('nt');
+  const path = `leagues/${leagueId}/notifications/${notifId}`;
+  try {
+    await setDoc(doc(db, path), {
+      id: notifId,
+      leagueId,
+      matchId: cleanStr(input.matchId || '', 128, ''),
+      type: input.type,
+      title: cleanStr(input.title, 100, 'Aggiornamento partita'),
+      body: cleanStr(input.body, 240, ''),
+      teamId: cleanStr(input.teamId || '', 128, ''),
+      playerName: cleanStr(input.playerName || '', 110, ''),
+      minute: clampInt(input.minute ?? 0, 0, 120, 0),
+      createdBy: userId,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
 
