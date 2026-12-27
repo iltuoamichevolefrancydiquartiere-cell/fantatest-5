@@ -188,6 +188,53 @@
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+@keyframes beamSweepLeft {
+  0%, 100% { transform: rotate(22deg) translateX(-14px) scaleY(1); opacity: 0.14; }
+  50% { transform: rotate(31deg) translateX(26px) scaleY(1.08); opacity: 0.28; }
+}
+
+@keyframes beamSweepRight {
+  0%, 100% { transform: rotate(-20deg) translateX(14px) scaleY(1); opacity: 0.16; }
+  50% { transform: rotate(-30deg) translateX(-26px) scaleY(1.08); opacity: 0.3; }
+}
+
+@keyframes particleDrift {
+  0% { transform: translate3d(0, 12px, 0) scale(0.75); opacity: 0; }
+  25% { opacity: 0.85; }
+  75% { opacity: 0.65; }
+  100% { transform: translate3d(var(--pt-dx, 10px), -48px, 0) scale(1.1); opacity: 0; }
+}
+
+@keyframes heroJerseyFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); filter: drop-shadow(0 18px 26px rgba(4, 20, 46, 0.45)); }
+  50% { transform: translate3d(0, -8px, 0) scale(1.02); filter: drop-shadow(0 26px 34px rgba(56, 189, 248, 0.35)); }
+}
+
+@keyframes tickerSlideIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  12% { opacity: 1; transform: translateY(0); }
+  88% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes cardConfettiFall {
+  0% { transform: translate3d(0, -14px, 0) rotate(0deg); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate3d(var(--cc-drift, 14px), 96px, 0) rotate(420deg); opacity: 0; }
+}
+
+@keyframes winTextGlow {
+  0%, 100% { text-shadow: 0 0 10px rgba(250, 204, 21, 0.45), 0 2px 10px rgba(4, 20, 46, 0.55); transform: scale(1); }
+  50% { text-shadow: 0 0 22px rgba(250, 204, 21, 0.85), 0 0 36px rgba(56, 189, 248, 0.45); transform: scale(1.06); }
+}
+
+@keyframes fadeSwapIn {
+  0% { opacity: 0; transform: scale(0.86) rotateX(40deg); }
+  65% { opacity: 1; transform: scale(1.04) rotateX(-4deg); }
+  100% { opacity: 1; transform: scale(1) rotateX(0deg); }
+}
+
 .anim-float { animation: floatSoft 3.4s ease-in-out infinite; }
 .anim-pop-in { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .anim-slide-up { animation: slideUpFade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -209,6 +256,14 @@
 .anim-backdrop-in { animation: backdropFadeIn 0.25s ease-out both; }
 .anim-confetti { animation: confettiFall var(--cf-dur, 3.6s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--cf-delay, 0s) forwards; }
 .anim-win-banner { animation: winBannerPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-beam-left { animation: beamSweepLeft 6.4s ease-in-out infinite; }
+.anim-beam-right { animation: beamSweepRight 7.1s ease-in-out 0.6s infinite; }
+.anim-particle { animation: particleDrift var(--pt-dur, 4.2s) ease-in-out var(--pt-delay, 0s) infinite; }
+.anim-hero-jersey { animation: heroJerseyFloat 4.2s ease-in-out infinite; }
+.anim-ticker-slide { animation: tickerSlideIn 3.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-card-confetti { animation: cardConfettiFall var(--cc-dur, 2.6s) ease-in var(--cc-delay, 0s) infinite; }
+.anim-win-glow { animation: winTextGlow 1.9s ease-in-out infinite; }
+.anim-fade-swap { animation: fadeSwapIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 .sidebar-aurora {
   background: linear-gradient(155deg, #07204A 0%, #0B3B8C 28%, #1049B3 52%, #0A2E75 76%, #061A3E 100%);
@@ -262,6 +317,14 @@
   .anim-backdrop-in,
   .anim-confetti,
   .anim-win-banner,
+  .anim-beam-left,
+  .anim-beam-right,
+  .anim-particle,
+  .anim-hero-jersey,
+  .anim-ticker-slide,
+  .anim-card-confetti,
+  .anim-win-glow,
+  .anim-fade-swap,
   .sidebar-aurora,
   .jersey-aura-bg,
   .jersey-aura-soft {

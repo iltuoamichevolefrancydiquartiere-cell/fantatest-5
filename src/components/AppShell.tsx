@@ -277,27 +277,38 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#EDF5FF] text-[#0B2A5B] flex">
+    <div className="min-h-screen bg-[#082452] lg:bg-[#EDF5FF] text-[#0B2A5B] flex overflow-x-clip">
       {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-[#082452]/60 backdrop-blur-sm anim-backdrop-in"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <aside className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl anim-drawer-in">
-            {sidebarContent}
-          </aside>
-        </div>
-      )}
+      {/* Mobile Push-Slide Sidebar Drawer (always mounted for smooth open & close) */}
+      <aside
+        aria-hidden={!mobileMenuOpen}
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] lg:hidden shadow-[12px_0_40px_rgba(4,16,38,0.55)] transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileMenuOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none'
+        }`}
+      >
+        {sidebarContent}
+      </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      {/* Main Content Area — smoothly slides right & dims when mobile drawer opens */}
+      <div
+        className={`relative flex-1 min-w-0 flex flex-col bg-[#EDF5FF] transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-left lg:transform-none lg:rounded-none lg:shadow-none ${
+          mobileMenuOpen
+            ? 'translate-x-[min(18rem,82vw)] scale-[0.985] rounded-l-3xl overflow-hidden shadow-[-10px_0_30px_rgba(4,16,38,0.45)]'
+            : ''
+        }`}
+      >
+        {/* Dimming tap-to-close overlay on mobile while drawer is open */}
+        <div
+          aria-hidden={!mobileMenuOpen}
+          onClick={() => setMobileMenuOpen(false)}
+          className={`fixed inset-0 z-40 lg:hidden bg-[#04142E]/50 backdrop-blur-[1.5px] transition-opacity duration-300 ${
+            mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+        />
         {/* MOBILE & TABLET TOP BAR (lg:hidden) — Screenshot-inspired blue header */}
         <header className="lg:hidden sticky top-0 z-30 bg-[#1256C9] text-white">
           <div className="h-14 px-4 flex items-center justify-between gap-3">
@@ -445,47 +456,49 @@ export function AppShell({
         >
           {children}
         </main>
-
-        {/* MOBILE & TABLET FIXED BOTTOM NAVIGATION (lg:hidden) */}
-        <nav
-          aria-label="Navigazione rapida"
-          className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#082452] border-t border-white/12 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(8,36,82,0.28)]"
-        >
-          <div className="grid grid-cols-5 h-16 max-w-xl mx-auto">
-            {MOBILE_BOTTOM_NAV.map((item) => {
-              const Icon = item.icon;
-              const active = activeView === item.id;
-              const showBadge = item.id === 'infirmary' && injuredCount > 0;
-              const isClicked = clickedIcon.id === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleNav(item.id)}
-                  className={`relative flex flex-col items-center justify-center gap-1 transition-all duration-200 cursor-pointer active:scale-95 ${
-                    active ? 'text-[#38BDF8]' : 'text-sky-100/65 hover:text-white'
-                  }`}
-                >
-                  <div
-                    key={isClicked ? `mob-${clickedIcon.seq}` : 'mob-idle'}
-                    className={`relative ${isClicked ? 'anim-icon-click' : ''}`}
-                  >
-                    <Icon className="w-5 h-5" />
-                    {showBadge && (
-                      <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border border-[#082452] tabular-nums">
-                        {injuredCount}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-[10px] font-semibold tracking-tight leading-none">
-                    {item.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
       </div>
+
+      {/* MOBILE & TABLET FIXED BOTTOM NAVIGATION (lg:hidden) — stays viewport-fixed when closed & glides with drawer */}
+      <nav
+        aria-label="Navigazione rapida"
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#082452] border-t border-white/12 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(8,36,82,0.28)] transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-left ${
+          mobileMenuOpen ? 'translate-x-[min(18rem,82vw)] scale-[0.985] opacity-80 pointer-events-none' : ''
+        }`}
+      >
+        <div className="grid grid-cols-5 h-16 max-w-xl mx-auto">
+          {MOBILE_BOTTOM_NAV.map((item) => {
+            const Icon = item.icon;
+            const active = activeView === item.id;
+            const showBadge = item.id === 'infirmary' && injuredCount > 0;
+            const isClicked = clickedIcon.id === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleNav(item.id)}
+                className={`relative flex flex-col items-center justify-center gap-1 transition-all duration-200 cursor-pointer active:scale-95 ${
+                  active ? 'text-[#38BDF8]' : 'text-sky-100/65 hover:text-white'
+                }`}
+              >
+                <div
+                  key={isClicked ? `mob-${clickedIcon.seq}` : 'mob-idle'}
+                  className={`relative ${isClicked ? 'anim-icon-click' : ''}`}
+                >
+                  <Icon className="w-5 h-5" />
+                  {showBadge && (
+                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border border-[#082452] tabular-nums">
+                      {injuredCount}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] font-semibold tracking-tight leading-none">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

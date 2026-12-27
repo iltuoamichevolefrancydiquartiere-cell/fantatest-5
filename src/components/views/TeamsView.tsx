@@ -77,10 +77,22 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   });
   const [kitForm, setKitForm] = useState<TeamKit>(() => createDefaultTeamKit('#0EA5E9', '#FFFFFF'));
 
-  const activeTeam = useMemo(
-    () => teams.find((t) => t.id === selectedTeamId) ?? teams[0] ?? null,
-    [teams, selectedTeamId],
-  );
+  const userEmailLower = (user.email || '').trim().toLowerCase();
+  const activeTeam = useMemo(() => {
+    if (selectedTeamId) {
+      const found = teams.find((t) => t.id === selectedTeamId);
+      if (found) return found;
+    }
+    const owned = teams.find((t) => t.ownerId === user.uid);
+    if (owned) return owned;
+    const coCoached = teams.find(
+      (t) =>
+        (t.coCoachUids ?? []).includes(user.uid) ||
+        (Boolean(userEmailLower) &&
+          (t.coCoachEmails ?? []).map((e) => e.toLowerCase()).includes(userEmailLower)),
+    );
+    return coCoached ?? teams[0] ?? null;
+  }, [teams, selectedTeamId, user.uid, userEmailLower]);
 
   useEffect(() => {
     if (!activeTeam) return;
@@ -112,7 +124,6 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
 
   const customMode = isCustomLeague(league);
   const customSettings = resolveCustomSettings(league);
-  const userEmailLower = (user.email || '').trim().toLowerCase();
   const isOwner = Boolean(activeTeam && activeTeam.ownerId === user.uid);
   const isCoCoach = Boolean(
     customMode &&
@@ -120,16 +131,14 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       ((activeTeam.coCoachUids ?? []).includes(user.uid) ||
         (userEmailLower && (activeTeam.coCoachEmails ?? []).map((e) => e.toLowerCase()).includes(userEmailLower))),
   );
-  const canManageTeam = Boolean(activeTeam && (isAdmin || isOwner));
-  const canEditLineup = Boolean(
-    activeTeam && (customMode ? isOwner || isCoCoach : isAdmin || isOwner),
-  );
+  const canManageTeam = Boolean(activeTeam && isOwner);
+  const canEditLineup = Boolean(activeTeam && (isOwner || (customMode && isCoCoach)));
   const userOwnedTeamsCount = teams.filter((t) => t.ownerId === user.uid).length;
-  const canCreateTeam = customMode ? userOwnedTeamsCount < 1 : true;
+  const canCreateTeam = userOwnedTeamsCount < 1;
 
   const openCreate = () => {
-    if (customMode && userOwnedTeamsCount >= 1) {
-      setError('In modalità CUSTOM ogni partecipante può creare al massimo una squadra nella lega.');
+    if (userOwnedTeamsCount >= 1) {
+      setError('Puoi creare al massimo una squadra in questa lega.');
       setTimeout(() => setError(''), 4000);
       return;
     }
@@ -153,6 +162,11 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   };
 
   const openEdit = (t: Team, initialTab: 'identity' | 'kit' = 'identity') => {
+    if (t.ownerId !== user.uid) {
+      setError('Puoi modificare soltanto la tua squadra.');
+      setTimeout(() => setError(''), 4000);
+      return;
+    }
     setEditingTeam(t);
     setModalTab(initialTab);
     setUploadError('');
@@ -211,6 +225,9 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
           : (editingTeam ? editingTeam.crestKey : 'shield');
 
       if (editingTeam) {
+        if (editingTeam.ownerId !== user.uid) {
+          throw new Error('Puoi modificare soltanto la tua squadra.');
+        }
         await updateTeam(league.id, editingTeam.id, {
           name: form.name,
           shortName: form.shortName || form.name.slice(0, 3),
@@ -219,10 +236,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
           secondaryColor: form.secondaryColor,
           kit: kitForm,
           ...(hasNewUpload ? { uploadedCrestDataUrl: uploadedPreview, updatedBy: user.uid } : {}),
-          ...(isAdmin ? { credits: form.credits } : {}),
         });
         setFeedback('Squadra aggiornata.');
       } else {
+        if (userOwnedTeamsCount >= 1) {
+          throw new Error('Puoi creare al massimo una squadra in questa lega.');
+        }
         const id = await createTeam(league, {
           ...form,
           crestKey: nextCrestKey,
@@ -245,9 +264,20 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
   };
 
   const handleDeleteTeam = async (t: Team) => {
+    if (t.ownerId !== user.uid) {
+      setError('Puoi eliminare soltanto la tua squadra.');
+      setTimeout(() => setError(''), 4000);
+      return;
+    }
     const owned = players.filter((p) => p.teamId === t.id);
     try {
-      await deleteTeam(league.id, t.id, owned, t.crestKey.startsWith('upload:') || Boolean(uploadedCrests[t.id]));
+      await deleteTeam(
+        league.id,
+        t.id,
+        owned,
+        t.crestKey.startsWith('upload:') || Boolean(uploadedCrests[t.id]),
+        t.ownerId,
+      );
       setFeedback('Squadra eliminata e giocatori svincolati.');
       setTimeout(() => setFeedback(''), 3000);
     } catch (err) {
@@ -480,7 +510,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
         ) : (
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-medium text-[#0B3B8C]">
             <ShieldCheck className="w-3.5 h-3.5 text-[#0EA5E9]" />
-            Limite CUSTOM: max 1 squadra per persona
+            Max 1 squadra per utente
           </span>
         )}
       </div>
@@ -499,14 +529,16 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       {teams.length === 0 ? (
         <div className="p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs">
           <p className="text-sm text-[#4A6797] mb-4">Nessuna squadra creata in questa lega.</p>
-          <button
-            type="button"
-            onClick={openCreate}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            Crea la prima squadra
-          </button>
+          {canCreateTeam && (
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Crea la tua squadra
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid xl:grid-cols-12 gap-6 items-start">
@@ -536,7 +568,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm text-[#0B2F6B] truncate">{t.name}</div>
                     <div className="text-xs text-[#5574A6] tabular-nums">
-                      {count} gioc. · {t.credits} cr
+                      {count} gioc. · {t.credits} cr{t.ownerId === user.uid ? ' · La tua' : ''}
                     </div>
                   </div>
                   <TeamJersey
@@ -637,9 +669,11 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 ))}
               </div>
 
-              {customMode && !canEditLineup && (
+              {!canEditLineup && (
                 <div className="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                  Sola visualizzazione: solo il proprietario o il secondo allenatore possono modificare questa formazione.
+                  {customMode
+                    ? 'Sola visualizzazione: solo il proprietario o il secondo allenatore possono modificare questa squadra.'
+                    : 'Sola visualizzazione: puoi creare e modificare solo la tua squadra.'}
                 </div>
               )}
 
@@ -1074,19 +1108,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 )}
               </div>
 
-              {editingTeam && isAdmin ? (
-                <div>
-                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Crediti disponibili</label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={100000}
-                    value={form.credits}
-                    onChange={(e) => setForm({ ...form, credits: Number(e.target.value) })}
-                    className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
-                  />
-                </div>
-              ) : (
+              {!editingTeam && (
                 <div>
                   <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Modulo iniziale</label>
                   <select

@@ -23,6 +23,7 @@ import {
   FutsalFormation,
   FUTSAL_ROLE_COLORS,
   GENERATED_IMAGES,
+  isCustomLeague,
   League,
   LeagueMember,
   Match,
@@ -84,6 +85,8 @@ export function DashboardView({
   const [lineupMsg, setLineupMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [mobileLineupOpen, setMobileLineupOpen] = useState(false);
+  const [tickerIdx, setTickerIdx] = useState(0);
+  const [showWinOverlay, setShowWinOverlay] = useState(false);
 
   // Pick user's own team first, then fallback to first team in league
   const activeTeam = useMemo(() => {
@@ -96,8 +99,17 @@ export function DashboardView({
 
   const canEditLineup = useMemo(() => {
     if (!activeTeam) return false;
-    return isAdmin || activeTeam.ownerId === user.uid;
-  }, [activeTeam, isAdmin, user.uid]);
+    if (activeTeam.ownerId === user.uid) return true;
+    if (league && isCustomLeague(league)) {
+      const emailLower = (user.email || '').trim().toLowerCase();
+      return (
+        (activeTeam.coCoachUids ?? []).includes(user.uid) ||
+        (Boolean(emailLower) &&
+          (activeTeam.coCoachEmails ?? []).map((e) => e.toLowerCase()).includes(emailLower))
+      );
+    }
+    return false;
+  }, [activeTeam, league, user.uid, user.email]);
 
   // Sync local lineup draft whenever the active team changes from Firestore
   useEffect(() => {
@@ -212,6 +224,116 @@ export function DashboardView({
     if (lastFiveShelf.items.length > 0) return lastFiveShelf.items[0];
     return null;
   }, [lastFiveShelf]);
+
+  const userWonLatestMatch = useMemo(() => {
+    if (!latestShowcaseMatch || latestShowcaseMatch.status !== 'played') return false;
+    const hTeam = getTeam(latestShowcaseMatch.homeTeamId);
+    const aTeam = getTeam(latestShowcaseMatch.awayTeamId);
+    const isHome = Boolean(
+      hTeam && (hTeam.ownerId === user.uid || (hTeam.coCoachUids ?? []).includes(user.uid)),
+    );
+    const isAway = Boolean(
+      aTeam && (aTeam.ownerId === user.uid || (aTeam.coCoachUids ?? []).includes(user.uid)),
+    );
+    return (
+      (isHome && latestShowcaseMatch.homeGoals > latestShowcaseMatch.awayGoals) ||
+      (isAway && latestShowcaseMatch.awayGoals > latestShowcaseMatch.homeGoals)
+    );
+  }, [latestShowcaseMatch, teams, user.uid]);
+
+  // Real league ticker items (no fake data)
+  const tickerItems = useMemo(() => {
+    const items: Array<{ label: string; text: string; tone: 'red' | 'emerald' | 'sky'; target: AppView }> = [];
+    if (injuredList.length > 0) {
+      injuredList.slice(0, 3).forEach((p) => {
+        items.push({
+          label: p.lastName,
+          text: `${p.injury?.type || 'Infortunio'}${p.injury?.expectedReturn ? ` · rientro ${p.injury.expectedReturn}` : ''}`,
+          tone: 'red',
+          target: 'infirmary',
+        });
+      });
+    } else {
+      items.push({
+        label: 'Infermeria',
+        text: 'Tutti disponibili — nessuno infortunato in rosa',
+        tone: 'emerald',
+        target: 'infirmary',
+      });
+    }
+    if (topScorers.length > 0) {
+      const bomber = topScorers[0];
+      items.push({
+        label: bomber.lastName,
+        text: `Capocannoniere della lega: ${bomber.stats.goals} gol${bomber.stats.assists > 0 ? ` e ${bomber.stats.assists} assist` : ''}`,
+        tone: 'sky',
+        target: 'stats',
+      });
+    }
+    if (latestShowcaseMatch) {
+      items.push({
+        label: `${latestShowcaseMatch.matchday}ª giorn.`,
+        text: `${latestShowcaseMatch.homeTeamName} ${latestShowcaseMatch.homeGoals} - ${latestShowcaseMatch.awayGoals} ${latestShowcaseMatch.awayTeamName}`,
+        tone: 'sky',
+        target: 'championship',
+      });
+    }
+    return items;
+  }, [injuredList, topScorers, latestShowcaseMatch]);
+
+  useEffect(() => {
+    if (tickerItems.length <= 1) {
+      setTickerIdx(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setTickerIdx((prev) => (prev + 1) % tickerItems.length);
+    }, 3800);
+    return () => window.clearInterval(id);
+  }, [tickerItems.length]);
+
+  useEffect(() => {
+    if (!userWonLatestMatch) {
+      setShowWinOverlay(false);
+      return;
+    }
+    setShowWinOverlay(false);
+    const id = window.setInterval(() => {
+      setShowWinOverlay((prev) => !prev);
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [userWonLatestMatch, latestShowcaseMatch?.id]);
+
+  const heroParticles = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, idx) => ({
+        id: idx,
+        left: `${8 + ((idx * 17) % 84)}%`,
+        top: `${22 + ((idx * 23) % 58)}%`,
+        size: idx % 3 === 0 ? 5 : 3,
+        delay: `${(idx * 0.42).toFixed(2)}s`,
+        dur: `${3.4 + (idx % 4) * 0.85}s`,
+        dx: `${((idx * 19) % 28) - 14}px`,
+      })),
+    [],
+  );
+
+  const cardConfetti = useMemo(
+    () =>
+      Array.from({ length: 18 }, (_, idx) => {
+        const colors = ['#FACC15', '#38BDF8', '#34D399', '#F472B6', '#FFFFFF', '#FB923C'];
+        return {
+          id: idx,
+          left: `${6 + ((idx * 13) % 88)}%`,
+          color: colors[idx % colors.length],
+          size: idx % 2 === 0 ? 5 : 4,
+          delay: `${((idx * 17) % 18) * 0.14}s`,
+          dur: `${2.1 + (idx % 4) * 0.35}s`,
+          drift: `${((idx * 29) % 36) - 18}px`,
+        };
+      }),
+    [],
+  );
 
   const handleCopyInvite = async () => {
     if (!league) return;
@@ -600,11 +722,29 @@ export function DashboardView({
       <div className="lg:hidden">
         {/* Curved Blue Hero Spotlight */}
         <section className="relative overflow-hidden bg-gradient-to-b from-[#1256C9] via-[#0E4AB3] to-[#082452] pt-2 pb-16 px-4 text-white">
-          {/* Diagonal stadium light beams */}
+          {/* Animated sweeping stadium light beams & floating bokeh particles */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -top-6 left-1/4 w-24 h-72 bg-white/10 rotate-[24deg] blur-xs" />
-            <div className="absolute -top-6 right-1/4 w-20 h-72 bg-sky-300/15 -rotate-[22deg] blur-xs" />
-            <div className="absolute top-12 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full bg-sky-300/20 blur-3xl" />
+            <div className="absolute -top-10 left-[14%] w-24 h-80 bg-gradient-to-b from-white/35 via-sky-200/18 to-transparent blur-sm origin-top anim-beam-left" />
+            <div className="absolute -top-10 right-[14%] w-24 h-80 bg-gradient-to-b from-sky-200/35 via-white/16 to-transparent blur-sm origin-top anim-beam-right" />
+            <div className="absolute top-12 left-1/2 -translate-x-1/2 w-60 h-60 rounded-full bg-sky-300/25 blur-3xl anim-orb-a" />
+            <div className="absolute top-20 left-1/3 w-40 h-40 rounded-full bg-indigo-400/20 blur-3xl anim-orb-b" />
+            {heroParticles.map((pt) => (
+              <span
+                key={pt.id}
+                className="absolute rounded-full bg-white/80 anim-particle"
+                style={
+                  {
+                    left: pt.left,
+                    top: pt.top,
+                    width: `${pt.size}px`,
+                    height: `${pt.size}px`,
+                    '--pt-delay': pt.delay,
+                    '--pt-dur': pt.dur,
+                    '--pt-dx': pt.dx,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
           </div>
 
           {/* Right-side floating circular quick action buttons */}
@@ -661,7 +801,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('teams')}
-                className="mt-3 flex flex-col items-center cursor-pointer active:scale-95 transition-transform"
+                className="mt-3 flex flex-col items-center cursor-pointer active:scale-95 transition-transform anim-hero-jersey"
               >
                 <TeamJersey
                   kit={resolveTeamKit(activeTeam)}
@@ -748,44 +888,46 @@ export function DashboardView({
             </div>
           )}
 
-          {/* Infermeria Ticker Pill (clickable) */}
-          <button
-            type="button"
-            onClick={() => onNavigate('infirmary')}
-            className="w-full flex items-center gap-2.5 rounded-full bg-[#04142E] border border-white/12 px-2 py-2 text-left active:scale-[0.99] transition-transform cursor-pointer"
-          >
-            {injuredList.length > 0 ? (
-              <>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-bold uppercase tracking-wide shrink-0">
-                  <HeartPulse className="w-3 h-3" />
-                  Infermeria
-                </span>
-                <span className="text-xs text-white font-medium truncate flex-1">
-                  <strong className="font-bold">{injuredList[0].lastName}:</strong>{' '}
-                  {injuredList[0].injury?.type} ({injuredList[0].injury?.expectedReturn})
-                  {injuredList.length > 1 ? ` · +${injuredList.length - 1}` : ''}
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wide shrink-0">
-                  <HeartPulse className="w-3 h-3" />
-                  Infermeria
-                </span>
-                <span className="text-xs text-sky-100/90 font-medium truncate flex-1">
-                  Tutti disponibili — nessuno infortunato in rosa
-                </span>
-              </>
-            )}
-            <ArrowRight className="w-3.5 h-3.5 text-sky-300 shrink-0 mr-1" />
-          </button>
+          {/* Cycling Real-Data Ticker Pill (matches video ticker animation) */}
+          {(() => {
+            const activeItem = tickerItems[tickerIdx % tickerItems.length];
+            const tagColor =
+              activeItem.tone === 'red'
+                ? 'bg-red-600'
+                : activeItem.tone === 'emerald'
+                ? 'bg-emerald-600'
+                : 'bg-sky-600';
+            return (
+              <button
+                type="button"
+                onClick={() => onNavigate(activeItem.target)}
+                className="w-full overflow-hidden flex items-center gap-2.5 rounded-full bg-[#04142E] border border-white/12 px-2 py-2 text-left active:scale-[0.99] transition-transform cursor-pointer"
+              >
+                <div
+                  key={`${tickerIdx}-${activeItem.label}`}
+                  className={`flex items-center gap-2.5 min-w-0 flex-1 ${tickerItems.length > 1 ? 'anim-ticker-slide' : ''}`}
+                >
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${tagColor} text-white text-[10px] font-bold uppercase tracking-wide shrink-0`}
+                  >
+                    {activeItem.tone !== 'sky' && <HeartPulse className="w-3 h-3" />}
+                    {activeItem.label}
+                  </span>
+                  <span className="text-xs text-white font-medium truncate flex-1">
+                    {activeItem.text}
+                  </span>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-sky-300 shrink-0 mr-1" />
+              </button>
+            );
+          })()}
 
-          {/* Ultima giornata Showcase Card (matches screenshot overlapping crest + jersey) */}
+          {/* Ultima giornata Showcase Card (with video-inspired confetti & HAI VINTO flip) */}
           {latestShowcaseMatch && (() => {
             const hTeam = getTeam(latestShowcaseMatch.homeTeamId);
             const aTeam = getTeam(latestShowcaseMatch.awayTeamId);
             return (
-              <div className="pt-1">
+              <div className="pt-1 anim-slide-up">
                 <div className="flex items-center justify-between text-white mb-2 px-1">
                   <span className="font-display font-bold text-sm">Ultima giornata</span>
                   <span className="text-[11px] text-sky-200 font-medium">
@@ -795,11 +937,34 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={() => onNavigate('championship')}
-                  className="w-full rounded-2xl bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#0284C7] border border-white/15 px-3 py-4 shadow-lg grid grid-cols-[1fr_auto_1fr] items-center gap-2 cursor-pointer text-white"
+                  className="relative overflow-hidden w-full rounded-2xl jersey-aura-bg border border-white/15 px-3 py-4 shadow-lg grid grid-cols-[1fr_auto_1fr] items-center gap-2 cursor-pointer text-white active:scale-[0.99] transition-transform"
                 >
+                  {/* Falling mini confetti inside card when user won */}
+                  {userWonLatestMatch && showWinOverlay && (
+                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                      {cardConfetti.map((c) => (
+                        <span
+                          key={c.id}
+                          className="absolute -top-2 rounded-xs anim-card-confetti"
+                          style={
+                            {
+                              left: c.left,
+                              width: `${c.size}px`,
+                              height: `${c.size + 3}px`,
+                              backgroundColor: c.color,
+                              '--cc-delay': c.delay,
+                              '--cc-dur': c.dur,
+                              '--cc-drift': c.drift,
+                            } as React.CSSProperties
+                          }
+                        />
+                      ))}
+                    </div>
+                  )}
+
                   {/* Home */}
-                  <div className="flex flex-col items-center min-w-0">
-                    <div className="flex items-center -space-x-3">
+                  <div className="relative z-10 flex flex-col items-center min-w-0">
+                    <div className="flex items-center -space-x-3 anim-jersey-left">
                       <div className="relative z-10 rounded-full ring-2 ring-white/40 bg-white p-0.5">
                         <TeamCrest
                           crestKey={hTeam?.crestKey || 'shield'}
@@ -824,20 +989,33 @@ export function DashboardView({
                     </span>
                   </div>
 
-                  {/* Center score pill */}
-                  <div className="flex flex-col items-center shrink-0">
-                    <div className="px-4 py-1.5 rounded-full bg-[#082452]/55 border border-white/25 font-display font-extrabold text-xl text-white tabular-nums tracking-wider">
-                      {latestShowcaseMatch.homeGoals} | {latestShowcaseMatch.awayGoals}
-                    </div>
-                    <div className="mt-1 flex items-center gap-3 text-[11px] font-mono text-sky-100 tabular-nums">
-                      <span>{latestShowcaseMatch.homeFantasyPoints}</span>
-                      <span>{latestShowcaseMatch.awayFantasyPoints}</span>
-                    </div>
+                  {/* Center score / animated HAI VINTO swap */}
+                  <div className="relative z-10 flex flex-col items-center justify-center shrink-0 min-w-[96px] min-h-[54px]">
+                    {userWonLatestMatch && showWinOverlay ? (
+                      <div
+                        key="win-overlay"
+                        className="anim-fade-swap px-3 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/60"
+                      >
+                        <span className="block font-display font-extrabold text-base tracking-wide text-amber-300 whitespace-nowrap anim-win-glow">
+                          HAI VINTO
+                        </span>
+                      </div>
+                    ) : (
+                      <div key="score-overlay" className="anim-fade-swap flex flex-col items-center">
+                        <div className="px-4 py-1.5 rounded-full bg-[#082452]/55 border border-white/25 font-display font-extrabold text-xl text-white tabular-nums tracking-wider">
+                          {latestShowcaseMatch.homeGoals} | {latestShowcaseMatch.awayGoals}
+                        </div>
+                        <div className="mt-1 flex items-center gap-3 text-[11px] font-mono text-sky-100 tabular-nums">
+                          <span>{latestShowcaseMatch.homeFantasyPoints}</span>
+                          <span>{latestShowcaseMatch.awayFantasyPoints}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Away */}
-                  <div className="flex flex-col items-center min-w-0">
-                    <div className="flex items-center -space-x-3">
+                  <div className="relative z-10 flex flex-col items-center min-w-0">
+                    <div className="flex items-center -space-x-3 anim-jersey-right">
                       <div className="relative z-10 rounded-full ring-2 ring-white/40 bg-white p-0.5">
                         <TeamCrest
                           crestKey={aTeam?.crestKey || 'shield'}

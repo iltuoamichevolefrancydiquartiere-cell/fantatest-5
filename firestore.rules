@@ -762,12 +762,26 @@ service cloud.firestore {
           incoming().joinedAt == existing().joinedAt && (
             (
               isLeagueAdmin(leagueId) &&
-              incoming().diff(existing()).affectedKeys().hasOnly(['role', 'teamId', 'displayName'])
+              incoming().teamId == existing().teamId &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName'])
             ) ||
             (
               request.auth.uid == memberUid &&
               incoming().role == existing().role &&
-              incoming().diff(existing()).affectedKeys().hasOnly(['teamId', 'displayName'])
+              incoming().diff(existing()).affectedKeys().hasOnly(['teamId', 'displayName']) && (
+                incoming().teamId == existing().teamId ||
+                (
+                  existing().teamId == '' &&
+                  incoming().teamId != '' &&
+                  existsAfter(/databases/$(database)/documents/leagues/$(leagueId)/teams/$(incoming().teamId)) &&
+                  getAfter(/databases/$(database)/documents/leagues/$(leagueId)/teams/$(incoming().teamId)).data.ownerId == request.auth.uid
+                ) ||
+                (
+                  existing().teamId != '' &&
+                  incoming().teamId == '' &&
+                  !existsAfter(/databases/$(database)/documents/leagues/$(leagueId)/teams/$(existing().teamId))
+                )
+              )
             )
           );
         allow delete: if isVerified() &&
@@ -789,12 +803,20 @@ service cloud.firestore {
           isValidTeam(incoming()) &&
           incoming().id == teamId &&
           incoming().leagueId == leagueId &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().credits == get(/databases/$(database)/documents/leagues/$(leagueId)).data.initialCredits &&
           incoming().createdAt == request.time &&
           incoming().updatedAt == request.time &&
           isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) || (
-              incoming().ownerId == request.auth.uid &&
-              incoming().credits == get(/databases/$(database)/documents/leagues/$(leagueId)).data.initialCredits
+            // Enforce strictly 1 team per user via atomic member.teamId lock
+            (
+              get(/databases/$(database)/documents/leagues/$(leagueId)/members/$(request.auth.uid)).data.teamId == '' &&
+              getAfter(/databases/$(database)/documents/leagues/$(leagueId)/members/$(request.auth.uid)).data.teamId == teamId
+            ) ||
+            // Allow Serie A1 real-club preset seeding ONLY in non-custom leagues by league admin
+            (
+              !isLeagueCustom(leagueId) &&
+              isLeagueAdmin(leagueId)
             )
           );
         allow update: if isVerified() &&
@@ -807,15 +829,7 @@ service cloud.firestore {
           incoming().createdAt == existing().createdAt &&
           incoming().updatedAt == request.time &&
           isLeagueMember(leagueId) && (
-            (
-              isLeagueAdmin(leagueId) &&
-              incoming().diff(existing()).affectedKeys().hasOnly([
-                'name', 'shortName', 'crestKey', 'primaryColor', 'secondaryColor',
-                'credits', 'formation', 'starterIds', 'benchIds', 'captainId',
-                'viceCaptainId', 'coCoachEmails', 'coCoachUids',
-                'slotX', 'slotY', 'kit', 'updatedAt'
-              ])
-            ) ||
+            // Tier 1: Team owner manages ONLY their own team
             (
               existing().ownerId == request.auth.uid &&
               incoming().diff(existing()).affectedKeys().hasOnly([
@@ -825,14 +839,26 @@ service cloud.firestore {
                 'slotX', 'slotY', 'kit', 'updatedAt'
               ])
             ) ||
+            // Tier 2: League admin restricted to market/auction/roster-sync fields only
+            // Cannot rename, edit kit/crest/colors, change formation/positions, or manage co-coaches of another user's team
             (
+              isLeagueAdmin(leagueId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'credits', 'starterIds', 'benchIds', 'captainId', 'updatedAt'
+              ])
+            ) ||
+            // Tier 3: Invited co-coach (CUSTOM only) can edit lineup only
+            (
+              isLeagueCustom(leagueId) &&
               isCoCoachOf(existing()) &&
               incoming().diff(existing()).affectedKeys().hasOnly([
                 'formation', 'starterIds', 'benchIds', 'captainId', 'viceCaptainId',
                 'slotX', 'slotY', 'updatedAt'
               ])
             ) ||
+            // Tier 4: Invited co-coach email self-link (CUSTOM only)
             (
+              isLeagueCustom(leagueId) &&
               'coCoachEmails' in existing() &&
               request.auth.token.email is string &&
               request.auth.token.email.lower() in existing().coCoachEmails &&
@@ -842,9 +868,8 @@ service cloud.firestore {
         allow delete: if isVerified() &&
           isValidId(leagueId) &&
           isValidId(teamId) &&
-          isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) || existing().ownerId == request.auth.uid
-          );
+          isLeagueMember(leagueId) &&
+          existing().ownerId == request.auth.uid;
       }
 
       // ----------------------------------------------------------------
@@ -862,7 +887,6 @@ service cloud.firestore {
           incoming().updatedBy == request.auth.uid &&
           incoming().updatedAt == request.time &&
           isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) ||
             isTeamOwner(leagueId, teamId) ||
             (
               existsAfter(/databases/$(database)/documents/leagues/$(leagueId)/teams/$(teamId)) &&
@@ -877,16 +901,14 @@ service cloud.firestore {
           incoming().leagueId == existing().leagueId &&
           incoming().updatedBy == request.auth.uid &&
           incoming().updatedAt == request.time &&
-          isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) || isTeamOwner(leagueId, teamId)
-          ) &&
+          isLeagueMember(leagueId) &&
+          isTeamOwner(leagueId, teamId) &&
           incoming().diff(existing()).affectedKeys().hasOnly(['dataUrl', 'updatedBy', 'updatedAt']);
         allow delete: if isVerified() &&
           isValidId(leagueId) &&
           isValidId(teamId) &&
-          isLeagueMember(leagueId) && (
-            isLeagueAdmin(leagueId) || isTeamOwner(leagueId, teamId)
-          );
+          isLeagueMember(leagueId) &&
+          isTeamOwner(leagueId, teamId);
       }
 
       // ----------------------------------------------------------------

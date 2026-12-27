@@ -15,13 +15,13 @@ export default defineConfig(() => {
         includeAssets: ['apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'LEGHE FANTAFUTSAL™',
-          short_name: 'FantaFutsal',
+          name: 'Leghe FF',
+          short_name: 'Leghe FF',
           description:
             'Piattaforma di fantacalcio esclusiva per il Calcio a 5 (Futsal) con aste in tempo reale, formazioni 1-2-1/2-2/3-1, infermeria e Serie A1.',
           lang: 'it',
           theme_color: '#0B3B8C',
-          background_color: '#0B3B8C',
+          background_color: '#010A26',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',

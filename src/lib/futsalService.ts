@@ -11,6 +11,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import type { User as FirebaseUser } from 'firebase/auth';
@@ -455,6 +456,28 @@ export async function createTeam(league: League, input: CreateTeamInput): Promis
   const secondaryColor = cleanHex(input.secondaryColor, '#FFFFFF');
 
   try {
+    // Enforce strictly 1 team per user in the league
+    const existingOwnedSnap = await getDocs(
+      query(
+        collection(db, 'leagues', league.id, 'teams'),
+        where('ownerId', '==', input.ownerId),
+        limit(1),
+      ),
+    );
+    if (!existingOwnedSnap.empty) {
+      throw new Error('Hai già creato la tua squadra in questa lega. Ogni utente può creare e modificare solo la propria squadra.');
+    }
+
+    const memberRef = doc(db, 'leagues', league.id, 'members', input.ownerId);
+    const memberSnap = await getDoc(memberRef);
+    if (!memberSnap.exists()) {
+      throw new Error('Devi essere membro della lega per creare una squadra.');
+    }
+    const memberData = memberSnap.data() as { teamId?: string };
+    if (memberData.teamId) {
+      throw new Error('Hai già una squadra associata al tuo account in questa lega.');
+    }
+
     const batch = writeBatch(db);
     batch.set(doc(db, 'leagues', league.id, 'teams', teamId), {
       id: teamId,
@@ -476,6 +499,9 @@ export async function createTeam(league: League, input: CreateTeamInput): Promis
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    batch.update(memberRef, {
+      teamId,
+    });
     if (hasUpload && input.uploadedCrestDataUrl) {
       batch.set(doc(db, 'leagues', league.id, 'teamCrests', teamId), {
         teamId,
@@ -488,6 +514,12 @@ export async function createTeam(league: League, input: CreateTeamInput): Promis
     await batch.commit();
     return teamId;
   } catch (error) {
+    if (error instanceof Error && error.message.includes('Hai già')) {
+      throw error;
+    }
+    if (error instanceof Error && error.message.includes('Devi essere membro')) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.CREATE, `leagues/${league.id}/teams/${teamId}`);
   }
 }
@@ -587,7 +619,13 @@ export async function autoLinkCoCoachUid(leagueId: string, team: Team, user: Fir
   }
 }
 
-export async function deleteTeam(leagueId: string, teamId: string, teamPlayers: Player[], hasUploadedCrest = false): Promise<void> {
+export async function deleteTeam(
+  leagueId: string,
+  teamId: string,
+  teamPlayers: Player[],
+  hasUploadedCrest = false,
+  ownerId?: string,
+): Promise<void> {
   try {
     const batch = writeBatch(db);
     for (const p of teamPlayers) {
@@ -598,6 +636,13 @@ export async function deleteTeam(leagueId: string, teamId: string, teamPlayers: 
     }
     if (hasUploadedCrest) {
       batch.delete(doc(db, 'leagues', leagueId, 'teamCrests', teamId));
+    }
+    if (ownerId) {
+      const memberRef = doc(db, 'leagues', leagueId, 'members', ownerId);
+      const memberSnap = await getDoc(memberRef);
+      if (memberSnap.exists() && (memberSnap.data() as { teamId?: string }).teamId === teamId) {
+        batch.update(memberRef, { teamId: '' });
+      }
     }
     batch.delete(doc(db, 'leagues', leagueId, 'teams', teamId));
     await batch.commit();

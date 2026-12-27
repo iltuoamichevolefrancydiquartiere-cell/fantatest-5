@@ -2,7 +2,7 @@ export const GENERATED_IMAGES = {
   heroArena: '/src/assets/images/hero_futsal_arena_1798213415468.jpg',
   ballSpotlight: '/src/assets/images/futsal_ball_spotlight_1798213415045.jpg',
   benchTactics: '/src/assets/images/futsal_bench_tactics_1798213415070.jpg',
-  emblem: '/assets/aistudio/file_00000000dfb49210aba81ba567a90466_013aabb3.png',
+  emblem: '/assets/aistudio/logo_dfc543ef.png',
 } as const;
 
 export enum FutsalRole {
