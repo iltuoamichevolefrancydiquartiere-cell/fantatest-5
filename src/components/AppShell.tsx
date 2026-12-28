@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { AppView, GENERATED_IMAGES, isCustomLeague, League } from '../types/futsal';
 import { TeamCrest } from './ui/TeamCrest';
+import { LeagueSwitcherModal } from './ui/LeagueSwitcherModal';
 import { PWAInstallButton } from './ui/PWAInstallButton';
 import { useBrowserNotificationPermission } from '../hooks/useNotifications';
 import { ThemeToggleButton } from '../context/ThemeContext';
@@ -103,6 +104,7 @@ export function AppShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const [desktopProfileOpen, setDesktopProfileOpen] = useState(false);
+  const [leagueSwitcherOpen, setLeagueSwitcherOpen] = useState(false);
   const [clickedIcon, setClickedIcon] = useState<{ id: string; seq: number }>({ id: '', seq: 0 });
   const desktopMenuRef = useRef<HTMLDivElement>(null);
   const desktopProfileRef = useRef<HTMLDivElement>(null);
@@ -208,29 +210,56 @@ export function AppShell({
 
       {/* League Switcher */}
       <div className="px-4 py-4 border-b border-white/15 shrink-0">
-        <label htmlFor="league-switcher" className="block text-[11px] font-medium text-sky-200/90 mb-2 px-0.5">
-          Lega attiva
-        </label>
-        {leagues.length > 0 ? (
+        <div className="text-[11px] font-medium text-sky-200/90 mb-2 px-0.5 flex items-center justify-between">
+          <span>Lega attiva</span>
+          {leagues.length > 0 && (
+            <span className="font-mono text-[10px] text-sky-200/80 tabular-nums">
+              {leagues.length} {leagues.length === 1 ? 'lega' : 'leghe'}
+            </span>
+          )}
+        </div>
+        {leagues.length > 0 && activeLeague ? (
           <div className="flex items-center gap-2">
-            <select
-              id="league-switcher"
-              value={activeLeague?.id ?? ''}
-              onChange={(e) => onSelectLeague(e.target.value)}
-              className="flex-1 min-w-0 bg-white/12 border border-sky-300/35 rounded-lg px-3 py-2 text-sm font-medium text-white focus:outline-none focus:border-sky-300 cursor-pointer"
+            <button
+              type="button"
+              onClick={() => {
+                setDesktopMenuOpen(false);
+                setDesktopProfileOpen(false);
+                setLeagueSwitcherOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={leagueSwitcherOpen}
+              className="group flex-1 min-w-0 flex items-center gap-2.5 bg-white/12 hover:bg-white/20 border border-sky-300/35 hover:border-sky-200/70 rounded-xl px-2.5 py-2 text-left transition-all duration-200 cursor-pointer active:scale-[0.98]"
             >
-              {leagues.map((l) => (
-                <option key={l.id} value={l.id} className="text-[#0B2A5B] bg-white">
-                  {l.name}
-                </option>
-              ))}
-            </select>
+              <div className="shrink-0 rounded-lg overflow-hidden ring-1 ring-white/40">
+                <TeamCrest
+                  crestKey={activeLeague.logoKey}
+                  primaryColor={activeLeague.primaryColor}
+                  secondaryColor={activeLeague.secondaryColor}
+                  label={activeLeague.name}
+                  size="xs"
+                />
+              </div>
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="text-xs font-bold text-white truncate">
+                  {activeLeague.name}
+                </div>
+                <div className="text-[10px] text-sky-200/85 truncate">
+                  Tocca per cambiare
+                </div>
+              </div>
+              <ChevronDown
+                className={`w-4 h-4 text-sky-200 shrink-0 transition-transform duration-200 ${
+                  leagueSwitcherOpen ? 'rotate-180' : 'group-hover:translate-y-0.5'
+                }`}
+              />
+            </button>
             <button
               type="button"
               onClick={onOpenNewLeague}
               title="Crea nuova lega"
               aria-label="Crea nuova lega"
-              className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg bg-sky-500 hover:bg-sky-400 text-white transition-colors cursor-pointer"
+              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-400 text-white transition-colors cursor-pointer active:scale-95"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -438,23 +467,41 @@ export function AppShell({
             </div>
           </div>
 
-          {leagues.length > 0 && (
+          {leagues.length > 0 && activeLeague && (
             <div className="px-4 pb-3">
-              <div className="relative">
-                <select
-                  aria-label="Seleziona lega"
-                  value={activeLeague?.id ?? ''}
-                  onChange={(e) => onSelectLeague(e.target.value)}
-                  className="w-full appearance-none bg-[#082452] text-white text-sm font-semibold rounded-full pl-4 pr-10 py-2.5 border border-white/15 focus:outline-none focus:border-sky-300 cursor-pointer"
-                >
-                  {leagues.map((l) => (
-                    <option key={l.id} value={l.id} className="bg-white text-[#0B2A5B]">
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-sky-200 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
-              </div>
+              <button
+                type="button"
+                onClick={() => setLeagueSwitcherOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={leagueSwitcherOpen}
+                aria-label="Cambia lega"
+                className="group w-full flex items-center justify-between gap-2.5 bg-[#082452] hover:bg-[#0A2E66] text-white rounded-full pl-2 pr-3.5 py-1.5 border border-white/18 hover:border-sky-300/50 transition-all duration-200 cursor-pointer active:scale-[0.985] shadow-sm"
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="shrink-0 rounded-full overflow-hidden ring-1 ring-white/40">
+                    <TeamCrest
+                      crestKey={activeLeague.logoKey}
+                      primaryColor={activeLeague.primaryColor}
+                      secondaryColor={activeLeague.secondaryColor}
+                      label={activeLeague.name}
+                      size="xs"
+                    />
+                  </span>
+                  <span className="text-sm font-semibold truncate">{activeLeague.name}</span>
+                </span>
+                <span className="flex items-center gap-1.5 shrink-0">
+                  {leagues.length > 1 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-white/12 text-[10px] font-mono font-bold text-sky-200 tabular-nums">
+                      {leagues.length}
+                    </span>
+                  )}
+                  <ChevronDown
+                    className={`w-4 h-4 text-sky-200 transition-transform duration-200 ${
+                      leagueSwitcherOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </span>
+              </button>
             </div>
           )}
         </header>
@@ -464,8 +511,19 @@ export function AppShell({
           {/* Left Pill: League Switcher */}
           <div className="relative min-w-0 shrink max-w-[220px] xl:max-w-[290px]">
             {leagues.length > 0 && activeLeague ? (
-              <div className="relative flex items-center gap-2.5 bg-[#DCE9F9]/95 hover:bg-white transition-colors border border-white/60 rounded-full pl-2 pr-8 py-1.5 shadow-[0_6px_18px_rgba(4,20,46,0.16)]">
-                <div className="shrink-0 rounded-full overflow-hidden ring-2 ring-white/80">
+              <button
+                type="button"
+                onClick={() => {
+                  setDesktopMenuOpen(false);
+                  setDesktopProfileOpen(false);
+                  setLeagueSwitcherOpen(true);
+                }}
+                aria-haspopup="dialog"
+                aria-expanded={leagueSwitcherOpen}
+                aria-label="Cambia lega"
+                className="group w-full flex items-center gap-2.5 bg-[#DCE9F9]/95 hover:bg-white transition-all duration-200 border border-white/60 hover:border-sky-300 rounded-full pl-2 pr-3.5 py-1.5 shadow-[0_6px_18px_rgba(4,20,46,0.16)] cursor-pointer text-left active:scale-[0.98]"
+              >
+                <span className="shrink-0 rounded-full overflow-hidden ring-2 ring-white/80 transition-transform duration-200 group-hover:scale-105">
                   <TeamCrest
                     crestKey={activeLeague.logoKey}
                     primaryColor={activeLeague.primaryColor}
@@ -473,29 +531,21 @@ export function AppShell({
                     label={activeLeague.name}
                     size="xs"
                   />
-                </div>
-                <div className="min-w-0 leading-tight">
-                  <div className="font-display font-extrabold text-[13px] text-[#0B3B8C] truncate">
+                </span>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block font-display font-extrabold text-[13px] text-[#0B3B8C] truncate">
                     {activeLeague.name}
-                  </div>
-                  <div className="text-[11px] font-medium text-[#4A6797] truncate">
-                    Leghe FF · Invito {activeLeague.inviteCode}
-                  </div>
-                </div>
-                <ChevronDown className="w-4 h-4 text-[#0B3B8C] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
-                <select
-                  aria-label="Seleziona lega"
-                  value={activeLeague.id}
-                  onChange={(e) => onSelectLeague(e.target.value)}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                >
-                  {leagues.map((l) => (
-                    <option key={l.id} value={l.id}>
-                      {l.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  </span>
+                  <span className="block text-[11px] font-medium text-[#4A6797] truncate">
+                    {leagues.length > 1 ? `${leagues.length} leghe · Cambia` : `Invito ${activeLeague.inviteCode}`}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-[#0B3B8C] shrink-0 transition-transform duration-200 ${
+                    leagueSwitcherOpen ? 'rotate-180' : 'group-hover:translate-y-0.5'
+                  }`}
+                />
+              </button>
             ) : (
               <button
                 type="button"
@@ -872,6 +922,24 @@ export function AppShell({
           })}
         </div>
       </nav>
+
+      {/* Custom Animated League Switcher (replaces native browser select on all devices) */}
+      <LeagueSwitcherModal
+        open={leagueSwitcherOpen}
+        leagues={leagues}
+        activeLeagueId={activeLeague?.id ?? ''}
+        userId={user.uid}
+        onSelect={(id) => {
+          onSelectLeague(id);
+          setMobileMenuOpen(false);
+        }}
+        onClose={() => setLeagueSwitcherOpen(false)}
+        onOpenNewLeague={() => {
+          setMobileMenuOpen(false);
+          onOpenNewLeague();
+        }}
+        onManageLeagues={() => handleNav('leagues')}
+      />
     </div>
   );
 }
