@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Download, Smartphone, WifiOff } from 'lucide-react';
 import { useOnlineStatus, usePWAInstall } from '../../hooks/usePWAInstall';
 
@@ -58,9 +59,9 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
         </button>
       )}
 
-      {showGuide && (
+      {showGuide && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#082452]/65 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-[#082452]/65 backdrop-blur-sm p-4 overflow-y-auto"
           onClick={() => setShowGuide(false)}
         >
           <div
@@ -148,7 +149,8 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
               Ho capito
             </button>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

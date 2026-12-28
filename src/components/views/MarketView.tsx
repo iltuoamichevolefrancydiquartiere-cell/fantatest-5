@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import {
   ArrowLeftRight,
   ChevronDown,
   ChevronUp,
   Clock,
+  Crown,
   Gavel,
   History,
+  Pause,
+  Play,
   Plus,
   Search,
   ShoppingBag,
@@ -20,7 +23,6 @@ import {
   formatTimestamp,
   FUTSAL_ROLE_COLORS,
   FutsalRole,
-  isCustomLeague,
   League,
   Player,
   Team,
@@ -33,8 +35,11 @@ import {
   executeMarketBuy,
   executeMarketSell,
   executeMarketTransfer,
+  extendAuctionTime,
   loadAuctionBids,
+  pauseAuction,
   placeAuctionBid,
+  resumeAuction,
 } from '../../lib/futsalService';
 import { PlayerAvatar } from '../ui/PlayerAvatar';
 import { TeamCrest } from '../ui/TeamCrest';
@@ -58,8 +63,7 @@ const DURATION_OPTIONS = [
   { label: '24 ore', value: 1440 },
 ];
 
-function formatCountdown(endsAtMs: number, nowMs: number): string {
-  const diff = endsAtMs - nowMs;
+function formatMs(diff: number): string {
   if (diff <= 0) return 'Scaduta';
   const totalSec = Math.ceil(diff / 1000);
   const days = Math.floor(totalSec / 86400);
@@ -70,6 +74,13 @@ function formatCountdown(endsAtMs: number, nowMs: number): string {
   if (days > 0) return `${days}g ${pad(hours)}h ${pad(minutes)}m`;
   if (hours > 0) return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   return `${pad(minutes)}:${pad(seconds)}`;
+}
+
+function getAuctionRemainingMs(auction: Auction, nowMs: number): number {
+  if (auction.status === 'paused') {
+    return Math.max(0, auction.pausedRemainingMs ?? 0);
+  }
+  return auction.endsAtMs - nowMs;
 }
 
 function getMinRequiredBid(auction: Auction): number {
@@ -148,12 +159,12 @@ export function MarketView({
   );
 
   const openAuctions = useMemo(
-    () => auctions.filter((a) => a.status === 'open'),
+    () => auctions.filter((a) => a.status === 'open' || a.status === 'paused'),
     [auctions],
   );
 
   const finishedAuctions = useMemo(
-    () => auctions.filter((a) => a.status !== 'open'),
+    () => auctions.filter((a) => a.status === 'closed' || a.status === 'cancelled'),
     [auctions],
   );
 
@@ -258,6 +269,42 @@ export function MarketView({
       cancelled = true;
     };
   }, [league, expandedHistoryId, auctions]);
+
+  // Track auto-award attempts so expired open auctions close automatically once
+  const autoAwardingRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!league || !isAdmin) return;
+    const expired = auctions.filter(
+      (a) =>
+        a.status === 'open' &&
+        nowMs >= a.endsAtMs &&
+        !autoAwardingRef.current.has(a.id),
+    );
+    if (expired.length === 0) return;
+
+    for (const auction of expired) {
+      autoAwardingRef.current.add(auction.id);
+      void closeAndAwardAuction(league, user.uid, auction)
+        .then((result) => {
+          if (result === 'awarded') {
+            showToast(
+              `Asta terminata! ${auction.playerName} assegnato automaticamente a ${auction.highestBidderTeamName} per ${auction.currentBid} cr.`,
+            );
+          } else if (result === 'cancelled') {
+            showToast(`Asta per ${auction.playerName} terminata senza offerte.`);
+          }
+        })
+        .catch((err) => {
+          autoAwardingRef.current.delete(auction.id);
+          setError(
+            err instanceof Error
+              ? err.message
+              : `Impossibile chiudere automaticamente l’asta per ${auction.playerName}.`,
+          );
+        });
+    }
+  }, [auctions, nowMs, isAdmin, league, user.uid]);
 
   if (!league) {
     return (
@@ -369,8 +416,41 @@ export function MarketView({
     }
   };
 
+  const handleTogglePauseAuction = async (auction: Auction) => {
+    if (!isAdmin) return;
+    setBusyAuctionId(auction.id);
+    setError('');
+    try {
+      if (auction.status === 'open') {
+        await pauseAuction(league.id, auction.id);
+        showToast(`Asta per ${auction.playerName} messa in pausa.`);
+      } else if (auction.status === 'paused') {
+        await resumeAuction(league.id, auction.id);
+        showToast(`Asta per ${auction.playerName} ripresa!`);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Impossibile aggiornare lo stato dell’asta.');
+    } finally {
+      setBusyAuctionId(null);
+    }
+  };
+
+  const handleExtendAuction = async (auction: Auction, minutes: number) => {
+    if (!isAdmin) return;
+    setBusyAuctionId(auction.id);
+    setError('');
+    try {
+      await extendAuctionTime(league.id, auction.id, minutes);
+      showToast(`Durata asta per ${auction.playerName} estesa di +${minutes} min.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Impossibile estendere la durata dell’asta.');
+    } finally {
+      setBusyAuctionId(null);
+    }
+  };
+
   const handleConfirmAuctionAction = async () => {
-    if (!confirmAuction) return;
+    if (!confirmAuction || !isAdmin) return;
     const { auction, action } = confirmAuction;
     setBusyAuctionId(auction.id);
     setError('');
@@ -380,11 +460,13 @@ export function MarketView({
         showToast(
           result === 'awarded'
             ? `${auction.playerName} aggiudicato a ${auction.highestBidderTeamName} per ${auction.currentBid} cr!`
-            : `Asta per ${auction.playerName} chiusa senza offerte.`,
+            : result === 'cancelled'
+            ? `Asta per ${auction.playerName} chiusa senza offerte.`
+            : `Asta per ${auction.playerName} già conclusa.`,
         );
       } else {
         await cancelAuction(league.id, auction.id);
-        showToast(`Asta per ${auction.playerName} annullata.`);
+        showToast(`Asta per ${auction.playerName} interrotta: nessun credito scalato.`);
       }
       setConfirmAuction(null);
     } catch (err) {
@@ -473,7 +555,7 @@ export function MarketView({
             Aste in tempo reale con base d’asta, rilancio minimo e offerte variabili. Anti-snipe automatico negli ultimi 20 secondi.
           </p>
         </div>
-        {(!isCustomLeague(league) || isAdmin) ? (
+        {isAdmin ? (
           <button
             type="button"
             disabled={freeAgentsAll.length === 0}
@@ -485,7 +567,7 @@ export function MarketView({
           </button>
         ) : (
           <span className="px-3 py-1.5 rounded-lg bg-[#EEF6FF] border border-sky-200 text-xs font-medium text-[#4A6797]">
-            Solo il creatore apre le aste · Puoi rilanciare liberamente
+            Solo l&apos;admin gestisce le aste · Puoi rilanciare con i tuoi crediti
           </span>
         )}
       </div>
@@ -628,7 +710,7 @@ export function MarketView({
                   Apri una nuova asta scegliendo un calciatore svincolato, il prezzo di partenza, il rilancio minimo e la durata.
                 </p>
               </div>
-              {freeAgentsAll.length > 0 && (
+              {isAdmin && freeAgentsAll.length > 0 && (
                 <button
                   type="button"
                   onClick={() => openNewAuctionModal()}
@@ -646,9 +728,10 @@ export function MarketView({
                 const leadingTeam = auction.highestBidderTeamId
                   ? teamMap.get(auction.highestBidderTeamId)
                   : undefined;
-                const remainingMs = auction.endsAtMs - nowMs;
-                const isExpired = remainingMs <= 0;
-                const isUrgent = !isExpired && remainingMs < 30000;
+                const isPaused = auction.status === 'paused';
+                const remainingMs = getAuctionRemainingMs(auction, nowMs);
+                const isExpired = !isPaused && remainingMs <= 0;
+                const isUrgent = !isPaused && !isExpired && remainingMs < 30000;
                 const minRequired = getMinRequiredBid(auction);
                 const selectedTeam = getSelectedBidTeam(auction.id);
                 const committedOther = selectedTeam
@@ -661,14 +744,13 @@ export function MarketView({
                 const effectiveAvailable = selectedTeam
                   ? Math.max(0, Math.round((selectedTeam.credits - committedOther) * 100) / 100)
                   : 0;
-                const isWinnerOwner = Boolean(
+                const isMyTeamLeading = Boolean(
                   auction.highestBidderTeamId &&
-                    leadingTeam &&
-                    leadingTeam.ownerId === user.uid,
+                    selectedTeam &&
+                    auction.highestBidderTeamId === selectedTeam.id,
                 );
-                const canAward =
-                  auction.bidCount > 0 && (isAdmin || isWinnerOwner);
-                const canCancel = isAdmin || auction.createdBy === user.uid;
+                const canAward = isAdmin && auction.bidCount > 0;
+                const canCancel = isAdmin;
                 const isExpanded = expandedHistoryId === auction.id;
                 const historyRows = bidHistory[auction.id] ?? [];
                 const isBusy = busyAuctionId === auction.id;
@@ -677,10 +759,14 @@ export function MarketView({
                   <div
                     key={auction.id}
                     className={`rounded-2xl bg-white border overflow-hidden shadow-xs flex flex-col transition-all ${
-                      isExpired
+                      isPaused
+                        ? 'border-slate-300 ring-1 ring-slate-200'
+                        : isExpired
                         ? 'border-amber-300 ring-1 ring-amber-200'
                         : isUrgent
                         ? 'border-red-300 ring-1 ring-red-200'
+                        : isMyTeamLeading
+                        ? 'border-emerald-300 ring-1 ring-emerald-200/80'
                         : 'border-sky-200'
                     }`}
                   >
@@ -720,15 +806,26 @@ export function MarketView({
 
                       <div
                         className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs font-bold tabular-nums border ${
-                          isExpired
+                          isPaused
+                            ? 'bg-amber-50 border-amber-300 text-amber-800'
+                            : isExpired
                             ? 'bg-amber-50 border-amber-300 text-amber-700'
                             : isUrgent
                             ? 'bg-red-50 border-red-300 text-red-600 animate-pulse'
                             : 'bg-[#EEF6FF] border-sky-200 text-[#0B3B8C]'
                         }`}
                       >
-                        <Clock className="w-3.5 h-3.5" />
-                        {formatCountdown(auction.endsAtMs, nowMs)}
+                        {isPaused ? (
+                          <>
+                            <Pause className="w-3.5 h-3.5" />
+                            In pausa · {formatMs(remainingMs)}
+                          </>
+                        ) : (
+                          <>
+                            <Clock className="w-3.5 h-3.5" />
+                            {formatMs(remainingMs)}
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -753,7 +850,9 @@ export function MarketView({
                         </div>
                         <div className="p-2.5 rounded-xl bg-gradient-to-br from-[#0B3B8C] to-[#1256C9] text-white">
                           <div className="text-[10px] font-semibold text-sky-200 uppercase tracking-wider">
-                            {auction.bidCount === 0 ? 'Attuale' : `${auction.bidCount} ${auction.bidCount === 1 ? 'rilancio' : 'rilanci'}`}
+                            {auction.bidCount === 0
+                              ? 'Offerta alta'
+                              : `${auction.bidCount} ${auction.bidCount === 1 ? 'rilancio' : 'rilanci'}`}
                           </div>
                           <div className="font-mono font-bold text-sm tabular-nums mt-0.5">
                             {auction.bidCount === 0 ? 'Nessuna' : `${auction.currentBid} cr`}
@@ -762,25 +861,49 @@ export function MarketView({
                       </div>
 
                       {/* Current leader banner */}
-                      <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F7FBFF] border border-sky-100 text-xs">
+                      <div
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs ${
+                          auction.bidCount > 0 && isMyTeamLeading
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                            : auction.bidCount > 0
+                            ? 'bg-[#F0F7FF] border-sky-200 text-[#0B2F6B]'
+                            : 'bg-[#F7FBFF] border-sky-100 text-[#5574A6]'
+                        }`}
+                      >
                         {auction.bidCount > 0 && auction.highestBidderTeamName ? (
-                          <div className="flex items-center gap-2 min-w-0">
-                            {leadingTeam && (
-                              <TeamCrest
-                                crestKey={leadingTeam.crestKey}
-                                primaryColor={leadingTeam.primaryColor}
-                                secondaryColor={leadingTeam.secondaryColor}
-                                label={leadingTeam.shortName}
-                                size="xs"
-                              />
-                            )}
-                            <span className="text-[#5574A6]">In testa:</span>
-                            <span className="font-semibold text-[#0B2F6B] truncate">
-                              {auction.highestBidderTeamName}
+                          <>
+                            <div className="flex items-center gap-2 min-w-0">
+                              {leadingTeam && (
+                                <TeamCrest
+                                  crestKey={leadingTeam.crestKey}
+                                  primaryColor={leadingTeam.primaryColor}
+                                  secondaryColor={leadingTeam.secondaryColor}
+                                  label={leadingTeam.shortName}
+                                  size="xs"
+                                />
+                              )}
+                              <div className="min-w-0 leading-tight">
+                                <span className="text-[10px] uppercase tracking-wider font-semibold opacity-75 block">
+                                  {isMyTeamLeading ? 'Sei in vantaggio!' : 'Squadra in vantaggio'}
+                                </span>
+                                <span className="font-bold truncate block">
+                                  {auction.highestBidderTeamName}
+                                </span>
+                              </div>
+                            </div>
+                            <span
+                              className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-xs tabular-nums ${
+                                isMyTeamLeading
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-[#0B3B8C] text-white'
+                              }`}
+                            >
+                              <Crown className="w-3 h-3" />
+                              {auction.currentBid} cr
                             </span>
-                          </div>
+                          </>
                         ) : (
-                          <span className="text-[#5574A6]">
+                          <span>
                             Ancora nessuna offerta — prima puntata da{' '}
                             <strong className="font-mono text-[#0B3B8C]">{auction.basePrice} cr</strong>
                           </span>
@@ -793,8 +916,18 @@ export function MarketView({
                         </p>
                       )}
 
-                      {/* Bidding controls */}
-                      {!isExpired && myTeams.length > 0 && (
+                      {/* Paused notice */}
+                      {isPaused && (
+                        <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2">
+                          <Pause className="w-4 h-4 shrink-0 text-amber-600" />
+                          <span>
+                            Asta messa in pausa dall&apos;amministratore. I rilanci sono sospesi fino alla ripresa.
+                          </span>
+                        </div>
+                      )}
+
+                      {/* Bidding controls (ONLY while open & not expired) */}
+                      {!isPaused && !isExpired && myTeams.length > 0 && (
                         <div className="space-y-2.5 pt-1">
                           {myTeams.length > 1 && (
                             <select
@@ -840,7 +973,7 @@ export function MarketView({
                               className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer transition-colors"
                             >
                               <Gavel className="w-4 h-4" />
-                              {isBusy ? 'Invio...' : 'Rilancia'}
+                              {isBusy ? 'Invio...' : auction.bidCount === 0 ? 'Fai offerta' : 'Rilancia'}
                             </button>
                           </div>
 
@@ -856,7 +989,7 @@ export function MarketView({
                                 }
                                 className="px-2 py-1 rounded bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 font-mono text-[11px] font-semibold text-[#0B3B8C] cursor-pointer"
                               >
-                                +{auction.bidCount === 0 ? 'base' : auction.minIncrement}
+                                {auction.bidCount === 0 ? `Base ${minRequired}` : `Min +${auction.minIncrement}`}
                               </button>
                               {[5, 10, 20].map((inc) => (
                                 <button
@@ -876,17 +1009,23 @@ export function MarketView({
                         </div>
                       )}
 
+                      {!isPaused && !isExpired && myTeams.length === 0 && (
+                        <div className="px-3.5 py-2.5 rounded-xl bg-[#F4F9FF] border border-sky-200 text-xs text-[#4A6797]">
+                          Crea la tua squadra nella sezione <strong>Squadre</strong> per partecipare alle offerte.
+                        </div>
+                      )}
+
                       {isExpired && (
                         <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
                           {auction.bidCount > 0 ? (
                             <>
-                              Tempo scaduto.{' '}
-                              {canAward
-                                ? 'Premi “Aggiudica ora” per completare il trasferimento e scalare i crediti.'
-                                : `In attesa di aggiudicazione per ${auction.highestBidderTeamName}.`}
+                              Tempo scaduto:{' '}
+                              {isAdmin
+                                ? 'assegnazione automatica in corso al miglior offerente...'
+                                : `in attesa dell’assegnazione automatica a ${auction.highestBidderTeamName}.`}
                             </>
                           ) : (
-                            'Tempo scaduto senza offerte. Puoi chiudere o annullare questa asta.'
+                            'Tempo scaduto senza offerte: chiusura automatica in corso...'
                           )}
                         </div>
                       )}
@@ -907,30 +1046,63 @@ export function MarketView({
                           )}
                         </button>
 
-                        <div className="flex items-center gap-2">
-                          {canAward && (
+                        {isAdmin && (
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() => setConfirmAuction({ auction, action: 'award' })}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                              onClick={() => void handleTogglePauseAuction(auction)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50 cursor-pointer ${
+                                isPaused
+                                  ? 'bg-sky-50 hover:bg-sky-100 border-sky-300 text-[#0B3B8C]'
+                                  : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'
+                              }`}
                             >
-                              <Trophy className="w-3.5 h-3.5" />
-                              {isExpired ? 'Aggiudica ora' : 'Aggiudica'}
+                              {isPaused ? (
+                                <>
+                                  <Play className="w-3.5 h-3.5" />
+                                  Riprendi
+                                </>
+                              ) : (
+                                <>
+                                  <Pause className="w-3.5 h-3.5" />
+                                  Pausa
+                                </>
+                              )}
                             </button>
-                          )}
-                          {canCancel && (
                             <button
                               type="button"
                               disabled={isBusy}
-                              onClick={() => setConfirmAuction({ auction, action: 'cancel' })}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold cursor-pointer"
+                              onClick={() => void handleExtendAuction(auction, 5)}
+                              title="Aggiungi 5 minuti al timer"
+                              className="inline-flex items-center px-2 py-1.5 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] font-mono text-[11px] font-semibold disabled:opacity-50 cursor-pointer"
                             >
-                              <XCircle className="w-3.5 h-3.5" />
-                              Annulla
+                              +5m
                             </button>
-                          )}
-                        </div>
+                            {canAward && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => setConfirmAuction({ auction, action: 'award' })}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                              >
+                                <Trophy className="w-3.5 h-3.5" />
+                                {isExpired ? 'Aggiudica ora' : 'Aggiudica'}
+                              </button>
+                            )}
+                            {canCancel && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => setConfirmAuction({ auction, action: 'cancel' })}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold cursor-pointer"
+                              >
+                                <XCircle className="w-3.5 h-3.5" />
+                                Interrompi
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       {/* Expandable bid history */}
@@ -1093,7 +1265,7 @@ export function MarketView({
                           <Gavel className="w-3.5 h-3.5" />
                           In asta
                         </button>
-                      ) : (
+                      ) : isAdmin ? (
                         <button
                           type="button"
                           onClick={() => openNewAuctionModal(p)}
@@ -1102,7 +1274,7 @@ export function MarketView({
                           <Gavel className="w-3.5 h-3.5" />
                           Apri asta
                         </button>
-                      )}
+                      ) : null}
                       {isAdmin && myTeams.length > 0 && !inAuction && (
                         <button
                           type="button"
@@ -1415,14 +1587,14 @@ export function MarketView({
         </form>
       </Modal>
 
-      {/* MODAL: Confirm Award or Cancel Auction */}
+      {/* MODAL: Confirm Award or Interrupt Auction */}
       <Modal
         open={Boolean(confirmAuction)}
         onClose={() => setConfirmAuction(null)}
         title={
           confirmAuction?.action === 'award'
             ? 'Conferma aggiudicazione asta'
-            : 'Annulla asta'
+            : 'Interrompi asta'
         }
         subtitle={confirmAuction?.auction.playerName ?? ''}
         size="sm"
@@ -1440,8 +1612,8 @@ export function MarketView({
               </p>
             ) : (
               <p className="text-sm text-[#2D4A7C] leading-relaxed">
-                Vuoi annullare l’asta per <strong>{confirmAuction.auction.playerName}</strong>?
-                Nessun credito verrà scalato alle squadre partecipanti.
+                Vuoi interrompere l’asta per <strong>{confirmAuction.auction.playerName}</strong>?
+                Nessun partecipante perderà crediti e il calciatore rimarrà svincolato.
               </p>
             )}
             <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
@@ -1466,7 +1638,7 @@ export function MarketView({
                   ? 'Elaborazione...'
                   : confirmAuction.action === 'award'
                   ? 'Conferma e aggiudica'
-                  : 'Annulla asta'}
+                  : 'Interrompi asta'}
               </button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { User as FirebaseUser } from 'firebase/auth';
 import {
   ArrowLeft,
@@ -1194,9 +1195,9 @@ export function MatchLiveView({
       </nav>
 
       {/* === COMPACT INSPECT PLAYER SHEET (Tap any player on pitch/bench!) === */}
-      {inspected && (
+      {inspected && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[80] bg-[#081833]/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
+          className="fixed inset-0 z-[95] bg-[#081833]/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4 overflow-y-auto"
           onClick={() => setInspected(null)}
         >
           <div
@@ -1317,7 +1318,8 @@ export function MatchLiveView({
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

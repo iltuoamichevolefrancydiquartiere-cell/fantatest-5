@@ -316,8 +316,9 @@
         "highestBidderTeamName": { "type": "string", "maxLength": 80 },
         "highestBidderUid": { "type": "string", "maxLength": 128 },
         "bidCount": { "type": "integer" },
-        "status": { "type": "string", "enum": ["open", "closed", "cancelled"] },
+        "status": { "type": "string", "enum": ["open", "paused", "closed", "cancelled"] },
         "endsAtMs": { "type": "integer" },
+        "pausedRemainingMs": { "type": "integer" },
         "note": { "type": "string", "maxLength": 200 },
         "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "createdAt": { "type": "string", "format": "date-time" },
@@ -364,6 +365,74 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "leagueId", "matchId", "type", "title", "body", "teamId", "playerName", "minute", "createdBy", "createdAt"]
+    },
+    "SealedRound": {
+      "title": "SealedRound",
+      "description": "Sessione di buste segrete (mercato chiuso in stile Fantacalcio).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "note": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["draft", "open", "resolving", "closed", "cancelled"] },
+        "endsAtMs": { "type": "integer" },
+        "openedAtMs": { "type": "integer" },
+        "closedAtMs": { "type": "integer" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "leagueId", "title", "note", "status", "endsAtMs", "openedAtMs", "closedAtMs", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SealedEnvelope": {
+      "title": "SealedEnvelope",
+      "description": "Offerta segreta di una squadra per un giocatore in una sessione di buste.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roundId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 110 },
+        "playerRole": { "type": "string", "enum": ["POR", "ULT", "LAT", "PIV", "UNI"] },
+        "playerClub": { "type": "string", "maxLength": 60 },
+        "playerOverall": { "type": "integer" },
+        "amount": { "type": "number" },
+        "note": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "won", "lost", "tie_lost", "unassigned"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "leagueId", "roundId", "teamId", "teamName", "ownerUid", "playerId", "playerName", "playerRole", "playerClub", "playerOverall", "amount", "note", "status", "createdAt", "updatedAt"]
+    },
+    "SealedResult": {
+      "title": "SealedResult",
+      "description": "Esito ufficiale di un giocatore dopo la chiusura delle buste.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "leagueId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roundId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 110 },
+        "playerRole": { "type": "string", "enum": ["POR", "ULT", "LAT", "PIV", "UNI"] },
+        "playerClub": { "type": "string", "maxLength": 60 },
+        "playerOverall": { "type": "integer" },
+        "outcome": { "type": "string", "enum": ["assigned", "unassigned"] },
+        "winnerTeamId": { "type": "string", "maxLength": 128 },
+        "winnerTeamName": { "type": "string", "maxLength": 80 },
+        "winningAmount": { "type": "number" },
+        "wasTie": { "type": "boolean" },
+        "tieResolution": { "type": "string", "enum": ["", "admin", "random", "unassigned"] },
+        "totalOffers": { "type": "integer" },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "leagueId", "roundId", "playerId", "playerName", "playerRole", "playerClub", "playerOverall", "outcome", "winnerTeamId", "winnerTeamName", "winningAmount", "wasTie", "tieResolution", "totalOffers", "note", "createdAt"]
     }
   },
   "firestore": {
@@ -430,6 +499,18 @@
     "/leagues/{leagueId}/notifications/{notifId}": {
       "schema": { "$ref": "#/entities/LeagueNotification" },
       "description": "Notifiche push in tempo reale per gli eventi delle leghe CUSTOM."
+    },
+    "/leagues/{leagueId}/sealedRounds/{roundId}": {
+      "schema": { "$ref": "#/entities/SealedRound" },
+      "description": "Sessioni di buste segrete create e gestite solo dall'admin."
+    },
+    "/leagues/{leagueId}/sealedRounds/{roundId}/envelopes/{envelopeId}": {
+      "schema": { "$ref": "#/entities/SealedEnvelope" },
+      "description": "Offerte segrete dei partecipanti (visibili solo al proprietario finché la sessione è aperta)."
+    },
+    "/leagues/{leagueId}/sealedRounds/{roundId}/results/{playerId}": {
+      "schema": { "$ref": "#/entities/SealedResult" },
+      "description": "Risultati ufficiali dopo la chiusura delle buste."
     }
   }
 }

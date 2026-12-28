@@ -1586,22 +1586,34 @@ export async function placeAuctionBid(
   }
 
   const auctionRef = doc(db, 'leagues', leagueId, 'auctions', auctionId);
+  const teamRef = doc(db, 'leagues', leagueId, 'teams', team.id);
   const bidId = makeId('bid');
   const bidRef = doc(db, 'leagues', leagueId, 'auctions', auctionId, 'bids', bidId);
 
   try {
     return await runTransaction(db, async (tx) => {
-      const snap = await tx.get(auctionRef);
+      const [snap, tmSnap] = await Promise.all([tx.get(auctionRef), tx.get(teamRef)]);
       if (!snap.exists()) {
         throw new Error('Asta non trovata.');
       }
+      if (!tmSnap.exists()) {
+        throw new Error('Squadra non trovata.');
+      }
       const live = snap.data() as Auction;
+      const liveTeam = tmSnap.data() as Team;
+
+      if (liveTeam.ownerId !== bidderUid) {
+        throw new Error('Puoi fare offerte solo con la tua squadra.');
+      }
+      if (live.status === 'paused') {
+        throw new Error('Questa asta è momentaneamente in pausa: attendi la ripresa dell’amministratore.');
+      }
       if (live.status !== 'open') {
         throw new Error('Questa asta non è più attiva.');
       }
       const now = Date.now();
       if (now >= live.endsAtMs) {
-        throw new Error('Tempo scaduto: l’asta è in attesa di aggiudicazione.');
+        throw new Error('Tempo scaduto: l’asta si sta chiudendo automaticamente.');
       }
 
       const minRequired =
@@ -1613,11 +1625,11 @@ export async function placeAuctionBid(
         throw new Error(`Offerta troppo bassa: il minimo richiesto è ${minRequired} cr.`);
       }
 
-      // Check credits against other open auctions where this team already leads
-      const effectiveAvailable = Math.round((team.credits - committedOnOtherAuctions) * 100) / 100;
+      // Check live credits against other open/paused auctions where this team already leads
+      const effectiveAvailable = Math.round((liveTeam.credits - committedOnOtherAuctions) * 100) / 100;
       if (amount > effectiveAvailable) {
         throw new Error(
-          `Crediti insufficienti per ${team.name} (disponibili al netto delle altre aste: ${Math.max(0, effectiveAvailable)} cr).`,
+          `Crediti insufficienti per ${liveTeam.name} (disponibili al netto delle altre aste: ${Math.max(0, effectiveAvailable)} cr).`,
         );
       }
 
@@ -1633,8 +1645,8 @@ export async function placeAuctionBid(
 
       tx.update(auctionRef, {
         currentBid: amount,
-        highestBidderTeamId: team.id,
-        highestBidderTeamName: cleanStr(team.name, 80, 'Squadra'),
+        highestBidderTeamId: liveTeam.id,
+        highestBidderTeamName: cleanStr(liveTeam.name, 80, 'Squadra'),
         highestBidderUid: bidderUid,
         bidCount: live.bidCount + 1,
         endsAtMs: nextEndsAtMs,
@@ -1644,8 +1656,8 @@ export async function placeAuctionBid(
       tx.set(bidRef, {
         id: bidId,
         auctionId,
-        teamId: team.id,
-        teamName: cleanStr(team.name, 80, 'Squadra'),
+        teamId: liveTeam.id,
+        teamName: cleanStr(liveTeam.name, 80, 'Squadra'),
         bidderUid,
         amount,
         createdAt: serverTimestamp(),
@@ -1656,6 +1668,9 @@ export async function placeAuctionBid(
   } catch (error) {
     if (error instanceof Error && (
       error.message.includes('Asta non trovata') ||
+      error.message.includes('Squadra non trovata') ||
+      error.message.includes('solo con la tua squadra') ||
+      error.message.includes('momentaneamente in pausa') ||
       error.message.includes('non è più attiva') ||
       error.message.includes('Tempo scaduto') ||
       error.message.includes('Offerta troppo bassa') ||
@@ -1667,11 +1682,116 @@ export async function placeAuctionBid(
   }
 }
 
+export async function pauseAuction(
+  leagueId: string,
+  auctionId: string,
+): Promise<number> {
+  const auctionRef = doc(db, 'leagues', leagueId, 'auctions', auctionId);
+  try {
+    return await runTransaction(db, async (tx) => {
+      const snap = await tx.get(auctionRef);
+      if (!snap.exists()) throw new Error('Asta non trovata.');
+      const live = snap.data() as Auction;
+      if (live.status !== 'open') {
+        throw new Error('Puoi mettere in pausa solo un’asta attiva.');
+      }
+      const remaining = Math.min(604800000, Math.max(0, Math.round(live.endsAtMs - Date.now())));
+      tx.update(auctionRef, {
+        status: 'paused',
+        pausedRemainingMs: remaining,
+        updatedAt: serverTimestamp(),
+      });
+      return remaining;
+    });
+  } catch (error) {
+    if (error instanceof Error && (
+      error.message.includes('Asta non trovata') ||
+      error.message.includes('mettere in pausa solo')
+    )) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.UPDATE, `leagues/${leagueId}/auctions/${auctionId}`);
+  }
+}
+
+export async function resumeAuction(
+  leagueId: string,
+  auctionId: string,
+): Promise<number> {
+  const auctionRef = doc(db, 'leagues', leagueId, 'auctions', auctionId);
+  try {
+    return await runTransaction(db, async (tx) => {
+      const snap = await tx.get(auctionRef);
+      if (!snap.exists()) throw new Error('Asta non trovata.');
+      const live = snap.data() as Auction;
+      if (live.status !== 'paused') {
+        throw new Error('Questa asta non è in pausa.');
+      }
+      const restoreMs = Math.min(604800000, Math.max(15000, Math.round(live.pausedRemainingMs ?? 60000)));
+      const nextEndsAtMs = Math.round(Date.now() + restoreMs);
+      tx.update(auctionRef, {
+        status: 'open',
+        endsAtMs: nextEndsAtMs,
+        pausedRemainingMs: 0,
+        updatedAt: serverTimestamp(),
+      });
+      return nextEndsAtMs;
+    });
+  } catch (error) {
+    if (error instanceof Error && (
+      error.message.includes('Asta non trovata') ||
+      error.message.includes('non è in pausa')
+    )) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.UPDATE, `leagues/${leagueId}/auctions/${auctionId}`);
+  }
+}
+
+export async function extendAuctionTime(
+  leagueId: string,
+  auctionId: string,
+  addMinutes: number,
+): Promise<void> {
+  const auctionRef = doc(db, 'leagues', leagueId, 'auctions', auctionId);
+  const deltaMs = clampInt(addMinutes, 1, 1440, 5) * 60 * 1000;
+  try {
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(auctionRef);
+      if (!snap.exists()) throw new Error('Asta non trovata.');
+      const live = snap.data() as Auction;
+      if (live.status === 'open') {
+        const nextEndsAtMs = Math.round(Math.max(Date.now(), live.endsAtMs) + deltaMs);
+        tx.update(auctionRef, {
+          endsAtMs: nextEndsAtMs,
+          updatedAt: serverTimestamp(),
+        });
+      } else if (live.status === 'paused') {
+        const nextRem = Math.min(604800000, Math.round((live.pausedRemainingMs ?? 0) + deltaMs));
+        tx.update(auctionRef, {
+          pausedRemainingMs: nextRem,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        throw new Error('Non puoi modificare la durata di un’asta già conclusa.');
+      }
+    });
+  } catch (error) {
+    if (error instanceof Error && (
+      error.message.includes('Asta non trovata') ||
+      error.message.includes('già conclusa')
+    )) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.UPDATE, `leagues/${leagueId}/auctions/${auctionId}`);
+  }
+}
+
 export async function closeAndAwardAuction(
   league: League,
   executedBy: string,
   auction: Auction,
-): Promise<'awarded' | 'cancelled'> {
+): Promise<'awarded' | 'cancelled' | 'already_closed'> {
   const auctionRef = doc(db, 'leagues', league.id, 'auctions', auction.id);
 
   try {
@@ -1681,13 +1801,14 @@ export async function closeAndAwardAuction(
         throw new Error('Asta non trovata.');
       }
       const live = auSnap.data() as Auction;
-      if (live.status !== 'open') {
-        throw new Error('Asta già chiusa o annullata.');
+      if (live.status === 'closed' || live.status === 'cancelled') {
+        return 'already_closed';
       }
 
       if (live.bidCount === 0 || !live.highestBidderTeamId) {
         tx.update(auctionRef, {
           status: 'cancelled',
+          pausedRemainingMs: 0,
           updatedAt: serverTimestamp(),
         });
         return 'cancelled';
@@ -1732,6 +1853,7 @@ export async function closeAndAwardAuction(
 
       tx.update(auctionRef, {
         status: 'closed',
+        pausedRemainingMs: 0,
         updatedAt: serverTimestamp(),
       });
 
@@ -1771,7 +1893,6 @@ export async function closeAndAwardAuction(
   } catch (error) {
     if (error instanceof Error && (
       error.message.includes('Asta non trovata') ||
-      error.message.includes('Asta già chiusa') ||
       error.message.includes('Calciatore non più') ||
       error.message.includes('Squadra vincitrice') ||
       error.message.includes('già stato assegnato') ||
@@ -1788,6 +1909,7 @@ export async function cancelAuction(leagueId: string, auctionId: string): Promis
   try {
     await updateDoc(doc(db, path), {
       status: 'cancelled',
+      pausedRemainingMs: 0,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

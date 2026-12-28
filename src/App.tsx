@@ -33,6 +33,7 @@ import {
   LeagueNotification,
   Match,
   Player,
+  SealedRound,
   Team,
   Transfer,
 } from './types/futsal';
@@ -46,11 +47,13 @@ import { RgbColorPicker } from './components/ui/RgbColorPicker';
 import { OfflineIndicator } from './components/ui/PWAInstallButton';
 import { SplashScreen } from './components/ui/SplashScreen';
 import { CrestProvider } from './context/CrestContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { DashboardView } from './components/views/DashboardView';
 import { LeaguesView } from './components/views/LeaguesView';
 import { PlayersView } from './components/views/PlayersView';
 import { TeamsView } from './components/views/TeamsView';
 import { MarketView } from './components/views/MarketView';
+import { SealedBidsView } from './components/views/SealedBidsView';
 import { ChampionshipView } from './components/views/ChampionshipView';
 import { ScoringView } from './components/views/ScoringView';
 import { InfermeriaView } from './components/views/InfermeriaView';
@@ -87,6 +90,7 @@ function FantaCreatorApp() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
   const [auctions, setAuctions] = useState<Auction[]>([]);
+  const [sealedRounds, setSealedRounds] = useState<SealedRound[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
   const [notifications, setNotifications] = useState<LeagueNotification[]>([]);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
@@ -135,6 +139,7 @@ function FantaCreatorApp() {
         setPlayers([]);
         setTransfers([]);
         setAuctions([]);
+        setSealedRounds([]);
         setMatches([]);
         setNotifications([]);
         setSelectedMatchId(null);
@@ -196,6 +201,7 @@ function FantaCreatorApp() {
       setPlayers([]);
       setTransfers([]);
       setAuctions([]);
+      setSealedRounds([]);
       setMatches([]);
       setNotifications([]);
       setSelectedMatchId(null);
@@ -271,15 +277,41 @@ function FantaCreatorApp() {
       query(collection(db, base, 'auctions'), limit(100)),
       (snap) => {
         const rows = snap.docs.map((d) => d.data() as Auction);
+        const rank = (s: Auction['status']) =>
+          s === 'open' ? 0 : s === 'paused' ? 1 : 2;
         rows.sort((a, b) => {
-          if (a.status === 'open' && b.status !== 'open') return -1;
-          if (a.status !== 'open' && b.status === 'open') return 1;
+          const ra = rank(a.status);
+          const rb = rank(b.status);
+          if (ra !== rb) return ra - rb;
           if (a.status === 'open') return a.endsAtMs - b.endsAtMs;
+          if (a.status === 'paused') {
+            return (a.pausedRemainingMs ?? 0) - (b.pausedRemainingMs ?? 0);
+          }
           return b.endsAtMs - a.endsAtMs;
         });
         setAuctions(rows);
       },
       (err) => handleFirestoreError(err, OperationType.LIST, `${base}/auctions`),
+    );
+
+    const unsubSealedRounds = onSnapshot(
+      query(collection(db, base, 'sealedRounds'), limit(50)),
+      (snap) => {
+        const rows = snap.docs.map((d) => d.data() as SealedRound);
+        const rank = (s: SealedRound['status']) =>
+          s === 'resolving' ? 0 : s === 'open' ? 1 : s === 'draft' ? 2 : s === 'closed' ? 3 : 4;
+        rows.sort((a, b) => {
+          const ra = rank(a.status);
+          const rb = rank(b.status);
+          if (ra !== rb) return ra - rb;
+          if (a.status === 'closed' || a.status === 'cancelled') {
+            return b.endsAtMs - a.endsAtMs;
+          }
+          return a.endsAtMs - b.endsAtMs;
+        });
+        setSealedRounds(rows);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, `${base}/sealedRounds`),
     );
 
     const isSelectedCustom = activeLeague?.mode === 'custom';
@@ -309,6 +341,7 @@ function FantaCreatorApp() {
       unsubPlayers();
       unsubTransfers();
       unsubAuctions();
+      unsubSealedRounds();
       unsubMatches();
       unsubCrests();
       unsubPlayerAvatars();
@@ -578,6 +611,17 @@ function FantaCreatorApp() {
                 players={players}
                 transfers={transfers}
                 auctions={auctions}
+                isAdmin={isAdmin}
+              />
+            )}
+            {activeView === 'sealed' && (
+              <SealedBidsView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                auctions={auctions}
+                sealedRounds={sealedRounds}
                 isAdmin={isAdmin}
               />
             )}
@@ -997,9 +1041,11 @@ function FantaCreatorApp() {
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <FantaCreatorApp />
-      <OfflineIndicator />
-    </ErrorBoundary>
+    <ThemeProvider>
+      <ErrorBoundary>
+        <FantaCreatorApp />
+        <OfflineIndicator />
+      </ErrorBoundary>
+    </ThemeProvider>
   );
 }

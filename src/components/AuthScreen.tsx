@@ -15,6 +15,7 @@ import { SERIE_A1_CLUBS, SERIE_A1_PLAYERS } from '../data/serieA1Futsal';
 import { FutsalCourt } from './ui/FutsalCourt';
 import { TeamJersey } from './ui/TeamJersey';
 import { PWAInstallButton } from './ui/PWAInstallButton';
+import { ThemeToggleButton } from '../context/ThemeContext';
 
 interface AuthScreenProps {
   isAuthenticated?: boolean;
@@ -240,6 +241,7 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeToggleButton variant="icon" />
             <PWAInstallButton variant="header" />
             <button
               type="button"

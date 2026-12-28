@@ -155,7 +155,7 @@ export function SplashScreen({ active, ready }: SplashScreenProps) {
             className="mt-3 mx-auto h-1 w-36 rounded-full overflow-hidden flex origin-center anim-splash-swoosh shadow-[0_0_14px_rgba(56,189,248,0.45)]"
           >
             <span className="flex-1 bg-emerald-500" />
-            <span className="flex-1 bg-white" />
+            <span className="flex-1 bg-white flag-white-stripe" />
             <span className="flex-1 bg-red-500" />
           </div>
 

@@ -21,11 +21,13 @@ import {
   BellRing,
   Trophy,
   Home,
+  Mail,
 } from 'lucide-react';
 import { AppView, GENERATED_IMAGES, isCustomLeague, League } from '../types/futsal';
 import { TeamCrest } from './ui/TeamCrest';
 import { PWAInstallButton } from './ui/PWAInstallButton';
 import { useBrowserNotificationPermission } from '../hooks/useNotifications';
+import { ThemeToggleButton } from '../context/ThemeContext';
 
 interface AppShellProps {
   user: FirebaseUser;
@@ -55,6 +57,7 @@ const NAV_ITEMS: Array<{
   { id: 'infirmary', label: 'Infermeria', icon: HeartPulse },
   { id: 'players', label: 'Calciatori', icon: Users },
   { id: 'market', label: 'Mercato', icon: ArrowLeftRight },
+  { id: 'sealed', label: 'Buste', icon: Mail },
   { id: 'championship', label: 'Campionato', icon: Calendar },
   { id: 'stats', label: 'Statistiche', icon: BarChart3 },
   { id: 'pressroom', label: 'Sala stampa', icon: Newspaper, customOnly: true },
@@ -76,6 +79,7 @@ const VIEW_TITLES: Record<AppView, string> = {
   infirmary: 'Infermeria',
   players: 'Calciatori Futsal',
   market: 'Mercato Crediti',
+  sealed: 'Buste Segrete',
   championship: 'Campionato e Risultati',
   stats: 'Statistiche',
   pressroom: 'Sala stampa',
@@ -316,6 +320,7 @@ export function AppShell({
           </div>
         </div>
         <div className="space-y-2">
+          <ThemeToggleButton variant="sidebar" />
           <PWAInstallButton variant="sidebar" />
           {onOpenWebsite && (
             <button
@@ -455,9 +460,9 @@ export function AppShell({
         </header>
 
         {/* DESKTOP FLOATING PILL NAVBAR INSIDE BLUE HERO BANNER (hidden lg:flex) */}
-        <header className="hidden lg:flex relative z-30 h-[84px] px-6 items-center justify-between gap-4">
+        <header className="hidden lg:flex relative z-30 h-[84px] px-4 xl:px-6 items-center justify-between gap-3 xl:gap-4">
           {/* Left Pill: League Switcher */}
-          <div className="relative min-w-0 shrink-0 max-w-[290px]">
+          <div className="relative min-w-0 shrink max-w-[220px] xl:max-w-[290px]">
             {leagues.length > 0 && activeLeague ? (
               <div className="relative flex items-center gap-2.5 bg-[#DCE9F9]/95 hover:bg-white transition-colors border border-white/60 rounded-full pl-2 pr-8 py-1.5 shadow-[0_6px_18px_rgba(4,20,46,0.16)]">
                 <div className="shrink-0 rounded-full overflow-hidden ring-2 ring-white/80">
@@ -618,6 +623,7 @@ export function AppShell({
                   </div>
                   <div className="my-2 border-t border-sky-100" />
                   <div className="space-y-0.5">
+                    <ThemeToggleButton variant="menu" />
                     <button
                       type="button"
                       onClick={() => {
@@ -750,6 +756,7 @@ export function AppShell({
                     </div>
                   </div>
                   <div className="space-y-1">
+                    <ThemeToggleButton variant="menu" />
                     <button
                       type="button"
                       onClick={() => {

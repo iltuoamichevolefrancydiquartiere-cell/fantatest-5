@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -17,21 +18,33 @@ const SIZE_CLASSES: Record<NonNullable<ModalProps['size']>, string> = {
   xl: 'max-w-5xl',
 };
 
+let openModalCount = 0;
+
 export function Modal({ open, onClose, title, subtitle, size = 'md', children }: ModalProps) {
   useEffect(() => {
     if (!open) return;
+    openModalCount += 1;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      openModalCount = Math.max(0, openModalCount - 1);
+      if (openModalCount === 0) {
+        document.body.style.overflow = prevOverflow;
+      }
+    };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#082452]/55 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-[#082452]/60 backdrop-blur-sm overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -40,7 +53,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children }:
       }}
     >
       <div
-        className={`w-full ${SIZE_CLASSES[size]} bg-white border border-sky-200 rounded-xl shadow-2xl my-auto max-h-[90vh] flex flex-col`}
+        className={`relative z-10 w-full ${SIZE_CLASSES[size]} bg-white border border-sky-200 rounded-xl shadow-2xl my-auto max-h-[calc(100vh-2rem)] flex flex-col`}
       >
         <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-sky-100 shrink-0">
           <div className="min-w-0">
@@ -58,6 +71,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children }:
         </div>
         <div className="px-6 py-5 overflow-y-auto flex-1 text-[#0B2A5B]">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

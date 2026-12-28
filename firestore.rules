@@ -535,7 +535,7 @@ service cloud.firestore {
           'id', 'leagueId', 'playerId', 'playerName', 'playerRole', 'playerClub',
           'playerOverall', 'basePrice', 'minIncrement', 'currentBid',
           'highestBidderTeamId', 'highestBidderTeamName', 'highestBidderUid',
-          'bidCount', 'status', 'endsAtMs', 'note', 'createdBy',
+          'bidCount', 'status', 'endsAtMs', 'pausedRemainingMs', 'note', 'createdBy',
           'createdAt', 'updatedAt'
         ]) &&
         isValidId(data.id) &&
@@ -552,8 +552,9 @@ service cloud.firestore {
         isStringOrEmpty(data.highestBidderTeamName, 80) &&
         isOptionalId(data.highestBidderUid) &&
         data.bidCount is int && data.bidCount >= 0 && data.bidCount <= 10000 &&
-        data.status in ['open', 'closed', 'cancelled'] &&
+        data.status in ['open', 'paused', 'closed', 'cancelled'] &&
         data.endsAtMs is int && data.endsAtMs >= 1000000000000 &&
+        (!('pausedRemainingMs' in data) || (data.pausedRemainingMs is int && data.pausedRemainingMs >= 0 && data.pausedRemainingMs <= 604800000)) &&
         isStringOrEmpty(data.note, 200) &&
         isValidId(data.createdBy) &&
         data.createdAt is timestamp &&
@@ -591,6 +592,89 @@ service cloud.firestore {
         isStringOrEmpty(data.playerName, 110) &&
         data.minute is int && data.minute >= 0 && data.minute <= 120 &&
         isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSealedRound(data) {
+      return data.keys().hasAll([
+          'id', 'leagueId', 'title', 'note', 'status',
+          'endsAtMs', 'openedAtMs', 'closedAtMs', 'createdBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'leagueId', 'title', 'note', 'status',
+          'endsAtMs', 'openedAtMs', 'closedAtMs', 'createdBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.leagueId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        isStringOrEmpty(data.note, 240) &&
+        data.status in ['draft', 'open', 'resolving', 'closed', 'cancelled'] &&
+        data.endsAtMs is int && data.endsAtMs >= 1000000000000 &&
+        data.openedAtMs is int && data.openedAtMs >= 0 &&
+        data.closedAtMs is int && data.closedAtMs >= 0 &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSealedEnvelope(data) {
+      return data.keys().hasAll([
+          'id', 'leagueId', 'roundId', 'teamId', 'teamName', 'ownerUid',
+          'playerId', 'playerName', 'playerRole', 'playerClub', 'playerOverall',
+          'amount', 'note', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'leagueId', 'roundId', 'teamId', 'teamName', 'ownerUid',
+          'playerId', 'playerName', 'playerRole', 'playerClub', 'playerOverall',
+          'amount', 'note', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.leagueId) &&
+        isValidId(data.roundId) &&
+        isValidId(data.teamId) &&
+        data.teamName is string && data.teamName.size() >= 1 && data.teamName.size() <= 80 &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.playerId) &&
+        data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 110 &&
+        data.playerRole in ['POR', 'ULT', 'LAT', 'PIV', 'UNI'] &&
+        isStringOrEmpty(data.playerClub, 60) &&
+        data.playerOverall is int && data.playerOverall >= 1 && data.playerOverall <= 100 &&
+        data.amount is number && data.amount >= 1 && data.amount <= 50000 &&
+        isStringOrEmpty(data.note, 160) &&
+        data.status in ['pending', 'won', 'lost', 'tie_lost', 'unassigned'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSealedResult(data) {
+      return data.keys().hasAll([
+          'id', 'leagueId', 'roundId', 'playerId', 'playerName', 'playerRole',
+          'playerClub', 'playerOverall', 'outcome', 'winnerTeamId', 'winnerTeamName',
+          'winningAmount', 'wasTie', 'tieResolution', 'totalOffers', 'note', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'leagueId', 'roundId', 'playerId', 'playerName', 'playerRole',
+          'playerClub', 'playerOverall', 'outcome', 'winnerTeamId', 'winnerTeamName',
+          'winningAmount', 'wasTie', 'tieResolution', 'totalOffers', 'note', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.leagueId) &&
+        isValidId(data.roundId) &&
+        isValidId(data.playerId) &&
+        data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 110 &&
+        data.playerRole in ['POR', 'ULT', 'LAT', 'PIV', 'UNI'] &&
+        isStringOrEmpty(data.playerClub, 60) &&
+        data.playerOverall is int && data.playerOverall >= 1 && data.playerOverall <= 100 &&
+        data.outcome in ['assigned', 'unassigned'] &&
+        isOptionalId(data.winnerTeamId) &&
+        isStringOrEmpty(data.winnerTeamName, 80) &&
+        data.winningAmount is number && data.winningAmount >= 0 && data.winningAmount <= 50000 &&
+        data.wasTie is bool &&
+        data.tieResolution in ['', 'admin', 'random', 'unassigned'] &&
+        data.totalOffers is int && data.totalOffers >= 0 && data.totalOffers <= 100 &&
+        isStringOrEmpty(data.note, 200) &&
         data.createdAt is timestamp;
     }
 
@@ -1153,10 +1237,8 @@ service cloud.firestore {
           incoming().highestBidderTeamId == '' &&
           incoming().highestBidderUid == '' &&
           incoming().createdAt == request.time &&
-          incoming().updatedAt == request.time && (
-            (isLeagueCustom(leagueId) && isLeagueAdmin(leagueId)) ||
-            (!isLeagueCustom(leagueId) && isLeagueMember(leagueId))
-          );
+          incoming().updatedAt == request.time &&
+          isLeagueAdmin(leagueId);
         allow update: if isVerified() &&
           isValidId(leagueId) &&
           isValidId(auctionId) &&
@@ -1170,14 +1252,14 @@ service cloud.firestore {
           incoming().createdAt == existing().createdAt &&
           incoming().updatedAt == request.time &&
           isLeagueMember(leagueId) && (
-            // Action 1: Valid higher variable-price bid on an open auction
+            // Action 1: Valid higher bid by the owner of the bidding team on an OPEN auction
             (
               existing().status == 'open' &&
               incoming().status == 'open' &&
               incoming().bidCount == existing().bidCount + 1 &&
               incoming().highestBidderUid == request.auth.uid &&
               incoming().highestBidderTeamId != '' &&
-              (isLeagueAdmin(leagueId) || isTeamOwner(leagueId, incoming().highestBidderTeamId)) &&
+              isTeamOwner(leagueId, incoming().highestBidderTeamId) &&
               incoming().currentBid >= (existing().bidCount == 0 ? existing().basePrice : existing().currentBid + existing().minIncrement) &&
               incoming().endsAtMs >= existing().endsAtMs &&
               incoming().endsAtMs <= existing().endsAtMs + 120000 &&
@@ -1186,16 +1268,23 @@ service cloud.firestore {
                 'highestBidderUid', 'bidCount', 'endsAtMs', 'updatedAt'
               ])
             ) ||
-            // Action 2: Close/award or cancel an open auction
+            // Action 2: League admin pauses, resumes, extends time, or updates note
             (
-              existing().status == 'open' &&
+              isLeagueAdmin(leagueId) &&
+              existing().status in ['open', 'paused'] &&
+              incoming().status in ['open', 'paused'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'endsAtMs', 'pausedRemainingMs', 'note', 'updatedAt'
+              ])
+            ) ||
+            // Action 3: League admin closes/awards or cancels/stops an open or paused auction
+            (
+              isLeagueAdmin(leagueId) &&
+              existing().status in ['open', 'paused'] &&
               incoming().status in ['closed', 'cancelled'] &&
-              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
-              (
-                isLeagueAdmin(leagueId) ||
-                existing().createdBy == request.auth.uid ||
-                (incoming().status == 'closed' && existing().bidCount > 0 && isTeamOwner(leagueId, existing().highestBidderTeamId))
-              )
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'pausedRemainingMs', 'updatedAt'
+              ])
             )
           );
         allow delete: if isVerified() &&
@@ -1219,7 +1308,8 @@ service cloud.firestore {
             incoming().bidderUid == request.auth.uid &&
             incoming().createdAt == request.time &&
             isLeagueMember(leagueId) &&
-            (isLeagueAdmin(leagueId) || isTeamOwner(leagueId, incoming().teamId));
+            isTeamOwner(leagueId, incoming().teamId) &&
+            get(/databases/$(database)/documents/leagues/$(leagueId)/auctions/$(auctionId)).data.status == 'open';
           allow update: if false;
           allow delete: if isVerified() &&
             isValidId(leagueId) &&
@@ -1249,6 +1339,164 @@ service cloud.firestore {
           isValidId(leagueId) &&
           isValidId(notifId) &&
           isLeagueAdmin(leagueId);
+      }
+
+      // ----------------------------------------------------------------
+      // /leagues/{leagueId}/sealedRounds/{roundId} — Buste Segrete
+      // ----------------------------------------------------------------
+      match /sealedRounds/{roundId} {
+        allow get: if isValidId(leagueId) && isValidId(roundId) && isLeagueMember(leagueId);
+        allow list: if isLeagueMember(leagueId);
+        allow create: if isVerified() &&
+          isValidId(leagueId) &&
+          isValidId(roundId) &&
+          isValidSealedRound(incoming()) &&
+          incoming().id == roundId &&
+          incoming().leagueId == leagueId &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().status in ['draft', 'open'] &&
+          incoming().closedAtMs == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          isLeagueAdmin(leagueId);
+        allow update: if isVerified() &&
+          isValidId(leagueId) &&
+          isValidId(roundId) &&
+          isValidSealedRound(incoming()) &&
+          incoming().id == existing().id &&
+          incoming().leagueId == existing().leagueId &&
+          incoming().createdBy == existing().createdBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          isLeagueAdmin(leagueId) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'note', 'status', 'endsAtMs', 'openedAtMs', 'closedAtMs', 'updatedAt'
+          ]) && (
+            (existing().status == 'draft' && incoming().status in ['draft', 'open', 'cancelled']) ||
+            (existing().status == 'open' && incoming().status in ['open', 'resolving', 'cancelled']) ||
+            (existing().status == 'resolving' && incoming().status in ['resolving', 'closed', 'cancelled'])
+          );
+        allow delete: if isVerified() &&
+          isValidId(leagueId) &&
+          isValidId(roundId) &&
+          isLeagueAdmin(leagueId);
+
+        // --------------------------------------------------------------
+        // /leagues/{leagueId}/sealedRounds/{roundId}/envelopes/{envelopeId}
+        // Strict secrecy: NO ONE (not even admin!) can read another user's
+        // envelope while the round is draft or open.
+        // --------------------------------------------------------------
+        match /envelopes/{envelopeId} {
+          allow get: if isValidId(leagueId) &&
+            isValidId(roundId) &&
+            isValidId(envelopeId) &&
+            isLeagueMember(leagueId) && (
+              existing().ownerUid == request.auth.uid ||
+              get(/databases/$(database)/documents/leagues/$(leagueId)/sealedRounds/$(roundId)).data.status in ['resolving', 'closed']
+            );
+          allow list: if isLeagueMember(leagueId) && (
+            resource.data.ownerUid == request.auth.uid ||
+            get(/databases/$(database)/documents/leagues/$(leagueId)/sealedRounds/$(roundId)).data.status in ['resolving', 'closed']
+          );
+          allow create: if isVerified() &&
+            isValidId(leagueId) &&
+            isValidId(roundId) &&
+            isValidId(envelopeId) &&
+            isValidSealedEnvelope(incoming()) &&
+            incoming().id == envelopeId &&
+            incoming().leagueId == leagueId &&
+            incoming().roundId == roundId &&
+            incoming().ownerUid == request.auth.uid &&
+            incoming().status == 'pending' &&
+            envelopeId == (incoming().teamId + '_' + incoming().playerId) &&
+            incoming().createdAt == request.time &&
+            incoming().updatedAt == request.time &&
+            isLeagueMember(leagueId) &&
+            isTeamOwner(leagueId, incoming().teamId) &&
+            get(/databases/$(database)/documents/leagues/$(leagueId)/sealedRounds/$(roundId)).data.status == 'open';
+          allow update: if isVerified() &&
+            isValidId(leagueId) &&
+            isValidId(roundId) &&
+            isValidId(envelopeId) &&
+            isValidSealedEnvelope(incoming()) &&
+            incoming().id == existing().id &&
+            incoming().leagueId == existing().leagueId &&
+            incoming().roundId == existing().roundId &&
+            incoming().teamId == existing().teamId &&
+            incoming().ownerUid == existing().ownerUid &&
+            incoming().playerId == existing().playerId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            isLeagueMember(leagueId) && (
+              // Action 1: Owner modifies own secret offer while round is OPEN
+              (
+                existing().ownerUid == request.auth.uid &&
+                isTeamOwner(leagueId, existing().teamId) &&
+                incoming().status == 'pending' &&
+                get(/databases/$(database)/documents/leagues/$(leagueId)/sealedRounds/$(roundId)).data.status == 'open' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['amount', 'note', 'updatedAt'])
+              ) ||
+              // Action 2: Admin finalizes envelope outcome when resolving/closing
+              (
+                isLeagueAdmin(leagueId) &&
+                get(/databases/$(database)/documents/leagues/$(leagueId)/sealedRounds/$(roundId)).data.status in ['resolving', 'closed'] &&
+                incoming().status in ['won', 'lost', 'tie_lost', 'unassigned'] &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              )
+            );
+          allow delete: if isVerified() &&
+            isValidId(leagueId) &&
+            isValidId(roundId) &&
+            isValidId(envelopeId) &&
+            isLeagueMember(leagueId) && (
+              (
+                existing().ownerUid == request.auth.uid &&
+                isTeamOwner(leagueId, existing().teamId) &&
+                get(/databases/$(database)/documents/leagues/$(leagueId)/sealedRounds/$(roundId)).data.status == 'open'
+              ) ||
+              isLeagueAdmin(leagueId)
+            );
+        }
+
+        // --------------------------------------------------------------
+        // /leagues/{leagueId}/sealedRounds/{roundId}/results/{playerId}
+        // Official published outcomes once the round is resolved/closed.
+        // --------------------------------------------------------------
+        match /results/{playerId} {
+          allow get: if isValidId(leagueId) && isValidId(roundId) && isValidId(playerId) && isLeagueMember(leagueId);
+          allow list: if isLeagueMember(leagueId);
+          allow create: if isVerified() &&
+            isValidId(leagueId) &&
+            isValidId(roundId) &&
+            isValidId(playerId) &&
+            isValidSealedResult(incoming()) &&
+            incoming().id == playerId &&
+            incoming().leagueId == leagueId &&
+            incoming().roundId == roundId &&
+            incoming().playerId == playerId &&
+            incoming().createdAt == request.time &&
+            isLeagueAdmin(leagueId);
+          allow update: if isVerified() &&
+            isValidId(leagueId) &&
+            isValidId(roundId) &&
+            isValidId(playerId) &&
+            isValidSealedResult(incoming()) &&
+            incoming().id == existing().id &&
+            incoming().leagueId == existing().leagueId &&
+            incoming().roundId == existing().roundId &&
+            incoming().playerId == existing().playerId &&
+            incoming().createdAt == existing().createdAt &&
+            isLeagueAdmin(leagueId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'outcome', 'winnerTeamId', 'winnerTeamName', 'winningAmount',
+              'wasTie', 'tieResolution', 'totalOffers', 'note'
+            ]);
+          allow delete: if isVerified() &&
+            isValidId(leagueId) &&
+            isValidId(roundId) &&
+            isValidId(playerId) &&
+            isLeagueAdmin(leagueId);
+        }
       }
     }
   }

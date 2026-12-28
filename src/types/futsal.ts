@@ -413,7 +413,7 @@ export interface Transfer {
   createdAt?: unknown;
 }
 
-export type AuctionStatus = 'open' | 'closed' | 'cancelled';
+export type AuctionStatus = 'open' | 'paused' | 'closed' | 'cancelled';
 
 export interface Auction {
   id: string;
@@ -432,6 +432,7 @@ export interface Auction {
   bidCount: number;
   status: AuctionStatus;
   endsAtMs: number;
+  pausedRemainingMs?: number;
   note: string;
   createdBy: string;
   createdAt?: unknown;
@@ -445,6 +446,66 @@ export interface AuctionBid {
   teamName: string;
   bidderUid: string;
   amount: number;
+  createdAt?: unknown;
+}
+
+export type SealedRoundStatus = 'draft' | 'open' | 'resolving' | 'closed' | 'cancelled';
+
+export interface SealedRound {
+  id: string;
+  leagueId: string;
+  title: string;
+  note: string;
+  status: SealedRoundStatus;
+  endsAtMs: number;
+  openedAtMs: number;
+  closedAtMs: number;
+  createdBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type SealedEnvelopeStatus = 'pending' | 'won' | 'lost' | 'tie_lost' | 'unassigned';
+
+export interface SealedEnvelope {
+  id: string;
+  leagueId: string;
+  roundId: string;
+  teamId: string;
+  teamName: string;
+  ownerUid: string;
+  playerId: string;
+  playerName: string;
+  playerRole: FutsalRole;
+  playerClub: string;
+  playerOverall: number;
+  amount: number;
+  note: string;
+  status: SealedEnvelopeStatus;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type SealedResultOutcome = 'assigned' | 'unassigned';
+export type SealedTieResolution = '' | 'admin' | 'random' | 'unassigned';
+
+export interface SealedResult {
+  id: string;
+  leagueId: string;
+  roundId: string;
+  playerId: string;
+  playerName: string;
+  playerRole: FutsalRole;
+  playerClub: string;
+  playerOverall: number;
+  outcome: SealedResultOutcome;
+  winnerTeamId: string;
+  winnerTeamName: string;
+  winningAmount: number;
+  wasTie: boolean;
+  tieResolution: SealedTieResolution;
+  totalOffers: number;
+  note: string;
   createdAt?: unknown;
 }
 
@@ -562,6 +623,7 @@ export type AppView =
   | 'teams'
   | 'infirmary'
   | 'market'
+  | 'sealed'
   | 'championship'
   | 'pressroom'
   | 'stats'
