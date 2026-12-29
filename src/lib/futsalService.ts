@@ -22,12 +22,14 @@ import {
   AuctionBid,
   calculateCustomPerformancePoints,
   calculatePerformancePoints,
+  checkTeamRoleLimit,
   CustomLeagueSettings,
   DEFAULT_CUSTOM_SETTINGS,
   DEFAULT_SCORING_RULES,
   EMPTY_PLAYER_STATS,
   FORMATION_TEMPLATES,
   FUTSAL_CUSTOM_MAX_PARTICIPANTS,
+  FUTSAL_SERIE_A_MAX_PARTICIPANTS,
   FutsalFormation,
   FutsalRole,
   generateInviteCode,
@@ -56,6 +58,7 @@ import {
   PlayerInjury,
   PlayerStats,
   resolveCustomSettings,
+  resolveTeamAutoSubstitutions,
   ScoringRules,
   SecondaryRole,
   Team,
@@ -213,7 +216,7 @@ export async function createLeague(input: CreateLeagueInput, user: FirebaseUser)
   const displayName = cleanStr(user.displayName || user.email?.split('@')[0] || 'Mister', 80, 'Mister');
   const leagueName = cleanStr(input.name, 80, 'Nuova Lega Futsal');
   const mode: LeagueMode = input.mode ?? 'custom';
-  const maxCap = mode === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : 20;
+  const maxCap = mode === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : FUTSAL_SERIE_A_MAX_PARTICIPANTS;
 
   try {
     const batch = writeBatch(db);
@@ -344,7 +347,7 @@ export async function updateLeagueSettings(
 ): Promise<void> {
   const path = `leagues/${league.id}`;
   const effectiveMode = patch.mode ?? league.mode ?? 'standard';
-  const maxCap = effectiveMode === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : 20;
+  const maxCap = effectiveMode === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : FUTSAL_SERIE_A_MAX_PARTICIPANTS;
   try {
     const leagueName = cleanStr(patch.name ?? league.name, 80, league.name);
     const minParticipants = Math.max(2, league.memberUids.length);
@@ -874,10 +877,22 @@ export async function executeMarketBuy(
   price: number,
   note: string,
   benchMax: number,
+  teamPlayers?: Player[],
 ): Promise<void> {
   const amount = clampNum(price, 0, 50000, player.value);
   if (toTeam.credits < amount) {
     throw new Error(`${toTeam.name} non ha crediti sufficienti (${toTeam.credits} disponibili, ${amount} richiesti).`);
+  }
+  const currentRoster =
+    teamPlayers ??
+    (
+      await getDocs(
+        query(collection(db, 'leagues', leagueId, 'players'), where('teamId', '==', toTeam.id)),
+      )
+    ).docs.map((d) => d.data() as Player);
+  const roleCheck = checkTeamRoleLimit(currentRoster, player.role, player.id);
+  if (!roleCheck.allowed) {
+    throw new Error(`${toTeam.name}: ${roleCheck.message}`);
   }
   const transferId = makeId('tr');
   const shouldAddStarter = toTeam.starterIds.length < 5 && !toTeam.starterIds.includes(player.id);
@@ -974,10 +989,22 @@ export async function executeMarketTransfer(
   price: number,
   note: string,
   benchMax: number,
+  toTeamPlayers?: Player[],
 ): Promise<void> {
   const amount = clampNum(price, 0, 50000, player.value);
   if (toTeam.credits < amount) {
     throw new Error(`${toTeam.name} non ha crediti sufficienti.`);
+  }
+  const currentRoster =
+    toTeamPlayers ??
+    (
+      await getDocs(
+        query(collection(db, 'leagues', leagueId, 'players'), where('teamId', '==', toTeam.id)),
+      )
+    ).docs.map((d) => d.data() as Player);
+  const roleCheck = checkTeamRoleLimit(currentRoster, player.role, player.id);
+  if (!roleCheck.allowed) {
+    throw new Error(`${toTeam.name}: ${roleCheck.message}`);
   }
   const transferId = makeId('tr');
   const shouldAddStarter = toTeam.starterIds.length < 5 && !toTeam.starterIds.includes(player.id);
@@ -1112,15 +1139,14 @@ export interface SaveMatchResultInput {
   previousPerformances: MatchPerformance[];
   previousEvents: MatchEvent[];
   allPlayers: Player[];
+  homeTeam?: Team;
+  awayTeam?: Team;
 }
 
 export async function saveMatchResult(input: SaveMatchResultInput): Promise<void> {
-  const { league, match, adminUid, performances, previousPerformances, events, previousEvents, allPlayers } = input;
+  const { league, match, adminUid, performances, previousPerformances, events, previousEvents, allPlayers, homeTeam, awayTeam } = input;
   const homeConcededZero = input.awayGoals === 0;
   const awayConcededZero = input.homeGoals === 0;
-
-  let homeFantasyPoints = 0;
-  let awayFantasyPoints = 0;
 
   const isCustom = isCustomLeague(league);
   const customSettings = resolveCustomSettings(league);
@@ -1134,10 +1160,35 @@ export async function saveMatchResult(input: SaveMatchResultInput): Promise<void
           isDerby: Boolean(match.isDerby),
         }).total
       : calculatePerformancePoints(p, league.scoringRules, teamZero);
-    if (isHome) homeFantasyPoints += pts;
-    else if (p.teamId === match.awayTeamId) awayFantasyPoints += pts;
     return { ...p, fantasyPoints: pts };
   });
+
+  // Resolve automatic bench substitutions by role and compute team fantasy totals from active players
+  const homePerfsList = computedPerfs.filter((p) => p.teamId === match.homeTeamId);
+  const awayPerfsList = computedPerfs.filter((p) => p.teamId === match.awayTeamId);
+
+  const homeSubs = resolveTeamAutoSubstitutions({
+    starterIds: homeTeam?.starterIds ?? [],
+    benchIds: homeTeam?.benchIds ?? [],
+    performances: homePerfsList,
+    players: allPlayers.filter((p) => p.teamId === match.homeTeamId),
+  });
+  const awaySubs = resolveTeamAutoSubstitutions({
+    starterIds: awayTeam?.starterIds ?? [],
+    benchIds: awayTeam?.benchIds ?? [],
+    performances: awayPerfsList,
+    players: allPlayers.filter((p) => p.teamId === match.awayTeamId),
+  });
+
+  const autoSubInSet = new Set([...homeSubs.autoSubbedInIds, ...awaySubs.autoSubbedInIds]);
+  for (const p of computedPerfs) {
+    if (autoSubInSet.has(p.playerId)) {
+      p.subbedIn = true;
+    }
+  }
+
+  const homeFantasyPoints = homePerfsList.length > 0 ? homeSubs.totalPoints : 0;
+  const awayFantasyPoints = awayPerfsList.length > 0 ? awaySubs.totalPoints : 0;
 
   // Compute player stat deltas between previous saved performances and new ones
   const prevMap = new Map<string, MatchPerformance>();
@@ -1579,10 +1630,27 @@ export async function placeAuctionBid(
   team: Team,
   rawAmount: number,
   committedOnOtherAuctions = 0,
+  teamPlayers?: Player[],
+  expectedPlayerRole?: FutsalRole,
 ): Promise<{ nextBid: number; extended: boolean }> {
   const amount = clampNum(rawAmount, 1, 50000, 0);
   if (amount <= 0) {
     throw new Error('Inserisci un importo valido in crediti.');
+  }
+
+  const liveTeamPlayers =
+    teamPlayers ??
+    (
+      await getDocs(
+        query(collection(db, 'leagues', leagueId, 'players'), where('teamId', '==', team.id)),
+      )
+    ).docs.map((d) => d.data() as Player);
+
+  if (expectedPlayerRole) {
+    const roleCheck = checkTeamRoleLimit(liveTeamPlayers, expectedPlayerRole);
+    if (!roleCheck.allowed) {
+      throw new Error(`${team.name}: ${roleCheck.message}`);
+    }
   }
 
   const auctionRef = doc(db, 'leagues', leagueId, 'auctions', auctionId);
@@ -1674,7 +1742,8 @@ export async function placeAuctionBid(
       error.message.includes('non è più attiva') ||
       error.message.includes('Tempo scaduto') ||
       error.message.includes('Offerta troppo bassa') ||
-      error.message.includes('Crediti insufficienti')
+      error.message.includes('Crediti insufficienti') ||
+      error.message.includes('Limite ruolo raggiunto')
     )) {
       throw error;
     }
@@ -1794,6 +1863,17 @@ export async function closeAndAwardAuction(
 ): Promise<'awarded' | 'cancelled' | 'already_closed'> {
   const auctionRef = doc(db, 'leagues', league.id, 'auctions', auction.id);
 
+  // Pre-fetch the leading team's live roster to enforce 2/3/4/3 role limits
+  const preRosterSnap = auction.highestBidderTeamId
+    ? await getDocs(
+        query(
+          collection(db, 'leagues', league.id, 'players'),
+          where('teamId', '==', auction.highestBidderTeamId),
+        ),
+      )
+    : null;
+  const preRoster = preRosterSnap ? preRosterSnap.docs.map((d) => d.data() as Player) : [];
+
   try {
     return await runTransaction(db, async (tx) => {
       const auSnap = await tx.get(auctionRef);
@@ -1830,6 +1910,12 @@ export async function closeAndAwardAuction(
 
       if (player.teamId !== '') {
         throw new Error('Il calciatore è già stato assegnato a un’altra squadra.');
+      }
+      if (winnerTeam.id === auction.highestBidderTeamId) {
+        const roleCheck = checkTeamRoleLimit(preRoster, player.role, player.id);
+        if (!roleCheck.allowed) {
+          throw new Error(`${winnerTeam.name}: ${roleCheck.message}`);
+        }
       }
       if (winnerTeam.credits < live.currentBid) {
         throw new Error(
@@ -1896,7 +1982,8 @@ export async function closeAndAwardAuction(
       error.message.includes('Calciatore non più') ||
       error.message.includes('Squadra vincitrice') ||
       error.message.includes('già stato assegnato') ||
-      error.message.includes('non ha crediti sufficienti')
+      error.message.includes('non ha crediti sufficienti') ||
+      error.message.includes('Limite ruolo raggiunto')
     )) {
       throw error;
     }

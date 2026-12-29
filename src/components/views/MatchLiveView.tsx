@@ -18,10 +18,12 @@ import {
   Trophy,
 } from 'lucide-react';
 import {
+  alignStartersToFormation,
   calculateCustomPerformancePoints,
-  FORMATION_TEMPLATES,
+  FutsalFormation,
   FUTSAL_ROLE_COLORS,
   FutsalRole,
+  getMatchHalfPitchCoords,
   League,
   LeagueNotificationType,
   Match,
@@ -29,6 +31,7 @@ import {
   MatchPerformance,
   Player,
   resolveCustomSettings,
+  resolveTeamAutoSubstitutions,
   resolveTeamKit,
   Team,
 } from '../../types/futsal';
@@ -138,6 +141,9 @@ interface PitchPlayerSlot {
   isMvp: boolean;
   isInjured: boolean;
   isHome: boolean;
+  autoSubNote?: string;
+  isAutoSubOut?: boolean;
+  isAutoSubIn?: boolean;
 }
 
 export function MatchLiveView({
@@ -252,55 +258,86 @@ export function MatchLiveView({
     [performances, match.awayTeamId],
   );
 
-  // Build pitch coordinates for a team (5 vs 5 mapped smoothly to upper/lower half of vertical split pitch)
+  // Build pitch coordinates for a team (5 vs 5 mapped symmetrically to upper/lower half of vertical split pitch)
   const buildTeamPitchData = (team: Team | undefined, teamPerfs: MatchPerformance[], isHome: boolean) => {
-    const fallbackTpl = FORMATION_TEMPLATES['1-2-1'];
-    const formationKey = team?.formation && team.formation !== 'custom' ? team.formation : null;
-    const rawX = team?.slotX?.length === 5 ? team.slotX : (formationKey ? FORMATION_TEMPLATES[formationKey].slotX : fallbackTpl.slotX);
-    const rawY = team?.slotY?.length === 5 ? team.slotY : (formationKey ? FORMATION_TEMPLATES[formationKey].slotY : fallbackTpl.slotY);
+    const effectiveFormation: FutsalFormation = team?.formation ?? '1-2-1';
 
-    // Choose 5 starter IDs: prefer team.starterIds, fill with started performances, then any roster player
-    const starterIds: string[] = [];
+    // Collect up to 5 unique starter IDs preserving slot order when possible
+    const candidateIds: string[] = [];
+    const seen = new Set<string>();
     if (team?.starterIds) {
       team.starterIds.forEach((id) => {
-        if (id && starterIds.length < 5 && !starterIds.includes(id)) starterIds.push(id);
+        if (id && !seen.has(id) && candidateIds.length < 5) {
+          seen.add(id);
+          candidateIds.push(id);
+        }
       });
     }
     teamPerfs.filter((p) => p.started).forEach((p) => {
-      if (starterIds.length < 5 && !starterIds.includes(p.playerId)) starterIds.push(p.playerId);
+      if (!seen.has(p.playerId) && candidateIds.length < 5) {
+        seen.add(p.playerId);
+        candidateIds.push(p.playerId);
+      }
     });
-    if (starterIds.length < 5) {
+    if (candidateIds.length < 5) {
       teamPerfs.forEach((p) => {
-        if (starterIds.length < 5 && !starterIds.includes(p.playerId)) starterIds.push(p.playerId);
+        if (!seen.has(p.playerId) && candidateIds.length < 5) {
+          seen.add(p.playerId);
+          candidateIds.push(p.playerId);
+        }
       });
     }
-    if (starterIds.length < 5 && team) {
+    if (candidateIds.length < 5 && team) {
       players
         .filter((p) => p.teamId === team.id)
         .forEach((p) => {
-          if (starterIds.length < 5 && !starterIds.includes(p.id)) starterIds.push(p.id);
+          if (!seen.has(p.id) && candidateIds.length < 5) {
+            seen.add(p.id);
+            candidateIds.push(p.id);
+          }
         });
     }
 
-    const starters: PitchPlayerSlot[] = starterIds.slice(0, 5).map((pid, idx) => {
-      const playerObj = playerMap.get(pid);
-      const perf = perfMap.get(pid) ?? null;
-      const role = perf?.role ?? playerObj?.role ?? (idx === 0 ? FutsalRole.POR : FutsalRole.LAT);
-      const firstName = playerObj?.firstName ?? (perf?.playerName.split(' ')[0] || 'Gioc.');
-      const lastName = playerObj?.lastName ?? (perf?.playerName.split(' ').slice(1).join(' ') || '');
-      const fullName = playerObj ? `${playerObj.firstName} ${playerObj.lastName}` : (perf?.playerName || 'Giocatore');
+    // Build lookup including role from match performance when player doc isn't loaded
+    const roleCandidates: Array<Pick<Player, 'id' | 'role' | 'secondaryRole'>> = candidateIds.map((id) => {
+      const pObj = playerMap.get(id);
+      const perf = perfMap.get(id);
+      return {
+        id,
+        role: perf?.role ?? pObj?.role ?? FutsalRole.UNI,
+        secondaryRole: pObj?.secondaryRole ?? '',
+      };
+    });
 
-      // Map normalized slotY (0 = opponent goal, 100 = own goal) into half-pitch:
-      // Home (top half): own GK at ~10%, pivot at ~41%
-      // Away (bottom half): pivot at ~59%, own GK at ~90%
-      const clampedX = Math.max(13, Math.min(87, rawX[idx] ?? 50));
-      const normY = Math.max(12, Math.min(92, rawY[idx] ?? 50));
-      const ratioFromOwnGoal = (92 - normY) / 80; // 0 = GK, 1 = Pivot
-      const y = isHome
-        ? 10.5 + ratioFromOwnGoal * 30.5 // 10.5% -> 41%
-        : 89.5 - ratioFromOwnGoal * 30.5; // 89.5% -> 59%
+    // Deterministically place goalkeepers in goal (slot 0), laterali on the wings, ultimo in defense, pivot up front
+    const rawAlignedInput =
+      effectiveFormation === 'custom' && team?.starterIds?.length
+        ? team.starterIds.slice(0, 5)
+        : candidateIds;
+    const starterSlots = alignStartersToFormation(
+      effectiveFormation,
+      rawAlignedInput,
+      roleCandidates,
+    );
+    const starterIds = starterSlots.filter(Boolean);
 
-      const x = isHome ? clampedX : 100 - clampedX;
+    const starters: PitchPlayerSlot[] = starterSlots
+      .map((pid, idx): PitchPlayerSlot | null => {
+        if (!pid) return null;
+        const playerObj = playerMap.get(pid);
+        const perf = perfMap.get(pid) ?? null;
+        const role = perf?.role ?? playerObj?.role ?? (idx === 0 ? FutsalRole.POR : FutsalRole.LAT);
+        const firstName = playerObj?.firstName ?? (perf?.playerName.split(' ')[0] || 'Gioc.');
+        const lastName = playerObj?.lastName ?? (perf?.playerName.split(' ').slice(1).join(' ') || '');
+        const fullName = playerObj ? `${playerObj.firstName} ${playerObj.lastName}` : (perf?.playerName || 'Giocatore');
+
+        const { x, y } = getMatchHalfPitchCoords(
+          effectiveFormation,
+          idx,
+          team?.slotX,
+          team?.slotY,
+          isHome,
+        );
 
       const breakdown = perf
         ? calculateCustomPerformancePoints(perf, league.scoringRules, customSettings, {
@@ -333,7 +370,8 @@ export function MatchLiveView({
         isInjured: Boolean(playerObj?.injury && playerObj.injury.status !== 'recupero'),
         isHome,
       };
-    });
+      })
+      .filter((item): item is PitchPlayerSlot => item !== null);
 
     // Bench list
     const starterSet = new Set(starterIds);
@@ -404,15 +442,42 @@ export function MatchLiveView({
     [awayTeam, awayPerfs, playerMap, perfMap, match.isDerby, match.mvpPlayerId, league.scoringRules, customSettings, league.benchSize, players],
   );
 
+  const homeAutoSub = useMemo(
+    () =>
+      resolveTeamAutoSubstitutions({
+        starterIds: homeTeam?.starterIds ?? [],
+        benchIds: homeTeam?.benchIds ?? [],
+        performances: homePerfs,
+        players: players.filter((p) => p.teamId === match.homeTeamId),
+      }),
+    [homeTeam, homePerfs, players, match.homeTeamId],
+  );
+
+  const awayAutoSub = useMemo(
+    () =>
+      resolveTeamAutoSubstitutions({
+        starterIds: awayTeam?.starterIds ?? [],
+        benchIds: awayTeam?.benchIds ?? [],
+        performances: awayPerfs,
+        players: players.filter((p) => p.teamId === match.awayTeamId),
+      }),
+    [awayTeam, awayPerfs, players, match.awayTeamId],
+  );
+
   const computedHomePts = useMemo(() => {
+    if (homeAutoSub.countedCount > 0) return homeAutoSub.totalPoints;
     if (match.homeFantasyPoints > 0) return match.homeFantasyPoints;
     return Number(homePerfs.reduce((sum, p) => sum + p.fantasyPoints, 0).toFixed(1));
-  }, [match.homeFantasyPoints, homePerfs]);
+  }, [homeAutoSub, match.homeFantasyPoints, homePerfs]);
 
   const computedAwayPts = useMemo(() => {
+    if (awayAutoSub.countedCount > 0) return awayAutoSub.totalPoints;
     if (match.awayFantasyPoints > 0) return match.awayFantasyPoints;
     return Number(awayPerfs.reduce((sum, p) => sum + p.fantasyPoints, 0).toFixed(1));
-  }, [match.awayFantasyPoints, awayPerfs]);
+  }, [awayAutoSub, match.awayFantasyPoints, awayPerfs]);
+
+  const computedHomeAvg = useMemo(() => homeAutoSub.averagePoints, [homeAutoSub]);
+  const computedAwayAvg = useMemo(() => awayAutoSub.averagePoints, [awayAutoSub]);
 
   const handleToggleDerby = async () => {
     if (!isAdmin) return;
@@ -498,7 +563,7 @@ export function MatchLiveView({
               accentColor={slot.accentColor}
               size="md"
               rounded="full"
-              className="!w-[52px] !h-[52px] sm:!w-[60px] sm:!h-[60px] !border-0"
+              className="!w-[46px] !h-[46px] sm:!w-[54px] sm:!h-[54px] !border-0"
             />
           </div>
 
@@ -565,6 +630,25 @@ export function MatchLiveView({
         <span className="mt-1 px-1.5 py-[1px] rounded text-[10px] sm:text-[11px] font-display font-bold text-white whitespace-nowrap max-w-[92px] truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
           {slot.shortName}
         </span>
+        {match.status === 'played' && (() => {
+          const autoMap = slot.isHome ? homeAutoSub : awayAutoSub;
+          const replacedBy = autoMap.replacedByMap[slot.playerId];
+          if (replacedBy) {
+            return (
+              <span className="mt-0.5 px-1.5 py-[1px] rounded-full bg-amber-500/90 text-[#082452] text-[8px] font-extrabold leading-none shadow-sm whitespace-nowrap">
+                ↓ {shortPlayerName(replacedBy.inPlayerName)}
+              </span>
+            );
+          }
+          if (autoMap.absentStarterIds.includes(slot.playerId)) {
+            return (
+              <span className="mt-0.5 px-1.5 py-[1px] rounded-full bg-slate-800/85 text-slate-200 text-[8px] font-bold leading-none shadow-sm whitespace-nowrap">
+                Non entr.
+              </span>
+            );
+          }
+          return null;
+        })()}
       </button>
     );
   };
@@ -701,6 +785,11 @@ export function MatchLiveView({
             <div className="text-[12px] font-mono font-semibold text-sky-100/95 mt-1 tabular-nums">
               {formatScoreNum(computedHomePts)} - {formatScoreNum(computedAwayPts)}
             </div>
+            {(homeAutoSub.countedCount > 0 || awayAutoSub.countedCount > 0) && (
+              <div className="text-[10px] font-mono text-sky-200/85 mt-0.5 tabular-nums">
+                Media {formatScoreNum(computedHomeAvg)} - {formatScoreNum(computedAwayAvg)}
+              </div>
+            )}
           </div>
 
           <div className="min-w-0 text-right">
@@ -781,7 +870,7 @@ export function MatchLiveView({
       {activeTab === 'pitch' && (
         <div className="px-3 pt-1 pb-5 space-y-5">
           {/* Vertical Split Green Futsal Pitch */}
-          <div className="relative w-full aspect-[10/16] max-h-[780px] rounded-[24px] overflow-hidden bg-gradient-to-b from-[#1F9B52] via-[#27AE60] to-[#1D8D4D] border-[3px] border-[#5BE08C]/60 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
+          <div className="relative w-full max-w-[488px] mx-auto aspect-[10/16] rounded-[24px] overflow-hidden bg-gradient-to-b from-[#1F9B52] via-[#27AE60] to-[#1D8D4D] border-[3px] border-[#5BE08C]/60 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
             {/* Alternating grass bands for classic stadium pitch texture */}
             <div
               className="absolute inset-0 pointer-events-none opacity-15"
@@ -892,6 +981,11 @@ export function MatchLiveView({
                           />
                           <span className="text-[11px] font-semibold text-white truncate flex-1">
                             {hb.shortName}
+                            {match.status === 'played' && homeAutoSub.replacedForMap[hb.playerId] && (
+                              <span className="block text-[9px] font-medium text-emerald-300 truncate">
+                                ↑ per {shortPlayerName(homeAutoSub.replacedForMap[hb.playerId].outPlayerName)}
+                              </span>
+                            )}
                           </span>
                           <div className="flex items-center rounded-md overflow-hidden text-[9px] font-mono font-bold tabular-nums shrink-0 border border-white/20">
                             <span className="px-1.5 py-0.5 bg-white text-[#0B2A5B]">
@@ -925,6 +1019,11 @@ export function MatchLiveView({
                           </div>
                           <span className="text-[11px] font-semibold text-white truncate flex-1">
                             {ab.shortName}
+                            {match.status === 'played' && awayAutoSub.replacedForMap[ab.playerId] && (
+                              <span className="block text-[9px] font-medium text-emerald-300 truncate">
+                                ↑ per {shortPlayerName(awayAutoSub.replacedForMap[ab.playerId].outPlayerName)}
+                              </span>
+                            )}
                           </span>
                           <PlayerAvatar
                             firstName={ab.firstName}

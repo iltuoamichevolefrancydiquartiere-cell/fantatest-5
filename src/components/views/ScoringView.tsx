@@ -79,22 +79,6 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
     );
   }
 
-  if (!isAdmin) {
-    return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs max-w-lg mx-auto">
-        <div className="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center mx-auto mb-3 text-[#0B3B8C]">
-          <Lock className="w-5 h-5" />
-        </div>
-        <h2 className="font-display font-bold text-[#0B2F6B] text-base mb-1">
-          Sezione riservata all&apos;admin
-        </h2>
-        <p className="text-sm text-[#4A6797]">
-          Il regolamento, i punteggi e i bonus/malus personalizzati sono visibili esclusivamente all&apos;amministratore della lega.
-        </p>
-      </div>
-    );
-  }
-
   const simulatedStandardTotal = calculatePerformancePoints(
     {
       playerId: 'sim',
@@ -226,6 +210,15 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
           </button>
         )}
       </div>
+
+      {!isAdmin && (
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-[#0B3B8C]">
+          <Lock className="w-4 h-4 text-[#0EA5E9] shrink-0" />
+          <span>
+            Modalità sola lettura: tutti possono consultare bonus, malus e calcolatore, ma solo l&apos;amministratore della lega può modificarli.
+          </span>
+        </div>
+      )}
 
       {feedback && (
         <div className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700 anim-pop-in">

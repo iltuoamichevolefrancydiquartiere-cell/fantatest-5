@@ -73,7 +73,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
   const [roleFilter, setRoleFilter] = useState<'ALL' | FutsalRole>('ALL');
   const [teamFilter, setTeamFilter] = useState<string>('ALL');
   const [clubFilter, setClubFilter] = useState<string>('ALL');
-  const [sortBy, setSortBy] = useState<'overall' | 'value' | 'goals' | 'assists' | 'saves'>('overall');
+  const [sortBy, setSortBy] = useState<'name' | 'goals' | 'assists' | 'saves'>('name');
   const [viewMode, setViewMode] = useState<'cards' | 'table' | 'clubs'>('cards');
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -132,11 +132,10 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
         return `${p.firstName} ${p.lastName} ${p.clubName} ${p.nationality}`.toLowerCase().includes(q);
       })
       .sort((a, b) => {
-        if (sortBy === 'value') return b.value - a.value;
         if (sortBy === 'goals') return b.stats.goals - a.stats.goals;
         if (sortBy === 'assists') return b.stats.assists - a.stats.assists;
         if (sortBy === 'saves') return b.stats.saves - a.stats.saves;
-        return b.overall - a.overall;
+        return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'it');
       });
   }, [players, search, roleFilter, teamFilter, clubFilter, customMode, sortBy]);
 
@@ -181,8 +180,8 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
       nationality: 'Italia',
       clubName: '',
       teamId: '',
-      value: 20,
-      overall: 76,
+      value: 1,
+      overall: 75,
       shirtNumber: 10,
       photoUrl: '',
       avatarAccent: '#0EA5E9',
@@ -446,8 +445,7 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
           onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
           className="bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs text-[#0B2F6B] font-medium focus:outline-none focus:border-[#0EA5E9] focus:bg-white"
         >
-          <option value="overall">Ordina: Valutazione</option>
-          <option value="value">Ordina: Quotazione</option>
+          <option value="name">Ordina: Nome (A–Z)</option>
           <option value="goals">Ordina: Gol</option>
           <option value="assists">Ordina: Assist</option>
           <option value="saves">Ordina: Parate</option>
@@ -624,14 +622,8 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
                         </div>
                       </div>
                       <div className="flex items-center gap-4 shrink-0 text-right">
-                        <div className="hidden sm:block text-[11px] text-[#5574A6] font-mono tabular-nums">
+                        <div className="text-[11px] text-[#5574A6] font-mono tabular-nums">
                           {p.stats.goals}G · {p.stats.assists}A · {p.stats.saves}P
-                        </div>
-                        <div className="font-mono font-bold text-xs text-[#0284C7] tabular-nums">
-                          {p.value} cr
-                        </div>
-                        <div className="font-mono font-extrabold text-sm text-[#0B2F6B] tabular-nums w-8">
-                          {p.overall}
                         </div>
                       </div>
                     </div>
@@ -651,8 +643,6 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
                   <th className="py-3 pl-5 pr-2 text-left">Calciatore</th>
                   <th className="py-3 px-2 text-left">Ruolo</th>
                   <th className="py-3 px-2 text-left">Squadra Lega</th>
-                  <th className="py-3 px-2 text-right">OVR</th>
-                  <th className="py-3 px-2 text-right">Valore</th>
                   <th className="py-3 px-2 text-right">Gol</th>
                   <th className="py-3 px-2 text-right">Ass.</th>
                   <th className="py-3 px-2 text-right">Par.</th>
@@ -700,12 +690,6 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
                       </td>
                       <td className="py-3 px-2 text-xs text-[#2D4A7C] font-medium">
                         {fantasyTeam ? fantasyTeam.name : 'Svincolato'}
-                      </td>
-                      <td className="py-3 px-2 text-right font-mono font-bold text-[#0B2F6B] tabular-nums">
-                        {p.overall}
-                      </td>
-                      <td className="py-3 px-2 text-right font-mono text-xs font-semibold text-[#0284C7] tabular-nums">
-                        {p.value} cr
                       </td>
                       <td className="py-3 px-2 text-right font-mono text-xs font-semibold text-[#0B2F6B] tabular-nums">
                         {p.stats.goals}
@@ -794,45 +778,14 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
             </div>
 
             <div className="space-y-6">
-              <div className="grid grid-cols-3 gap-3 text-center">
-                <div className="p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
-                  <div className="text-[11px] text-[#5574A6]">Overall</div>
-                  <div className="font-display font-bold text-xl text-[#0B2F6B] tabular-nums">{selected.overall}</div>
-                </div>
-                <div className="p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
-                  <div className="text-[11px] text-[#5574A6]">Valore</div>
-                  <div className="font-display font-bold text-xl text-[#0284C7] tabular-nums">{selected.value} cr</div>
-                </div>
+              <div className="grid grid-cols-2 gap-3 text-center">
                 <div className="p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
                   <div className="text-[11px] text-[#5574A6]">FantaPunti</div>
                   <div className="font-display font-bold text-xl text-emerald-700 tabular-nums">{selected.stats.fantasyPoints}</div>
                 </div>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold text-[#0B2F6B] mb-3">Attributi Futsal</h4>
-                <div className="grid grid-cols-2 gap-x-6 gap-y-3">
-                  {([
-                    ['pace', 'Velocità'],
-                    ['shooting', 'Tiro'],
-                    ['passing', 'Passaggio'],
-                    ['dribbling', 'Dribbling'],
-                    ['defending', 'Difesa'],
-                    ['stamina', 'Resistenza'],
-                  ] as const).map(([key, label]) => (
-                    <div key={key}>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-[#5574A6]">{label}</span>
-                        <span className="font-mono font-semibold text-[#0B2F6B] tabular-nums">{selected.attributes[key]}</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-sky-100 overflow-hidden">
-                        <div
-                          className="h-full bg-[#0EA5E9] rounded-full"
-                          style={{ width: `${selected.attributes[key]}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                <div className="p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
+                  <div className="text-[11px] text-[#5574A6]">Base d&apos;asta</div>
+                  <div className="font-display font-bold text-xl text-[#0284C7] tabular-nums">1 cr</div>
                 </div>
               </div>
 
@@ -1166,28 +1119,6 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#2D4A7C] mb-1.5">Valore economico (cr)</label>
-              <input
-                type="number"
-                min={1}
-                max={50000}
-                value={form.value}
-                onChange={(e) => setForm({ ...form, value: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-sm text-[#0B2F6B] font-mono tabular-nums focus:outline-none focus:border-[#0EA5E9] focus:bg-white"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#2D4A7C] mb-1.5">Valutazione (1–100)</label>
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={form.overall}
-                onChange={(e) => setForm({ ...form, overall: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-sm text-[#0B2F6B] font-mono tabular-nums focus:outline-none focus:border-[#0EA5E9] focus:bg-white"
-              />
-            </div>
-            <div>
               <label className="block text-xs font-medium text-[#2D4A7C] mb-1.5">Numero maglia (1–99)</label>
               <input
                 type="number"
@@ -1197,40 +1128,6 @@ export function PlayersView({ user, league, teams, players, isAdmin }: PlayersVi
                 onChange={(e) => setForm({ ...form, shirtNumber: Number(e.target.value) })}
                 className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-sm text-[#0B2F6B] font-mono tabular-nums focus:outline-none focus:border-[#0EA5E9] focus:bg-white"
               />
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-sky-200">
-            <h4 className="text-xs font-semibold text-[#0B2F6B] mb-3">Attributi individuali Futsal (1–100)</h4>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {([
-                ['pace', 'Velocità'],
-                ['shooting', 'Tiro'],
-                ['passing', 'Passaggio'],
-                ['dribbling', 'Dribbling'],
-                ['defending', 'Difesa'],
-                ['stamina', 'Resistenza'],
-              ] as const).map(([key, label]) => (
-                <div key={key}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#5574A6]">{label}</span>
-                    <span className="font-mono font-semibold text-[#0B2F6B] tabular-nums">{form.attributes[key]}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={1}
-                    max={100}
-                    value={form.attributes[key]}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        attributes: { ...form.attributes, [key]: Number(e.target.value) },
-                      })
-                    }
-                    className="w-full accent-[#1256C9]"
-                  />
-                </div>
-              ))}
             </div>
           </div>
 

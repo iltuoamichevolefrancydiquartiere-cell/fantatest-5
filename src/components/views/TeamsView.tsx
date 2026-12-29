@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
 import { Plus, Pencil, Trash2, Crown, Save, Upload, X, Shirt, UserPlus, ShieldCheck, AlertTriangle } from 'lucide-react';
 import {
+  alignStartersToFormation,
   canPlayerFillSlot,
   createDefaultTeamKit,
   CREST_PRESETS,
@@ -10,11 +11,14 @@ import {
   FutsalFormation,
   FUTSAL_ROLE_COLORS,
   getFormationSlotAllowedRoles,
+  getRoleGroupCounts,
   isCustomLeague,
   League,
   Player,
   resolveCustomSettings,
   resolveTeamKit,
+  ROLE_GROUP_LIMITS,
+  ROLE_GROUP_ORDER,
   Team,
   TeamKit,
 } from '../../types/futsal';
@@ -105,8 +109,14 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
 
   useEffect(() => {
     if (!activeTeam) return;
+    const teamRoster = players.filter((p) => p.teamId === activeTeam.id);
+    const alignedStarters = alignStartersToFormation(
+      activeTeam.formation,
+      activeTeam.starterIds,
+      teamRoster,
+    );
     setDraftFormation(activeTeam.formation);
-    setDraftStarters([...activeTeam.starterIds]);
+    setDraftStarters(alignedStarters);
     setDraftBench([...activeTeam.benchIds]);
     setDraftCaptain(activeTeam.captainId);
     setDraftViceCaptain(activeTeam.viceCaptainId || '');
@@ -300,14 +310,16 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       const tpl = FORMATION_TEMPLATES[f];
       setDraftSlotX([...tpl.slotX]);
       setDraftSlotY([...tpl.slotY]);
+      setDraftStarters((prev) => alignStartersToFormation(f, prev, rosterPlayers));
     }
+    setRoleWarning('');
     setTacticsDirty(true);
   };
 
   const handleMoveSlot = (slotIdx: number, x: number, y: number) => {
     if (!canEditLineup) return;
-    if (customMode && draftFormation !== 'custom' && slotIdx === 0) {
-      setRoleWarning('Nelle formazioni predefinite il portiere resta fisso. Passa a "Custom" per spostarlo liberamente.');
+    if (draftFormation !== 'custom' && slotIdx === 0) {
+      setRoleWarning('Nelle formazioni predefinite il portiere resta fisso in porta. Passa a "Custom" per spostarlo liberamente.');
       setTimeout(() => setRoleWarning(''), 3500);
       return;
     }
@@ -329,22 +341,33 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
 
     const existingIdx = nextStarters.indexOf(playerId);
     if (selectedSlot !== null) {
-      if (customMode && player && draftFormation !== 'custom' && !canPlayerFillSlot(player, draftFormation, selectedSlot)) {
+      if (player && draftFormation !== 'custom' && !canPlayerFillSlot(player, draftFormation, selectedSlot)) {
         const allowed = getFormationSlotAllowedRoles(draftFormation, selectedSlot) ?? [];
         setRoleWarning(
-          `In ${draftFormation}, lo slot ${selectedSlot + 1} richiede ${allowed.join(' / ')} (${player.firstName} ${player.lastName} è ${player.role}). Usa il modulo Custom per posizionamento libero.`,
+          `In ${draftFormation}, lo slot ${selectedSlot + 1} (${FORMATION_TEMPLATES[draftFormation].slotLabels[selectedSlot]}) richiede ${allowed.join(' / ')} — ${player.firstName} ${player.lastName} è ${player.role}. Usa il modulo Custom per posizionamento libero.`,
         );
         setTimeout(() => setRoleWarning(''), 4500);
         return;
       }
       const displaced = nextStarters[selectedSlot] ?? '';
       if (existingIdx !== -1) {
+        if (displaced) {
+          const displacedObj = rosterPlayers.find((p) => p.id === displaced);
+          if (displacedObj && draftFormation !== 'custom' && !canPlayerFillSlot(displacedObj, draftFormation, existingIdx)) {
+            setRoleWarning(
+              `Impossibile scambiare: ${displacedObj.firstName} ${displacedObj.lastName} (${displacedObj.role}) non può occupare lo slot ${FORMATION_TEMPLATES[draftFormation].slotLabels[existingIdx]}.`,
+            );
+            setTimeout(() => setRoleWarning(''), 4500);
+            return;
+          }
+        }
         nextStarters[existingIdx] = displaced;
       } else if (displaced) {
         if (nextBench.length < league.benchSize) nextBench.push(displaced);
       }
       while (nextStarters.length <= selectedSlot) nextStarters.push('');
       nextStarters[selectedSlot] = playerId;
+      while (nextStarters.length < 5) nextStarters.push('');
       setDraftStarters(nextStarters.slice(0, 5));
       setDraftBench(nextBench);
       setSelectedSlot(null);
@@ -354,7 +377,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
     }
 
     if (existingIdx !== -1) return;
-    if (customMode && player && draftFormation !== 'custom') {
+    if (player && draftFormation !== 'custom') {
       let compatIdx = -1;
       for (let i = 0; i < 5; i += 1) {
         if (!nextStarters[i] && canPlayerFillSlot(player, draftFormation, i)) {
@@ -365,23 +388,18 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       if (compatIdx !== -1) {
         while (nextStarters.length <= compatIdx) nextStarters.push('');
         nextStarters[compatIdx] = playerId;
+        while (nextStarters.length < 5) nextStarters.push('');
         setDraftStarters(nextStarters.slice(0, 5));
         setDraftBench(nextBench);
         setRoleWarning('');
         setTacticsDirty(true);
         return;
       }
-      const anyEmpty = nextStarters.findIndex((id) => !id);
-      if (anyEmpty !== -1 || nextStarters.length < 5) {
-        const targetIdx = anyEmpty !== -1 ? anyEmpty : nextStarters.length;
-        if (!canPlayerFillSlot(player, draftFormation, targetIdx)) {
-          setRoleWarning(
-            `Nessuno slot libero compatibile con il ruolo ${player.role} in ${draftFormation}. Scegli 4-0 (per 4 laterali) o Custom per posizionamento libero.`,
-          );
-          setTimeout(() => setRoleWarning(''), 4500);
-          return;
-        }
-      }
+      setRoleWarning(
+        `Nessuno slot libero compatibile con il ruolo ${player.role} in ${draftFormation} (portieri in porta, laterali ai lati). Scegli un altro modulo o Custom per posizionamento libero.`,
+      );
+      setTimeout(() => setRoleWarning(''), 4500);
+      return;
     }
     const emptyIdx = nextStarters.findIndex((id) => !id);
     if (emptyIdx !== -1) {
@@ -393,6 +411,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       setTimeout(() => setError(''), 3500);
       return;
     }
+    while (nextStarters.length < 5) nextStarters.push('');
     setDraftStarters(nextStarters.slice(0, 5));
     setDraftBench(nextBench);
     setTacticsDirty(true);
@@ -411,7 +430,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       setTimeout(() => setError(''), 3500);
       return;
     }
-    setDraftStarters(draftStarters.filter((id) => id !== playerId));
+    // Preserve slot positions (do NOT shift outfielders into GK slot!)
+    setDraftStarters((prev) => {
+      const next = prev.slice(0, 5);
+      while (next.length < 5) next.push('');
+      return next.map((id) => (id === playerId ? '' : id));
+    });
     setDraftBench([...draftBench, playerId]);
     if (draftCaptain === playerId) setDraftCaptain('');
     if (draftViceCaptain === playerId) setDraftViceCaptain('');
@@ -471,10 +495,15 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
     setSaving(true);
     setError('');
     try {
-      const cleanStarters = draftStarters.filter(Boolean).slice(0, 5);
+      const normalizedStarters = alignStartersToFormation(
+        draftFormation,
+        draftStarters,
+        rosterPlayers,
+      );
+      const cleanStarters = normalizedStarters.filter(Boolean);
       await updateTeam(league.id, activeTeam.id, {
         formation: draftFormation,
-        starterIds: cleanStarters,
+        starterIds: normalizedStarters,
         benchIds: draftBench.slice(0, league.benchSize),
         captainId: cleanStarters.includes(draftCaptain) ? draftCaptain : '',
         ...(customMode
@@ -488,6 +517,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
         slotX: draftSlotX,
         slotY: draftSlotY,
       });
+      setDraftStarters(normalizedStarters);
       setTacticsDirty(false);
       setFeedback('Formazione e tattica 5 vs 5 salvate.');
       setTimeout(() => setFeedback(''), 3000);
@@ -822,11 +852,39 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
           {/* Roster Management Column */}
           {activeTeam && (
             <div className="xl:col-span-4 bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
-              <div className="px-5 py-4 border-b border-sky-100">
-                <h3 className="font-display font-bold text-[#0B2F6B] text-base">Rosa ({rosterPlayers.length})</h3>
-                <p className="text-xs text-[#5574A6] mt-0.5">
-                  Assegna i 5 titolari, i giocatori in panchina e il capitano.
-                </p>
+              <div className="px-5 py-4 border-b border-sky-100 space-y-2.5">
+                <div>
+                  <h3 className="font-display font-bold text-[#0B2F6B] text-base">Rosa ({rosterPlayers.length}/12)</h3>
+                  <p className="text-xs text-[#5574A6] mt-0.5">
+                    Assegna i 5 titolari, la panchina (ordine per cambio automatico di ruolo) e il capitano.
+                  </p>
+                </div>
+                {(() => {
+                  const counts = getRoleGroupCounts(rosterPlayers);
+                  return (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {ROLE_GROUP_ORDER.map((gk) => {
+                        const cfg = ROLE_GROUP_LIMITS[gk];
+                        const cur = counts[gk];
+                        const full = cur >= cfg.max;
+                        return (
+                          <span
+                            key={gk}
+                            title={`${cfg.label}: ${cur} su ${cfg.max}`}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border font-mono text-[10px] font-bold tabular-nums ${
+                              full
+                                ? 'bg-amber-50 border-amber-300 text-amber-800'
+                                : 'bg-[#F4F9FF] border-sky-200 text-[#0B3B8C]'
+                            }`}
+                          >
+                            <span>{cfg.shortLabel}</span>
+                            <span>{cur}/{cfg.max}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
               </div>
               {rosterPlayers.length === 0 ? (
                 <div className="p-8 text-center text-xs text-[#5574A6] leading-relaxed">
@@ -859,7 +917,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                               {p.role}
                               {p.secondaryRole ? `/${p.secondaryRole}` : ''}
                             </span>{' '}
-                            · OVR {p.overall} · {isStarter ? 'Titolare' : isBench ? 'Panchina' : 'Fuori lista'}
+                            · {isStarter ? 'Titolare' : isBench ? 'Panchina' : 'Fuori lista'}
                           </div>
                         </div>
                         {canEditLineup && (

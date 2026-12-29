@@ -31,10 +31,14 @@ import {
 import { db } from '../../lib/firebase';
 import {
   Auction,
+  checkTeamRoleLimit,
   FUTSAL_ROLE_COLORS,
   FutsalRole,
+  getRoleGroupCounts,
   League,
   Player,
+  ROLE_GROUP_LIMITS,
+  ROLE_GROUP_ORDER,
   SealedEnvelope,
   SealedResult,
   SealedRound,
@@ -369,7 +373,7 @@ export function SealedBidsView({
         }
         return true;
       })
-      .sort((a, b) => b.overall - a.overall);
+      .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'it'));
   }, [players, roleFilter, searchQuery]);
 
   const playerMap = useMemo(() => {
@@ -628,7 +632,7 @@ export function SealedBidsView({
   const openOfferModal = (player: Player) => {
     const existing = myEnvelopeByPlayerId.get(player.id);
     setOfferPlayer(player);
-    setOfferAmount(existing ? String(existing.amount) : String(Math.max(1, player.value)));
+    setOfferAmount(existing ? String(existing.amount) : '1');
     setOfferNote(existing?.note ?? '');
     setError('');
   };
@@ -647,6 +651,13 @@ export function SealedBidsView({
       Math.round((committedInSealed - (existing?.amount ?? 0)) * 100) / 100,
     );
 
+    const myTeamRoster = players.filter((p) => p.teamId === myTeam.id);
+    const roleCheck = checkTeamRoleLimit(myTeamRoster, offerPlayer.role, offerPlayer.id);
+    if (!roleCheck.allowed) {
+      setError(`${myTeam.name}: ${roleCheck.message}`);
+      return;
+    }
+
     setBusy(true);
     setError('');
     try {
@@ -660,6 +671,7 @@ export function SealedBidsView({
         offerNote,
         otherCommitted,
         committedInAuctions,
+        myTeamRoster,
       );
       setOfferPlayer(null);
       showToast(
@@ -774,6 +786,34 @@ export function SealedBidsView({
               {availableBudget} cr
             </div>
           </div>
+          {(() => {
+            const counts = getRoleGroupCounts(players.filter((p) => p.teamId === myTeam.id));
+            return (
+              <div className="sm:col-span-2 lg:col-span-4 px-3.5 py-2.5 rounded-xl bg-white border border-sky-200 flex flex-wrap items-center justify-between gap-2 shadow-xs">
+                <span className="text-[11px] font-semibold text-[#4A6797]">
+                  Limiti rosa ({players.filter((p) => p.teamId === myTeam.id).length}/12):
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {ROLE_GROUP_ORDER.map((gk) => {
+                    const cfg = ROLE_GROUP_LIMITS[gk];
+                    const cur = counts[gk];
+                    return (
+                      <span
+                        key={gk}
+                        className={`px-2 py-0.5 rounded-md border font-mono text-[10px] font-bold tabular-nums ${
+                          cur >= cfg.max
+                            ? 'bg-amber-50 border-amber-300 text-amber-800'
+                            : 'bg-[#F4F9FF] border-sky-200 text-[#0B3B8C]'
+                        }`}
+                      >
+                        {cfg.shortLabel} {cur}/{cfg.max}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       ) : (
         <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
@@ -848,11 +888,11 @@ export function SealedBidsView({
 
           {/* Active Session Banner + Admin Controls */}
           {activeRound && (
-            <section className="rounded-2xl bg-white border border-sky-200 p-5 shadow-xs space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1 min-w-0">
+            <section className="rounded-2xl bg-white border border-sky-200 p-4 sm:p-5 shadow-xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-start sm:justify-between gap-3 sm:gap-4">
+                <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-display font-bold text-lg text-[#0B2F6B]">
+                    <h3 className="font-display font-bold text-lg text-[#0B2F6B] break-words">
                       {activeRound.title}
                     </h3>
                     <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-bold ${STATUS_BADGE[activeRound.status].className}`}>
@@ -870,25 +910,27 @@ export function SealedBidsView({
                     {activeRound.note ? ` · ${activeRound.note}` : ''}
                   </p>
                   {activeRound.status === 'open' && (
-                    <p className="text-[11px] font-medium text-emerald-700 flex items-center gap-1">
-                      <Lock className="w-3 h-3" />
-                      Segretezza garantita dal database: nessuno può vedere le offerte degli altri finché l&apos;admin non chiude le buste.
+                    <p className="text-[11px] font-medium text-emerald-700 flex items-start gap-1.5">
+                      <Lock className="w-3 h-3 shrink-0 mt-0.5" />
+                      <span>
+                        Segretezza garantita dal database: nessuno può vedere le offerte degli altri finché l&apos;admin non chiude le buste.
+                      </span>
                     </p>
                   )}
                 </div>
 
                 {isAdmin && (
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
                     {activeRound.status === 'draft' && (
                       <>
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => void handleOpenRound(activeRound)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
                         >
-                          <MailOpen className="w-3.5 h-3.5" />
-                          Apri buste
+                          <MailOpen className="w-3.5 h-3.5 shrink-0" />
+                          <span>Apri buste</span>
                         </button>
                         <button
                           type="button"
@@ -897,10 +939,10 @@ export function SealedBidsView({
                             setEditDeadlineValue(toDateTimeLocalValue(activeRound.endsAtMs));
                             setEditRoundNote(activeRound.note);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
                         >
-                          <CalendarClock className="w-3.5 h-3.5" />
-                          Scadenza
+                          <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+                          <span>Scadenza</span>
                         </button>
                       </>
                     )}
@@ -914,19 +956,19 @@ export function SealedBidsView({
                             setEditDeadlineValue(toDateTimeLocalValue(activeRound.endsAtMs));
                             setEditRoundNote(activeRound.note);
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer text-center leading-tight"
                         >
-                          <CalendarClock className="w-3.5 h-3.5" />
-                          Modifica scadenza
+                          <CalendarClock className="w-3.5 h-3.5 shrink-0" />
+                          <span>Scadenza</span>
                         </button>
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => setConfirmModal({ round: activeRound, action: 'close' })}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer disabled:opacity-50 text-center leading-tight"
                         >
-                          <MailOpen className="w-3.5 h-3.5" />
-                          Chiudi e apri buste
+                          <MailOpen className="w-3.5 h-3.5 shrink-0" />
+                          <span>Chiudi e apri</span>
                         </button>
                       </>
                     )}
@@ -938,10 +980,10 @@ export function SealedBidsView({
                         type="button"
                         disabled={busy}
                         onClick={() => setConfirmModal({ round: activeRound, action: 'cancel' })}
-                        className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 min-h-[40px] sm:min-h-0 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold cursor-pointer disabled:opacity-50"
                       >
-                        <XCircle className="w-3.5 h-3.5" />
-                        Annulla
+                        <XCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>Annulla sessione</span>
                       </button>
                     )}
                   </div>
@@ -950,7 +992,7 @@ export function SealedBidsView({
 
               {/* Navigation Tabs */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-sky-100">
-                <div className="flex items-center gap-1 p-1 bg-[#EDF5FF] border border-sky-200 rounded-lg overflow-x-auto">
+                <div className="flex items-center gap-1 p-1 bg-[#EDF5FF] border border-sky-200 rounded-lg overflow-x-auto w-full sm:w-auto max-w-full">
                   {activeRound.status === 'open' && !isRoundExpired && (
                     <button
                       type="button"
@@ -997,18 +1039,18 @@ export function SealedBidsView({
                 </div>
 
                 {tab === 'offer' && activeRound.status === 'open' && !isRoundExpired && (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <div className="relative flex-1 min-w-[140px] sm:flex-none">
                       <Search className="w-3.5 h-3.5 text-[#5574A6] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="text"
                         placeholder="Cerca giocatore..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-8 pr-3 py-1.5 w-44 bg-[#F4F9FF] border border-sky-200 rounded-lg text-xs text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+                        className="pl-8 pr-3 py-1.5 w-full sm:w-44 bg-[#F4F9FF] border border-sky-200 rounded-lg text-xs text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
                       />
                     </div>
-                    <div className="flex items-center gap-1 p-1 bg-[#F4F9FF] border border-sky-200 rounded-lg overflow-x-auto">
+                    <div className="flex items-center gap-1 p-1 bg-[#F4F9FF] border border-sky-200 rounded-lg overflow-x-auto max-w-full">
                       {(['ALL', FutsalRole.POR, FutsalRole.ULT, FutsalRole.LAT, FutsalRole.PIV, FutsalRole.UNI] as const).map(
                         (r) => (
                           <button
@@ -1064,7 +1106,7 @@ export function SealedBidsView({
                                 >
                                   {p.role}
                                 </span>{' '}
-                                · OVR {p.overall} · {p.clubName} · Valore {p.value} cr
+                                · {p.clubName || 'Svincolato'}
                               </div>
                             </div>
                           </div>
@@ -1123,9 +1165,9 @@ export function SealedBidsView({
                         return (
                           <div
                             key={env.id}
-                            className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-[#F7FBFF]"
+                            className="px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 hover:bg-[#F7FBFF]"
                           >
-                            <div className="min-w-0">
+                            <div className="min-w-0 flex-1">
                               <div className="font-semibold text-sm text-[#0B2F6B] truncate">
                                 {env.playerName}
                               </div>
@@ -1136,28 +1178,27 @@ export function SealedBidsView({
                                 >
                                   {env.playerRole}
                                 </span>
-                                <span>· OVR {env.playerOverall}</span>
                                 <span className={`px-2 py-0.5 rounded border text-[10px] font-bold ${outcomeBadge.cls}`}>
                                   {outcomeBadge.label}
                                 </span>
                               </div>
                               {env.note && (
-                                <p className="text-[11px] italic text-[#5574A6] mt-0.5">
+                                <p className="text-[11px] italic text-[#5574A6] mt-0.5 break-words">
                                   “{env.note}”
                                 </p>
                               )}
                             </div>
 
-                            <div className="flex items-center gap-2.5 shrink-0">
+                            <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t border-sky-100/80 sm:border-t-0 shrink-0">
                               <span className="font-mono font-bold text-sm text-[#0B3B8C] tabular-nums">
                                 {env.amount} cr
                               </span>
                               {activeRound.status === 'open' && !isRoundExpired && pl && (
-                                <>
+                                <div className="flex items-center gap-2">
                                   <button
                                     type="button"
                                     onClick={() => openOfferModal(pl)}
-                                    className="px-2.5 py-1.5 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
+                                    className="px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
                                   >
                                     Modifica
                                   </button>
@@ -1166,11 +1207,12 @@ export function SealedBidsView({
                                     disabled={busy}
                                     onClick={() => void handleWithdrawOffer(env)}
                                     aria-label="Ritira offerta"
-                                    className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 cursor-pointer disabled:opacity-50"
+                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold cursor-pointer disabled:opacity-50"
                                   >
-                                    <Trash2 className="w-3.5 h-3.5" />
+                                    <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                                    <span>Ritira</span>
                                   </button>
-                                </>
+                                </div>
                               )}
                             </div>
                           </div>
@@ -1570,18 +1612,18 @@ export function SealedBidsView({
             />
             Apri subito alle offerte segrete
           </label>
-          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-sky-100">
             <button
               type="button"
               onClick={() => setNewRoundOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer text-center"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
             >
               <Mail className="w-4 h-4" />
               {busy ? 'Creazione...' : roundOpenNow ? 'Crea e apri buste' : 'Salva bozza'}
@@ -1623,18 +1665,18 @@ export function SealedBidsView({
               className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B]"
             />
           </div>
-          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-sky-100">
             <button
               type="button"
               onClick={() => setDeadlineModalRound(null)}
-              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg text-sm text-[#5574A6] cursor-pointer text-center"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer disabled:opacity-50 text-center"
             >
               {busy ? 'Salvataggio...' : 'Salva scadenza'}
             </button>
@@ -1649,7 +1691,7 @@ export function SealedBidsView({
         title={existingOfferForModal ? 'Modifica offerta segreta' : 'Inserisci offerta segreta'}
         subtitle={
           offerPlayer
-            ? `${offerPlayer.firstName} ${offerPlayer.lastName} · ${offerPlayer.role} · OVR ${offerPlayer.overall}`
+            ? `${offerPlayer.firstName} ${offerPlayer.lastName} · ${offerPlayer.role}`
             : ''
         }
         size="sm"
@@ -1690,18 +1732,18 @@ export function SealedBidsView({
                 className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
               />
             </div>
-            <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-sky-100">
               <button
                 type="button"
                 onClick={() => setOfferPlayer(null)}
-                className="px-4 py-2 rounded-lg text-sm text-[#5574A6] cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg text-sm text-[#5574A6] cursor-pointer text-center"
               >
                 Annulla
               </button>
               <button
                 type="submit"
                 disabled={busy || maxForModal < 1}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
                 {busy ? 'Salvataggio...' : 'Sigilla offerta'}
@@ -1730,11 +1772,11 @@ export function SealedBidsView({
                 ? 'Le offerte segrete verranno bloccate e confrontate automaticamente. Se non ci sono parità i giocatori saranno assegnati subito (scalando i crediti solo per le offerte vinte); in caso di parità potrai risolverla tramite assegnazione o sorteggio casuale.'
                 : 'Vuoi annullare questa sessione di buste? Nessun partecipante perderà crediti e nessun giocatore verrà assegnato.'}
             </p>
-            <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-sky-100">
               <button
                 type="button"
                 onClick={() => setConfirmModal(null)}
-                className="px-4 py-2 rounded-lg text-sm text-[#5574A6] cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer text-center"
               >
                 Indietro
               </button>
@@ -1746,7 +1788,7 @@ export function SealedBidsView({
                     ? void handleCloseAndCompare(confirmModal.round)
                     : void handleCancelRound(confirmModal.round)
                 }
-                className={`px-5 py-2 rounded-lg text-white text-sm font-semibold cursor-pointer disabled:opacity-50 ${
+                className={`w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-lg text-white text-sm font-semibold cursor-pointer disabled:opacity-50 text-center ${
                   confirmModal.action === 'close'
                     ? 'bg-[#1256C9] hover:bg-[#0B3B8C]'
                     : 'bg-red-600 hover:bg-red-700'

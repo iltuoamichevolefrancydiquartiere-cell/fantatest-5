@@ -15,6 +15,7 @@ import {
   MatchPerformance,
   Player,
   resolveCustomSettings,
+  resolveTeamAutoSubstitutions,
   Team,
 } from '../../types/futsal';
 import {
@@ -285,6 +286,8 @@ export function ChampionshipView({
         previousPerformances: prevPerfs,
         previousEvents: prevEvents,
         allPlayers: players,
+        homeTeam: teams.find((t) => t.id === editingMatch.homeTeamId),
+        awayTeam: teams.find((t) => t.id === editingMatch.awayTeamId),
       });
 
       setEditingMatch(null);
@@ -701,9 +704,74 @@ export function ChampionshipView({
             </div>
 
             <div className="space-y-4">
-              <h4 className="font-display font-bold text-sm text-[#0B2F6B]">
-                Statistiche individuali (calcolo automatico FantaPunti)
-              </h4>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-display font-bold text-sm text-[#0B2F6B]">
+                  Statistiche individuali (calcolo automatico FantaPunti)
+                </h4>
+                <span className="text-[11px] text-[#5574A6]">
+                  Se un titolare ha 0 minuti e nessun evento, subentra automaticamente il primo in panchina dello stesso ruolo.
+                </span>
+              </div>
+              {perfs.length > 0 && (() => {
+                const homeTeamObj = teams.find((t) => t.id === editingMatch.homeTeamId);
+                const awayTeamObj = teams.find((t) => t.id === editingMatch.awayTeamId);
+                const previewWithPts = perfs.map((p) => {
+                  const teamZero =
+                    (p.teamId === editingMatch.homeTeamId && awayGoals === 0) ||
+                    (p.teamId === editingMatch.awayTeamId && homeGoals === 0);
+                  const pts = customMode
+                    ? calculateCustomPerformancePoints(
+                        { ...p, isMvp: p.playerId === mvpId, cleanSheet: p.role === FutsalRole.POR ? (teamZero || p.cleanSheet) : p.cleanSheet },
+                        league.scoringRules,
+                        customSettings,
+                        { isHomeTeam: p.teamId === editingMatch.homeTeamId, isDerby: Boolean(editingMatch.isDerby) },
+                      ).total
+                    : calculatePerformancePoints({ ...p, isMvp: p.playerId === mvpId }, league.scoringRules, teamZero);
+                  return { ...p, fantasyPoints: pts };
+                });
+                const hRes = resolveTeamAutoSubstitutions({
+                  starterIds: homeTeamObj?.starterIds ?? [],
+                  benchIds: homeTeamObj?.benchIds ?? [],
+                  performances: previewWithPts.filter((p) => p.teamId === editingMatch.homeTeamId),
+                  players: players.filter((p) => p.teamId === editingMatch.homeTeamId),
+                });
+                const aRes = resolveTeamAutoSubstitutions({
+                  starterIds: awayTeamObj?.starterIds ?? [],
+                  benchIds: awayTeamObj?.benchIds ?? [],
+                  performances: previewWithPts.filter((p) => p.teamId === editingMatch.awayTeamId),
+                  players: players.filter((p) => p.teamId === editingMatch.awayTeamId),
+                });
+                return (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {[
+                      { name: editingMatch.homeTeamName, res: hRes },
+                      { name: editingMatch.awayTeamName, res: aRes },
+                    ].map((side) => (
+                      <div key={side.name} className="p-3 rounded-xl bg-[#F4F9FF] border border-sky-200 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-bold text-[#0B2F6B] truncate">{side.name}</span>
+                          <span className="font-mono font-bold text-[#0EA5E9] tabular-nums shrink-0">
+                            Tot {side.res.totalPoints} · Media {side.res.averagePoints}
+                          </span>
+                        </div>
+                        {side.res.substitutions.length > 0 ? (
+                          <div className="space-y-0.5">
+                            {side.res.substitutions.map((s) => (
+                              <div key={`${s.outPlayerId}-${s.inPlayerId}`} className="text-[11px] text-emerald-700 font-medium">
+                                Cambio auto ({s.inRole}): <strong>{s.inPlayerName}</strong> entra al posto di {s.outPlayerName}
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-[11px] text-[#5574A6]">
+                            Attivi nel calcolo: {side.res.countedCount} giocatori
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
               {perfs.length === 0 ? (
                 <p className="text-xs text-[#5574A6]">
                   Nessun calciatore assegnato a queste due squadre: puoi comunque salvare il risultato finale.

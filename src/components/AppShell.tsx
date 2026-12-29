@@ -15,7 +15,6 @@ import {
   Menu,
   X,
   Plus,
-  Globe,
   BarChart3,
   Newspaper,
   BellRing,
@@ -26,9 +25,7 @@ import {
 import { AppView, GENERATED_IMAGES, isCustomLeague, League } from '../types/futsal';
 import { TeamCrest } from './ui/TeamCrest';
 import { LeagueSwitcherModal } from './ui/LeagueSwitcherModal';
-import { PWAInstallButton } from './ui/PWAInstallButton';
 import { useBrowserNotificationPermission } from '../hooks/useNotifications';
-import { ThemeToggleButton } from '../context/ThemeContext';
 
 interface AppShellProps {
   user: FirebaseUser;
@@ -41,7 +38,6 @@ interface AppShellProps {
   onSelectLeague: (leagueId: string) => void;
   onSignOut: () => void;
   onOpenNewLeague: () => void;
-  onOpenWebsite?: () => void;
   children: React.ReactNode;
 }
 
@@ -62,7 +58,7 @@ const NAV_ITEMS: Array<{
   { id: 'championship', label: 'Campionato', icon: Calendar },
   { id: 'stats', label: 'Statistiche', icon: BarChart3 },
   { id: 'pressroom', label: 'Sala stampa', icon: Newspaper, customOnly: true },
-  { id: 'scoring', label: 'Bonus e Malus', icon: SlidersHorizontal, adminOnly: true },
+  { id: 'scoring', label: 'Bonus e Malus', icon: SlidersHorizontal },
 ];
 
 const MOBILE_BOTTOM_NAV: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard }> = [
@@ -98,7 +94,6 @@ export function AppShell({
   onSelectLeague,
   onSignOut,
   onOpenNewLeague,
-  onOpenWebsite,
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -349,18 +344,6 @@ export function AppShell({
           </div>
         </div>
         <div className="space-y-2">
-          <ThemeToggleButton variant="sidebar" />
-          <PWAInstallButton variant="sidebar" />
-          {onOpenWebsite && (
-            <button
-              type="button"
-              onClick={onOpenWebsite}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-sky-300/35 text-xs font-medium text-sky-100 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
-            >
-              <Globe className="w-3.5 h-3.5" />
-              Pagina del sito
-            </button>
-          )}
           <button
             type="button"
             onClick={onSignOut}
@@ -442,7 +425,6 @@ export function AppShell({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              <PWAInstallButton variant="mobile-icon" />
               <button
                 type="button"
                 onClick={() => handleNav('infirmary')}
@@ -673,7 +655,6 @@ export function AppShell({
                   </div>
                   <div className="my-2 border-t border-sky-100" />
                   <div className="space-y-0.5">
-                    <ThemeToggleButton variant="menu" />
                     <button
                       type="button"
                       onClick={() => {
@@ -698,19 +679,6 @@ export function AppShell({
                         <span>Attiva notifiche</span>
                       </button>
                     )}
-                    {onOpenWebsite && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDesktopMenuOpen(false);
-                          onOpenWebsite();
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0B2F6B] hover:bg-sky-50 cursor-pointer"
-                      >
-                        <Globe className="w-4 h-4 text-[#5574A6]" />
-                        <span>Pagina del sito</span>
-                      </button>
-                    )}
                     <button
                       type="button"
                       onClick={onSignOut}
@@ -725,9 +693,9 @@ export function AppShell({
             </div>
           </nav>
 
-          {/* Right Pills: Admin Bonus e Malus + Bell/Infermeria + User Avatar */}
+          {/* Right Pills: Bonus e Malus + Bell/Infermeria + User Avatar */}
           <div className="flex items-center gap-2.5 shrink-0">
-            {isAdmin && activeLeague && (
+            {activeLeague && (
               <button
                 type="button"
                 onClick={() => handleNav('scoring')}
@@ -806,7 +774,6 @@ export function AppShell({
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <ThemeToggleButton variant="menu" />
                     <button
                       type="button"
                       onClick={() => {
@@ -818,19 +785,6 @@ export function AppShell({
                       <Plus className="w-4 h-4" />
                       Nuova lega
                     </button>
-                    {onOpenWebsite && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDesktopProfileOpen(false);
-                          onOpenWebsite();
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0B2F6B] hover:bg-sky-50 cursor-pointer"
-                      >
-                        <Globe className="w-4 h-4 text-[#5574A6]" />
-                        Pagina del sito
-                      </button>
-                    )}
                     <button
                       type="button"
                       onClick={onSignOut}

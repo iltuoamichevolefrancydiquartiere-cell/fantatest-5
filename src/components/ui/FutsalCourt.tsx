@@ -183,7 +183,9 @@ export function FutsalCourt({
                     className="w-full h-full"
                   />
                 ) : (
-                  <span className="font-mono text-[10px] text-slate-200 font-bold">{idx === 0 ? 'POR' : '+'}</span>
+                  <span className="font-mono text-[9px] text-slate-100 font-bold leading-none text-center px-1">
+                    {formation === 'custom' ? (idx === 0 ? 'POR' : '+') : (templateLabels[idx] || '').split(' ')[0]}
+                  </span>
                 )}
               </div>
               {player && (

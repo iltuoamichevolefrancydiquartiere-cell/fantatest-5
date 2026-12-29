@@ -12,9 +12,13 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
 import {
+  checkTeamRoleLimit,
+  getRoleGroup,
   League,
   makeId,
   Player,
+  ROLE_GROUP_LIMITS,
+  RoleGroupKey,
   SealedEnvelope,
   SealedEnvelopeStatus,
   SealedResult,
@@ -157,6 +161,7 @@ export async function saveSealedEnvelope(
   note: string,
   committedOtherInRound: number,
   committedInAuctions: number,
+  teamPlayers?: Player[],
 ): Promise<number> {
   const amount = clampNum(rawAmount, 1, 50000, 0);
   if (amount < 1) {
@@ -164,6 +169,12 @@ export async function saveSealedEnvelope(
   }
   if (player.teamId !== '') {
     throw new Error('Puoi inserire in busta solo giocatori svincolati.');
+  }
+  if (teamPlayers) {
+    const roleCheck = checkTeamRoleLimit(teamPlayers, player.role, player.id);
+    if (!roleCheck.allowed) {
+      throw new Error(`${team.name}: ${roleCheck.message}`);
+    }
   }
 
   const envelopeId = getEnvelopeId(team.id, player.id);
@@ -229,7 +240,7 @@ export async function saveSealedEnvelope(
           playerName: cleanStr(`${livePlayer.firstName} ${livePlayer.lastName}`, 110, 'Calciatore'),
           playerRole: livePlayer.role,
           playerClub: cleanStr(livePlayer.clubName, 60),
-          playerOverall: Math.min(100, Math.max(1, Math.round(livePlayer.overall))),
+          playerOverall: Math.min(100, Math.max(1, Math.round(Number.isFinite(livePlayer.overall) ? livePlayer.overall : 70))),
           amount,
           note: safeNote,
           status: 'pending',
@@ -249,7 +260,8 @@ export async function saveSealedEnvelope(
       error.message.includes('Tempo scaduto') ||
       error.message.includes('solo con la tua squadra') ||
       error.message.includes('già stato assegnato') ||
-      error.message.includes('Crediti insufficienti')
+      error.message.includes('Crediti insufficienti') ||
+      error.message.includes('Limite ruolo raggiunto')
     )) {
       throw error;
     }
@@ -395,6 +407,24 @@ export async function finalizeSealedRound(
   }
   const teamIds = Array.from(teamIdsSet);
 
+  // Pre-fetch current league players to track cumulative 2/3/4/3 role counts per winning team
+  const existingPlayersSnap = await getDocs(
+    query(collection(db, 'leagues', league.id, 'players'), limit(500)),
+  );
+  const initialRoleCountsByTeam = new Map<string, Record<RoleGroupKey, number>>();
+  for (const d of existingPlayersSnap.docs) {
+    const p = d.data() as Player;
+    if (!p.teamId) continue;
+    const cur = initialRoleCountsByTeam.get(p.teamId) ?? {
+      goalkeeper: 0,
+      defense: 0,
+      center: 0,
+      attack: 0,
+    };
+    cur[getRoleGroup(p.role)] += 1;
+    initialRoleCountsByTeam.set(p.teamId, cur);
+  }
+
   try {
     return await runTransaction(db, async (tx) => {
       const roundSnap = await tx.get(roundRef);
@@ -426,6 +456,7 @@ export async function finalizeSealedRound(
       const workingCredits = new Map<string, number>();
       const workingStarters = new Map<string, string[]>();
       const workingBench = new Map<string, string[]>();
+      const workingRoleCounts = new Map<string, Record<RoleGroupKey, number>>();
       teamSnaps.forEach((s) => {
         if (s.exists()) {
           const t = s.data() as Team;
@@ -433,6 +464,13 @@ export async function finalizeSealedRound(
           workingCredits.set(t.id, t.credits);
           workingStarters.set(t.id, [...t.starterIds]);
           workingBench.set(t.id, [...t.benchIds]);
+          const baseCounts = initialRoleCountsByTeam.get(t.id) ?? {
+            goalkeeper: 0,
+            defense: 0,
+            center: 0,
+            attack: 0,
+          };
+          workingRoleCounts.set(t.id, { ...baseCounts });
         }
       });
 
@@ -472,12 +510,20 @@ export async function finalizeSealedRound(
             finalNote = finalNote || 'Offerta non più valida';
           } else {
             const avail = workingCredits.get(chosenTeamId) ?? 0;
-            if (avail < candidateEnv.amount) {
+            const roleCounts = workingRoleCounts.get(chosenTeamId)!;
+            const roleGroupKey = getRoleGroup(livePlayer.role);
+            const roleGroupCfg = ROLE_GROUP_LIMITS[roleGroupKey];
+            if (roleCounts[roleGroupKey] >= roleGroupCfg.max) {
+              finalWinner = null;
+              finalTieRes = wasTie ? 'unassigned' : '';
+              finalNote = `${winnerTeam.name} ha raggiunto il limite per ${roleGroupCfg.label} (${roleCounts[roleGroupKey]}/${roleGroupCfg.max}).`;
+            } else if (avail < candidateEnv.amount) {
               finalWinner = null;
               finalTieRes = wasTie ? 'unassigned' : '';
               finalNote = `${winnerTeam.name} non ha crediti residui sufficienti (${avail} cr).`;
             } else {
               finalWinner = candidateEnv;
+              roleCounts[roleGroupKey] += 1;
               workingCredits.set(
                 chosenTeamId,
                 Math.round((avail - candidateEnv.amount) * 100) / 100,

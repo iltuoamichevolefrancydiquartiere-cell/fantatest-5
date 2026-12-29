@@ -27,6 +27,7 @@ import {
   Auction,
   CREST_PRESETS,
   FUTSAL_CUSTOM_MAX_PARTICIPANTS,
+  FUTSAL_SERIE_A_MAX_PARTICIPANTS,
   isCustomLeague,
   League,
   LeagueMember,
@@ -45,9 +46,8 @@ import { Modal } from './components/ui/Modal';
 import { TeamCrest } from './components/ui/TeamCrest';
 import { RgbColorPicker } from './components/ui/RgbColorPicker';
 import { OfflineIndicator } from './components/ui/PWAInstallButton';
-import { SplashScreen } from './components/ui/SplashScreen';
+import { SplashLastMatch, SplashScreen } from './components/ui/SplashScreen';
 import { CrestProvider } from './context/CrestContext';
-import { ThemeProvider } from './context/ThemeContext';
 import { DashboardView } from './components/views/DashboardView';
 import { LeaguesView } from './components/views/LeaguesView';
 import { PlayersView } from './components/views/PlayersView';
@@ -83,7 +83,6 @@ function FantaCreatorApp() {
     }
   });
   const [activeView, setActiveView] = useState<AppView>('dashboard');
-  const [showWebsite, setShowWebsite] = useState(false);
 
   const [members, setMembers] = useState<LeagueMember[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
@@ -389,13 +388,6 @@ function FantaCreatorApp() {
     return activeLeague.ownerId === user.uid;
   }, [user, activeLeague]);
 
-  // Redirect away from admin-only scoring rules if user is not the league admin
-  useEffect(() => {
-    if (activeView === 'scoring' && !isAdmin) {
-      setActiveView('dashboard');
-    }
-  }, [activeView, isAdmin]);
-
   const handleSelectLeaguePreset = (preset: 'custom' | 'serie_a1') => {
     setLeaguePreset(preset);
     if (preset === 'serie_a1') {
@@ -437,10 +429,10 @@ function FantaCreatorApp() {
         {
           ...newLeagueForm,
           mode: leaguePreset === 'custom' ? 'custom' : 'standard',
-          maxParticipants:
-            leaguePreset === 'custom'
-              ? Math.min(FUTSAL_CUSTOM_MAX_PARTICIPANTS, Math.max(2, newLeagueForm.maxParticipants))
-              : newLeagueForm.maxParticipants,
+          maxParticipants: Math.min(
+            leaguePreset === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : FUTSAL_SERIE_A_MAX_PARTICIPANTS,
+            Math.max(2, newLeagueForm.maxParticipants),
+          ),
         },
         user,
       );
@@ -501,13 +493,64 @@ function FantaCreatorApp() {
     await signOut(auth);
   };
 
+  const liveSplashLastMatch = useMemo<SplashLastMatch | null>(() => {
+    const played = matches.filter((m) => m.status === 'played');
+    if (played.length === 0) return null;
+    const sorted = [...played].sort((a, b) => {
+      const ta = a.playedAt ? Date.parse(a.playedAt) : 0;
+      const tb = b.playedAt ? Date.parse(b.playedAt) : 0;
+      if (tb !== ta) return tb - ta;
+      return b.matchday - a.matchday;
+    });
+    const m = sorted[0];
+    const hTeam = teams.find((t) => t.id === m.homeTeamId);
+    const aTeam = teams.find((t) => t.id === m.awayTeamId);
+    return {
+      matchday: m.matchday,
+      homeTeamName: hTeam?.name || m.homeTeamName,
+      awayTeamName: aTeam?.name || m.awayTeamName,
+      homeGoals: m.homeGoals,
+      awayGoals: m.awayGoals,
+      homeFantasyPoints: m.homeFantasyPoints,
+      awayFantasyPoints: m.awayFantasyPoints,
+      homeCrestKey: hTeam?.crestKey || 'shield',
+      homePrimaryColor: hTeam?.primaryColor || '#0EA5E9',
+      homeSecondaryColor: hTeam?.secondaryColor || '#FFFFFF',
+      awayCrestKey: aTeam?.crestKey || 'shield',
+      awayPrimaryColor: aTeam?.primaryColor || '#0B3B8C',
+      awaySecondaryColor: aTeam?.secondaryColor || '#FFFFFF',
+      leagueName: activeLeague?.name,
+    };
+  }, [matches, teams, activeLeague?.name]);
+
+  const [cachedSplashLastMatch, setCachedSplashLastMatch] = useState<SplashLastMatch | null>(() => {
+    try {
+      const raw = localStorage.getItem('leghe_ff_last_match_snapshot');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as SplashLastMatch;
+      return parsed && typeof parsed.homeTeamName === 'string' ? parsed : null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    if (!liveSplashLastMatch) return;
+    setCachedSplashLastMatch(liveSplashLastMatch);
+    try {
+      localStorage.setItem('leghe_ff_last_match_snapshot', JSON.stringify(liveSplashLastMatch));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [liveSplashLastMatch]);
+
+  const splashLastMatch = liveSplashLastMatch ?? cachedSplashLastMatch;
+
   const isAppDataReady = authReady && (!user || leaguesLoaded);
   const isSplashActive = !minSplashDone || !isAppDataReady;
 
   const appContent = !authReady ? null : !user ? (
     <AuthScreen />
-  ) : showWebsite ? (
-    <AuthScreen isAuthenticated onEnterApp={() => setShowWebsite(false)} />
   ) : (
     <CrestProvider crests={uploadedCrests} playerAvatars={uploadedPlayerAvatars}>
       <AppShell
@@ -524,7 +567,6 @@ function FantaCreatorApp() {
           setModalError('');
           setNewLeagueOpen(true);
         }}
-        onOpenWebsite={() => setShowWebsite(true)}
       >
         {!leaguesLoaded ? (
           <div className="space-y-4">
@@ -666,7 +708,7 @@ function FantaCreatorApp() {
                 notifications={notifications}
               />
             )}
-            {activeView === 'scoring' && isAdmin && (
+            {activeView === 'scoring' && (
               <ScoringView league={activeLeague} isAdmin={isAdmin} />
             )}
           </>
@@ -868,14 +910,12 @@ function FantaCreatorApp() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
-                {leaguePreset === 'custom'
-                  ? `Partecipanti massimi (2–${FUTSAL_CUSTOM_MAX_PARTICIPANTS})`
-                  : 'Partecipanti massimi (2–20)'}
+                Partecipanti massimi (2–{leaguePreset === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : FUTSAL_SERIE_A_MAX_PARTICIPANTS})
               </label>
               <input
                 type="number"
                 min={2}
-                max={leaguePreset === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : 20}
+                max={leaguePreset === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : FUTSAL_SERIE_A_MAX_PARTICIPANTS}
                 value={newLeagueForm.maxParticipants}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, maxParticipants: Number(e.target.value) })}
                 className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
@@ -1034,18 +1074,22 @@ function FantaCreatorApp() {
   return (
     <>
       {appContent}
-      <SplashScreen active={isSplashActive} ready={isAppDataReady} />
+      <CrestProvider crests={uploadedCrests} playerAvatars={uploadedPlayerAvatars}>
+        <SplashScreen
+          active={isSplashActive}
+          ready={isAppDataReady}
+          lastMatch={splashLastMatch}
+        />
+      </CrestProvider>
     </>
   );
 }
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <ErrorBoundary>
-        <FantaCreatorApp />
-        <OfflineIndicator />
-      </ErrorBoundary>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <FantaCreatorApp />
+      <OfflineIndicator />
+    </ErrorBoundary>
   );
 }

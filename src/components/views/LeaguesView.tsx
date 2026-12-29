@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { User as FirebaseUser } from 'firebase/auth';
-import { Copy, Check, Plus, Trash2, KeyRound, Settings2, Users, Sparkles, Sun, Moon } from 'lucide-react';
-import { useTheme } from '../../context/ThemeContext';
+import { Copy, Check, Plus, Trash2, KeyRound, Settings2, Users, Sparkles } from 'lucide-react';
 import {
   COLOR_SWATCHES,
   CREST_PRESETS,
@@ -41,7 +40,6 @@ export function LeaguesView({
   onOpenNewLeague,
   onOpenJoinLeague,
 }: LeaguesViewProps) {
-  const { theme, setTheme } = useTheme();
   const [copiedCode, setCopiedCode] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -187,44 +185,6 @@ export function LeaguesView({
           </button>
         </div>
       </div>
-
-      {/* Impostazioni aspetto app (Tema chiaro / scuro salvato) */}
-      <section className="bg-white border border-sky-200 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
-        <div>
-          <h3 className="font-display font-bold text-base text-[#0B2F6B]">
-            Impostazioni aspetto
-          </h3>
-          <p className="text-xs text-[#5574A6] mt-0.5">
-            Scegli tra tema chiaro e tema scuro. La preferenza rimane salvata automaticamente su questo dispositivo.
-          </p>
-        </div>
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#EDF5FF] border border-sky-200 shrink-0">
-          <button
-            type="button"
-            onClick={() => setTheme('light')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              theme === 'light'
-                ? 'bg-white text-[#0B3B8C] shadow-xs'
-                : 'text-[#5574A6] hover:text-[#0B2F6B]'
-            }`}
-          >
-            <Sun className="w-4 h-4 text-amber-500" />
-            Tema chiaro
-          </button>
-          <button
-            type="button"
-            onClick={() => setTheme('dark')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-              theme === 'dark'
-                ? 'bg-[#1256C9] text-white shadow-xs'
-                : 'text-[#5574A6] hover:text-[#0B2F6B]'
-            }`}
-          >
-            <Moon className="w-4 h-4" />
-            Tema scuro
-          </button>
-        </div>
-      </section>
 
       {feedback && (
         <div className="px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
@@ -452,11 +412,13 @@ export function LeaguesView({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Max partecipanti (2–20)</label>
+              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+                Max partecipanti (2–{Math.max(10, activeLeague?.memberUids.length ?? 2)})
+              </label>
               <input
                 type="number"
                 min={Math.max(2, activeLeague?.memberUids.length ?? 2)}
-                max={20}
+                max={Math.max(10, activeLeague?.memberUids.length ?? 2)}
                 value={form.maxParticipants}
                 onChange={(e) => setForm({ ...form, maxParticipants: Number(e.target.value) })}
                 className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] font-mono tabular-nums focus:outline-none focus:border-[#0EA5E9]"

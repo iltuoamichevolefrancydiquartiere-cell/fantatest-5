@@ -37,7 +37,7 @@ export const SERIE_A1_PRESET_CONFIG = {
   primaryColor: '#0B3B8C',
   secondaryColor: '#FFFFFF',
   logoKey: 'trophy',
-  maxParticipants: 14,
+  maxParticipants: 10,
   initialCredits: 500,
   benchSize: 7,
   halfDurationMinutes: 40,

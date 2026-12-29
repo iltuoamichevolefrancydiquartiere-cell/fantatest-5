@@ -61,6 +61,22 @@ service cloud.firestore {
         get(/databases/$(database)/documents/leagues/$(leagueId)/teams/$(teamId)).data.ownerId == request.auth.uid;
     }
 
+    function isOwnNonExistentEnvelope(leagueId, envelopeId) {
+      let memberData = get(/databases/$(database)/documents/leagues/$(leagueId)/members/$(request.auth.uid)).data;
+      let parts = envelopeId.split('_');
+      return (
+        'teamId' in memberData &&
+        memberData.teamId is string &&
+        memberData.teamId.size() > 0 &&
+        envelopeId.size() > memberData.teamId.size() + 1 &&
+        envelopeId[0 : memberData.teamId.size() + 1] == (memberData.teamId + '_')
+      ) || (
+        parts.size() >= 4 &&
+        parts[0] == 'tm' &&
+        isTeamOwner(leagueId, parts[0] + '_' + parts[1] + '_' + parts[2])
+      );
+    }
+
     function isLeagueCustom(leagueId) {
       return exists(/databases/$(database)/documents/leagues/$(leagueId)) &&
         'mode' in get(/databases/$(database)/documents/leagues/$(leagueId)).data &&
@@ -1391,8 +1407,11 @@ service cloud.firestore {
             isValidId(roundId) &&
             isValidId(envelopeId) &&
             isLeagueMember(leagueId) && (
-              existing().ownerUid == request.auth.uid ||
-              get(/databases/$(database)/documents/leagues/$(leagueId)/sealedRounds/$(roundId)).data.status in ['resolving', 'closed']
+              (resource == null && isOwnNonExistentEnvelope(leagueId, envelopeId)) ||
+              (resource != null && (
+                existing().ownerUid == request.auth.uid ||
+                get(/databases/$(database)/documents/leagues/$(leagueId)/sealedRounds/$(roundId)).data.status in ['resolving', 'closed']
+              ))
             );
           allow list: if isLeagueMember(leagueId) && (
             resource.data.ownerUid == request.auth.uid ||

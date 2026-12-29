@@ -28,6 +28,264 @@ export type LeagueMode = 'standard' | 'custom';
 export type LeagueDataSource = 'manual' | 'external' | 'import';
 
 export const FUTSAL_CUSTOM_MAX_PARTICIPANTS = 10;
+export const FUTSAL_SERIE_A_MAX_PARTICIPANTS = 10;
+
+export type RoleGroupKey = 'goalkeeper' | 'defense' | 'center' | 'attack';
+
+export interface RoleGroupLimitConfig {
+  key: RoleGroupKey;
+  label: string;
+  shortLabel: string;
+  roles: FutsalRole[];
+  max: number;
+}
+
+export const ROLE_GROUP_LIMITS: Record<RoleGroupKey, RoleGroupLimitConfig> = {
+  goalkeeper: {
+    key: 'goalkeeper',
+    label: 'Portieri',
+    shortLabel: 'POR',
+    roles: [FutsalRole.POR],
+    max: 2,
+  },
+  defense: {
+    key: 'defense',
+    label: 'Dietro (Ultimi)',
+    shortLabel: 'ULT',
+    roles: [FutsalRole.ULT],
+    max: 3,
+  },
+  center: {
+    key: 'center',
+    label: 'Centro (Laterali / Universali)',
+    shortLabel: 'LAT/UNI',
+    roles: [FutsalRole.LAT, FutsalRole.UNI],
+    max: 4,
+  },
+  attack: {
+    key: 'attack',
+    label: 'Davanti (Pivot)',
+    shortLabel: 'PIV',
+    roles: [FutsalRole.PIV],
+    max: 3,
+  },
+};
+
+export const ROLE_GROUP_ORDER: RoleGroupKey[] = ['goalkeeper', 'defense', 'center', 'attack'];
+
+export function getRoleGroup(role: FutsalRole): RoleGroupKey {
+  switch (role) {
+    case FutsalRole.POR:
+      return 'goalkeeper';
+    case FutsalRole.ULT:
+      return 'defense';
+    case FutsalRole.LAT:
+    case FutsalRole.UNI:
+      return 'center';
+    case FutsalRole.PIV:
+      return 'attack';
+  }
+}
+
+export function getRoleGroupCounts(
+  roster: Array<Pick<Player, 'role'>>,
+): Record<RoleGroupKey, number> {
+  const counts: Record<RoleGroupKey, number> = {
+    goalkeeper: 0,
+    defense: 0,
+    center: 0,
+    attack: 0,
+  };
+  for (const p of roster) {
+    counts[getRoleGroup(p.role)] += 1;
+  }
+  return counts;
+}
+
+export function checkTeamRoleLimit(
+  roster: Array<Pick<Player, 'id' | 'role'>>,
+  candidateRole: FutsalRole,
+  excludePlayerId?: string,
+): { allowed: boolean; group: RoleGroupLimitConfig; current: number; max: number; message: string } {
+  const filtered = excludePlayerId ? roster.filter((p) => p.id !== excludePlayerId) : roster;
+  const counts = getRoleGroupCounts(filtered);
+  const groupKey = getRoleGroup(candidateRole);
+  const group = ROLE_GROUP_LIMITS[groupKey];
+  const current = counts[groupKey];
+  const allowed = current < group.max;
+  return {
+    allowed,
+    group,
+    current,
+    max: group.max,
+    message: allowed
+      ? ''
+      : `Limite ruolo raggiunto per ${group.label}: massimo ${group.max} giocatori (${current}/${group.max}).`,
+  };
+}
+
+export function didPerformancePlay(
+  perf: Omit<MatchPerformance, 'fantasyPoints' | 'updatedAt'> | MatchPerformance | null | undefined,
+): boolean {
+  if (!perf) return false;
+  return Boolean(
+    perf.minutesPlayed > 0 ||
+      perf.subbedIn ||
+      perf.subbedOut ||
+      perf.goals > 0 ||
+      perf.assists > 0 ||
+      perf.saves > 0 ||
+      perf.penaltiesSaved > 0 ||
+      perf.yellowCards > 0 ||
+      perf.doubleYellowRed ||
+      perf.redCards > 0 ||
+      perf.ownGoals > 0,
+  );
+}
+
+export interface AutoSubstitutionRecord {
+  outPlayerId: string;
+  outPlayerName: string;
+  outRole: FutsalRole;
+  inPlayerId: string;
+  inPlayerName: string;
+  inRole: FutsalRole;
+  exactRoleMatch: boolean;
+}
+
+export interface TeamAutoSubResult {
+  activePlayerIds: string[];
+  absentStarterIds: string[];
+  autoSubbedInIds: string[];
+  substitutions: AutoSubstitutionRecord[];
+  replacedByMap: Record<string, AutoSubstitutionRecord>; // outPlayerId -> record
+  replacedForMap: Record<string, AutoSubstitutionRecord>; // inPlayerId -> record
+  totalPoints: number;
+  averagePoints: number;
+  countedCount: number;
+}
+
+/**
+ * Automatically replaces any starter who did not play with the first bench
+ * player (in benchIds order) of the exact same role — or same role group if
+ * no exact match played — and computes active team total & average score.
+ */
+export function resolveTeamAutoSubstitutions(params: {
+  starterIds: string[];
+  benchIds: string[];
+  performances: Array<Pick<MatchPerformance, 'playerId' | 'playerName' | 'role' | 'started' | 'subbedIn' | 'subbedOut' | 'minutesPlayed' | 'goals' | 'assists' | 'saves' | 'penaltiesSaved' | 'yellowCards' | 'doubleYellowRed' | 'redCards' | 'ownGoals'> & { fantasyPoints?: number }>;
+  players?: Array<Pick<Player, 'id' | 'firstName' | 'lastName' | 'role'>>;
+}): TeamAutoSubResult {
+  const perfById = new Map(params.performances.map((p) => [p.playerId, p]));
+  const playerById = new Map((params.players ?? []).map((p) => [p.id, p]));
+
+  const cleanStarters = params.starterIds.filter(Boolean);
+  const starterSet = new Set(cleanStarters);
+  const cleanBench = params.benchIds.filter((id) => Boolean(id) && !starterSet.has(id));
+
+  const getRole = (id: string): FutsalRole =>
+    perfById.get(id)?.role ?? playerById.get(id)?.role ?? FutsalRole.UNI;
+  const getName = (id: string): string => {
+    const perf = perfById.get(id);
+    if (perf?.playerName) return perf.playerName;
+    const p = playerById.get(id);
+    return p ? `${p.firstName} ${p.lastName}`.trim() : 'Giocatore';
+  };
+
+  // Fallback: if no explicit starterIds are saved, use performances marked started
+  const effectiveStarters =
+    cleanStarters.length > 0
+      ? cleanStarters
+      : params.performances.filter((p) => p.started).map((p) => p.playerId).slice(0, 5);
+
+  const effectiveStarterSet = new Set(effectiveStarters);
+  const effectiveBench =
+    cleanBench.length > 0
+      ? cleanBench
+      : params.performances
+          .filter((p) => !effectiveStarterSet.has(p.playerId))
+          .map((p) => p.playerId);
+
+  const activePlayerIds: string[] = [];
+  const absentStarterIds: string[] = [];
+  const autoSubbedInIds: string[] = [];
+  const usedBenchIds = new Set<string>();
+  const substitutions: AutoSubstitutionRecord[] = [];
+  const replacedByMap: Record<string, AutoSubstitutionRecord> = {};
+  const replacedForMap: Record<string, AutoSubstitutionRecord> = {};
+
+  for (const starterId of effectiveStarters) {
+    const starterPerf = perfById.get(starterId);
+    if (didPerformancePlay(starterPerf as MatchPerformance | undefined)) {
+      activePlayerIds.push(starterId);
+      continue;
+    }
+
+    absentStarterIds.push(starterId);
+    const starterRole = getRole(starterId);
+    const starterGroup = getRoleGroup(starterRole);
+
+    // 1. Prefer first unused bench player of the EXACT same role who played
+    let replacementId = effectiveBench.find((bid) => {
+      if (usedBenchIds.has(bid)) return false;
+      if (!didPerformancePlay(perfById.get(bid) as MatchPerformance | undefined)) return false;
+      return getRole(bid) === starterRole;
+    });
+    let exactRoleMatch = Boolean(replacementId);
+
+    // 2. Fallback: first unused bench player in the same role group (e.g. LAT <-> UNI) who played
+    if (!replacementId) {
+      replacementId = effectiveBench.find((bid) => {
+        if (usedBenchIds.has(bid)) return false;
+        if (!didPerformancePlay(perfById.get(bid) as MatchPerformance | undefined)) return false;
+        return getRoleGroup(getRole(bid)) === starterGroup;
+      });
+      exactRoleMatch = false;
+    }
+
+    if (replacementId) {
+      usedBenchIds.add(replacementId);
+      autoSubbedInIds.push(replacementId);
+      activePlayerIds.push(replacementId);
+      const record: AutoSubstitutionRecord = {
+        outPlayerId: starterId,
+        outPlayerName: getName(starterId),
+        outRole: starterRole,
+        inPlayerId: replacementId,
+        inPlayerName: getName(replacementId),
+        inRole: getRole(replacementId),
+        exactRoleMatch,
+      };
+      substitutions.push(record);
+      replacedByMap[starterId] = record;
+      replacedForMap[replacementId] = record;
+    }
+  }
+
+  let totalPoints = 0;
+  let countedCount = 0;
+  for (const pid of activePlayerIds) {
+    const perf = perfById.get(pid);
+    if (perf && typeof perf.fantasyPoints === 'number') {
+      totalPoints += perf.fantasyPoints;
+      countedCount += 1;
+    }
+  }
+  const roundedTotal = Math.round(totalPoints * 100) / 100;
+  const averagePoints = countedCount > 0 ? Math.round((roundedTotal / countedCount) * 100) / 100 : 0;
+
+  return {
+    activePlayerIds,
+    absentStarterIds,
+    autoSubbedInIds,
+    substitutions,
+    replacedByMap,
+    replacedForMap,
+    totalPoints: roundedTotal,
+    averagePoints,
+    countedCount,
+  };
+}
 
 export const DATA_SOURCE_LABELS: Record<LeagueDataSource, { label: string; description: string }> = {
   manual: {
@@ -102,15 +360,15 @@ export const FORMATION_TEMPLATES: Record<Exclude<FutsalFormation, 'custom'>, For
     label: '1-2-1 (Rombo)',
     description: 'Classico rombo Futsal con ultimo, due laterali larghi e pivot avanzato.',
     slotLabels: ['POR', 'ULT', 'LAT SX', 'LAT DX', 'PIV'],
-    slotX: [50, 50, 19, 81, 50],
-    slotY: [88, 67, 46, 46, 19],
+    slotX: [50, 50, 18, 82, 50],
+    slotY: [88, 67, 46, 46, 20],
   },
   '2-2': {
     key: '2-2',
     label: '2-2 (Quadrato)',
     description: 'Due linee compatte per pressing alto e rotazioni rapide.',
     slotLabels: ['POR', 'ULT SX', 'ULT DX', 'PIV SX', 'PIV DX'],
-    slotX: [50, 28, 72, 28, 72],
+    slotX: [50, 27, 73, 27, 73],
     slotY: [88, 63, 63, 26, 26],
   },
   '3-1': {
@@ -118,8 +376,8 @@ export const FORMATION_TEMPLATES: Record<Exclude<FutsalFormation, 'custom'>, For
     label: '3-1 (Linea a tre)',
     description: 'Grande solidità difensiva con ultimo, due laterali e pivot puro.',
     slotLabels: ['POR', 'LAT SX', 'ULT', 'LAT DX', 'PIV'],
-    slotX: [50, 18, 50, 82, 50],
-    slotY: [88, 58, 66, 58, 22],
+    slotX: [50, 17, 50, 83, 50],
+    slotY: [88, 53, 65, 53, 22],
   },
   '1-1-2': {
     key: '1-1-2',
@@ -127,25 +385,102 @@ export const FORMATION_TEMPLATES: Record<Exclude<FutsalFormation, 'custom'>, For
     description: 'Ultimo basso, universale in regia e doppia punta alta.',
     slotLabels: ['POR', 'ULT', 'UNI', 'PIV SX', 'PIV DX'],
     slotX: [50, 50, 50, 28, 72],
-    slotY: [88, 69, 46, 21, 21],
+    slotY: [88, 68, 45, 22, 22],
   },
   '2-1-1': {
     key: '2-1-1',
     label: '2-1-1 (Asimmetrico)',
     description: 'Doppia copertura arretrata, trequartista mobile e pivot di riferimento.',
     slotLabels: ['POR', 'ULT SX', 'ULT DX', 'UNI', 'PIV'],
-    slotX: [50, 28, 72, 50, 50],
-    slotY: [88, 65, 65, 42, 18],
+    slotX: [50, 27, 73, 50, 50],
+    slotY: [88, 65, 65, 42, 19],
   },
   '4-0': {
     key: '4-0',
     label: '4-0 (Movimento)',
     description: 'Tutti i quattro di movimento sulla stessa linea: ammette fino a 4 laterali o universali.',
     slotLabels: ['POR', 'LAT 1', 'LAT 2', 'LAT 3', 'LAT 4'],
-    slotX: [50, 16, 38, 62, 84],
-    slotY: [88, 48, 54, 54, 48],
+    slotX: [50, 15, 38, 62, 85],
+    slotY: [88, 47, 54, 54, 47],
   },
 };
+
+const MATCH_HALF_COORDS: Record<
+  Exclude<FutsalFormation, 'custom'>,
+  Array<[number, number]>
+> = {
+  '1-2-1': [
+    [50, 9.5],
+    [50, 21.5],
+    [20, 31.5],
+    [80, 31.5],
+    [50, 41],
+  ],
+  '2-2': [
+    [50, 9.5],
+    [28, 24],
+    [72, 24],
+    [28, 39.5],
+    [72, 39.5],
+  ],
+  '3-1': [
+    [50, 9.5],
+    [19, 28.5],
+    [50, 21],
+    [81, 28.5],
+    [50, 40.5],
+  ],
+  '1-1-2': [
+    [50, 9.5],
+    [50, 21],
+    [50, 31],
+    [28, 41],
+    [72, 41],
+  ],
+  '2-1-1': [
+    [50, 9.5],
+    [28, 22],
+    [72, 22],
+    [50, 32],
+    [50, 41.5],
+  ],
+  '4-0': [
+    [50, 9.5],
+    [16, 30.5],
+    [38.5, 24],
+    [61.5, 24],
+    [84, 30.5],
+  ],
+};
+
+export function getMatchHalfPitchCoords(
+  formation: FutsalFormation,
+  slotIndex: number,
+  customSlotX: number[] | undefined,
+  customSlotY: number[] | undefined,
+  isHome: boolean,
+): { x: number; y: number } {
+  let homeX: number;
+  let homeY: number;
+
+  if (formation !== 'custom') {
+    const preset = MATCH_HALF_COORDS[formation][slotIndex] ?? [50, 28];
+    homeX = preset[0];
+    homeY = preset[1];
+  } else {
+    const rx = customSlotX && customSlotX.length === 5 ? customSlotX[slotIndex] : 50;
+    const ry = customSlotY && customSlotY.length === 5 ? customSlotY[slotIndex] : 50;
+    homeX = Math.max(15, Math.min(85, rx ?? 50));
+    const normY = Math.max(14, Math.min(92, ry ?? 50));
+    const ratioFromOwnGoal = (92 - normY) / 78;
+    homeY = 9.5 + ratioFromOwnGoal * 32.5;
+  }
+
+  return {
+    x: isHome ? homeX : 100 - homeX,
+    y: isHome ? homeY : 100 - homeY,
+  };
+}
 
 export function getFormationSlotAllowedRoles(
   formation: FutsalFormation,
@@ -162,6 +497,16 @@ export function getFormationSlotAllowedRoles(
   return [FutsalRole.ULT, FutsalRole.LAT, FutsalRole.PIV, FutsalRole.UNI];
 }
 
+function getSlotPrimaryRole(formation: Exclude<FutsalFormation, 'custom'>, slotIndex: number): FutsalRole {
+  if (slotIndex === 0) return FutsalRole.POR;
+  const label = (FORMATION_TEMPLATES[formation].slotLabels[slotIndex] || '').toUpperCase();
+  if (label.startsWith('ULT')) return FutsalRole.ULT;
+  if (label.startsWith('LAT')) return FutsalRole.LAT;
+  if (label.startsWith('PIV')) return FutsalRole.PIV;
+  if (label.startsWith('UNI')) return FutsalRole.UNI;
+  return FutsalRole.UNI;
+}
+
 export function canPlayerFillSlot(
   player: Pick<Player, 'role' | 'secondaryRole'>,
   formation: FutsalFormation,
@@ -174,6 +519,81 @@ export function canPlayerFillSlot(
     return true;
   }
   return false;
+}
+
+/**
+ * Deterministically maps up to 5 starter IDs onto the 5 formation slots
+ * so goalkeepers stay in goal (slot 0), laterali on the wings, ultimo in defense,
+ * and pivot up front.
+ */
+export function alignStartersToFormation(
+  formation: FutsalFormation,
+  rawStarterIds: string[],
+  players: Array<Pick<Player, 'id' | 'role' | 'secondaryRole'>>,
+): string[] {
+  if (formation === 'custom') {
+    const out = rawStarterIds.slice(0, 5);
+    while (out.length < 5) out.push('');
+    return out;
+  }
+
+  const seen = new Set<string>();
+  const uniqueIds: string[] = [];
+  for (const id of rawStarterIds) {
+    if (id && !seen.has(id) && uniqueIds.length < 5) {
+      seen.add(id);
+      uniqueIds.push(id);
+    }
+  }
+
+  const playerById = new Map(players.map((p) => [p.id, p]));
+  const result: string[] = ['', '', '', '', ''];
+  const assigned = new Set<string>();
+
+  // Pass 1: exact primary role match (POR -> slot 0, ULT -> ULT, LAT -> LAT, PIV -> PIV, UNI -> UNI)
+  for (let slot = 0; slot < 5; slot += 1) {
+    const targetRole = getSlotPrimaryRole(formation, slot);
+    const matchId = uniqueIds.find((id) => {
+      if (assigned.has(id)) return false;
+      const p = playerById.get(id);
+      return p?.role === targetRole;
+    });
+    if (matchId) {
+      result[slot] = matchId;
+      assigned.add(matchId);
+    }
+  }
+
+  // Pass 2: compatible role / secondaryRole match (never put a POR in an outfield slot)
+  for (let slot = 0; slot < 5; slot += 1) {
+    if (result[slot]) continue;
+    const matchId = uniqueIds.find((id) => {
+      if (assigned.has(id)) return false;
+      const p = playerById.get(id);
+      if (!p) return false;
+      if (slot !== 0 && p.role === FutsalRole.POR) return false;
+      return canPlayerFillSlot(p, formation, slot);
+    });
+    if (matchId) {
+      result[slot] = matchId;
+      assigned.add(matchId);
+    }
+  }
+
+  // Pass 3: remaining players into empty outfield slots first (never push outfielder into GK if an outfield slot is free)
+  const outfieldOrder = [1, 2, 3, 4, 0];
+  for (const id of uniqueIds) {
+    if (assigned.has(id)) continue;
+    const p = playerById.get(id);
+    const preferredOrder = p?.role === FutsalRole.POR ? [0, 1, 2, 3, 4] : outfieldOrder;
+    const freeSlot = preferredOrder.find((s) => !result[s]);
+    if (freeSlot !== undefined) {
+      result[freeSlot] = id;
+      assigned.add(id);
+    }
+  }
+
+  return result;
 }
 
 export interface ScoringRules {

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Crown } from 'lucide-react';
 import {
   FUTSAL_ROLE_COLORS,
+  FUTSAL_ROLE_LABELS,
   FutsalRole,
   isSafeHttpUrl,
   isValidHex,
@@ -32,17 +33,10 @@ interface PlayerCardProps {
   previewCrop?: PortraitCropOptions;
   previewNaturalSize?: { width: number; height: number } | null;
   showCropGuide?: boolean;
+  showOverall?: boolean;
   onPreviewCropChange?: (next: PortraitCropOptions) => void;
   onClick?: () => void;
 }
-
-const ROLE_SHORT_BADGE: Record<FutsalRole, string> = {
-  [FutsalRole.POR]: 'P',
-  [FutsalRole.ULT]: 'U',
-  [FutsalRole.LAT]: 'L',
-  [FutsalRole.PIV]: 'PV',
-  [FutsalRole.UNI]: 'UN',
-};
 
 export function PlayerCard({
   firstName,
@@ -60,6 +54,7 @@ export function PlayerCard({
   previewCrop,
   previewNaturalSize,
   showCropGuide = false,
+  showOverall = false,
   onPreviewCropChange,
   onClick,
 }: PlayerCardProps) {
@@ -158,6 +153,10 @@ export function PlayerCard({
   const shieldPath =
     'M 100 6 Q 124 6 138 14 L 188 26 Q 194 28 194 34 L 194 222 Q 194 234 182 241 L 106 274 Q 100 277 94 274 L 18 241 Q 6 234 6 222 L 6 34 Q 6 28 12 26 L 62 14 Q 76 6 100 6 Z';
 
+  const shirtLabel =
+    showOverall && value !== undefined ? `#${shirtNumber} · ${value}cr` : `#${shirtNumber}`;
+  const shirtPillW = Math.max(46, Math.round(shirtLabel.length * 6.8 + 18));
+
   const Wrapper = onClick ? 'button' : 'div';
 
   return (
@@ -168,7 +167,7 @@ export function PlayerCard({
         onClick
           ? 'cursor-pointer hover:-translate-y-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-2xl'
           : ''
-      } ${isMd ? 'w-[228px] h-[314px]' : 'w-full max-w-[196px] aspect-[200/280] mx-auto'}`}
+      } ${isMd ? 'w-[228px] aspect-[200/280]' : 'w-full max-w-[196px] aspect-[200/280] mx-auto'}`}
     >
       {/* Collectible SVG Shield Base + Sunburst + Top Notch + Bottom Role Arc */}
       <svg
@@ -201,7 +200,7 @@ export function PlayerCard({
           <rect x="0" y="0" width="200" height="280" fill={`url(#shield-bg-${uid})`} />
 
           {/* Sunburst comic rays radiating from behind portrait */}
-          <g transform="translate(100, 114)" fill="#FFFFFF" fillOpacity="0.06">
+          <g transform="translate(100, 104)" fill="#FFFFFF" fillOpacity="0.06">
             {Array.from({ length: 12 }).map((_, i) => {
               const a = (i * 30 * Math.PI) / 180;
               const a2 = ((i * 30 + 13) * Math.PI) / 180;
@@ -213,33 +212,85 @@ export function PlayerCard({
             })}
           </g>
 
-          <circle cx="100" cy="112" r="76" fill={`url(#face-glow-${uid})`} />
+          <circle cx="100" cy="102" r="76" fill={`url(#face-glow-${uid})`} />
 
           {/* Top arched crest tab */}
-          <path d="M 66 0 Q 100 38 134 0 Z" fill="#0A193A" stroke={accent} strokeWidth="2" />
+          <path d="M 64 0 Q 100 44 136 0 Z" fill="#0A193A" stroke={accent} strokeWidth="2" />
+          <text
+            x="100"
+            y="14.5"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#FFFFFF"
+            fillOpacity="0.95"
+            fontSize="10.5"
+            fontWeight="800"
+            letterSpacing="0.08em"
+            className="font-display"
+          >
+            F5
+          </text>
 
-          {/* Bottom curved role badge */}
-          <path d="M 14 240 Q 100 218 186 240 L 186 280 L 14 280 Z" fill={roleColor} />
+          {/* Bottom curved role badge — lowered to keep surname inside the blue shield */}
+          <path d="M 10 244 Q 100 232 190 244 L 190 280 L 10 280 Z" fill={roleColor} />
           <path
-            d="M 14 240 Q 100 218 186 240"
+            d="M 10 244 Q 100 232 190 244"
             fill="none"
             stroke="#FFFFFF"
-            strokeOpacity="0.35"
+            strokeOpacity="0.38"
             strokeWidth="2"
           />
+          <text
+            x="100"
+            y="251.5"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#FFFFFF"
+            fontSize="10.2"
+            fontWeight="800"
+            letterSpacing="0.02em"
+            className="font-display"
+            style={{ filter: 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.45))' }}
+          >
+            {FUTSAL_ROLE_LABELS[role]}
+          </text>
 
           <line x1="16" y1="36" x2="16" y2="232" stroke={accent} strokeOpacity="0.35" strokeWidth="1.5" />
           <line x1="184" y1="36" x2="184" y2="232" stroke={accent} strokeOpacity="0.35" strokeWidth="1.5" />
         </g>
 
         <path d={shieldPath} fill="none" stroke={`url(#border-grad-${uid})`} strokeWidth="4.5" />
+
+        {/* Shirt number pill — centered horizontally & vertically under the face medallion */}
+        <g style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.45))' }}>
+          <rect
+            x={100 - shirtPillW / 2}
+            y="164"
+            width={shirtPillW}
+            height="19"
+            rx="9.5"
+            fill={accent}
+            stroke="#FFFFFF"
+            strokeOpacity="0.55"
+            strokeWidth="1.2"
+          />
+          <text
+            x="100"
+            y="173.5"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#FFFFFF"
+            fontSize="10"
+            fontWeight="800"
+            className="font-mono"
+          >
+            {shirtLabel}
+          </text>
+        </g>
       </svg>
 
       {/* Overlay Content inside the Shield */}
       <div className="absolute inset-0 flex flex-col items-center pointer-events-none">
-        <div className="mt-[4%] font-display font-extrabold text-[10px] tracking-wider text-white/90">
-          F5
-        </div>
 
         {/* Top-left Team Crest */}
         <div className="absolute top-[11%] left-[8.5%]">
@@ -261,17 +312,19 @@ export function PlayerCard({
           )}
         </div>
 
-        {/* Top-right OVR badge */}
-        <div className="absolute top-[11%] right-[8.5%] px-2 py-1 rounded-md bg-white text-[#07122A] shadow-md text-center leading-none">
-          <div className="font-mono text-[7px] font-bold uppercase tracking-wider text-slate-500">OVR</div>
-          <div className="font-display font-black text-sm tabular-nums leading-tight">{overall}</div>
-        </div>
+        {/* Top-right OVR badge (optional, hidden by default for pure market rules) */}
+        {showOverall && (
+          <div className="absolute top-[11%] right-[8.5%] px-2 py-1 rounded-md bg-white text-[#07122A] shadow-md text-center leading-none">
+            <div className="font-mono text-[7px] font-bold uppercase tracking-wider text-slate-500">OVR</div>
+            <div className="font-display font-black text-sm tabular-nums leading-tight">{overall}</div>
+          </div>
+        )}
 
         {/* Central Portrait / Caricature Bust Frame */}
-        <div className="absolute inset-x-0 top-[20%] flex flex-col items-center justify-center">
+        <div className="absolute inset-x-0 top-[18%] flex flex-col items-center justify-center">
           {showStarCrown && (
             <Crown
-              className="w-5 h-5 text-amber-300 fill-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.75)] -mb-1.5 z-10 -rotate-6 anim-float"
+              className="w-5 h-5 text-amber-300 fill-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.75)] absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 -rotate-6 anim-float"
               aria-hidden="true"
             />
           )}
@@ -283,9 +336,9 @@ export function PlayerCard({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className={`relative rounded-full overflow-hidden flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.55)] border-[3px] bg-[#08132B] ${
-              isMd ? 'w-[114px] h-[114px]' : 'w-[54%] aspect-square'
-            } ${canDragCrop ? 'pointer-events-auto cursor-grab active:cursor-grabbing touch-none' : ''}`}
+            className={`relative w-[52%] aspect-square rounded-full overflow-hidden flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.55)] border-[3px] bg-[#08132B] ${
+              canDragCrop ? 'pointer-events-auto cursor-grab active:cursor-grabbing touch-none' : ''
+            }`}
             style={{
               borderColor: '#FFFFFF',
               boxShadow: `0 0 0 3px ${accent}, 0 12px 24px rgba(0,0,0,0.6)`,
@@ -351,44 +404,17 @@ export function PlayerCard({
             )}
           </div>
 
-          <div
-            className={`-mt-2.5 h-3.5 rounded-full border border-white/40 flex items-center justify-center px-2.5 z-10 shadow-md ${
-              isMd ? 'min-w-[54px]' : 'min-w-[44px]'
-            }`}
-            style={{ backgroundColor: accent }}
-          >
-            <span className="font-mono font-bold text-[9px] text-white leading-none tabular-nums">
-              #{shirtNumber}
-              {value !== undefined ? ` · ${value}cr` : ''}
-            </span>
-          </div>
         </div>
 
-        {/* Stacked Name — cleanly anchored right above bottom role badge */}
-        <div className="absolute bottom-[13%] left-1/2 -translate-x-1/2 w-[82%] text-center leading-tight">
+        {/* Surname only — centered comfortably inside the blue shield between #shirt pill and bottom role arc */}
+        <div className="absolute top-[68%] bottom-[16.5%] inset-x-0 flex items-center justify-center px-[10%] text-center">
           <div
-            className={`font-display font-semibold text-white/90 truncate drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${
-              isMd ? 'text-[11px]' : 'text-[9px]'
+            className={`w-full font-display font-black text-white uppercase tracking-tight truncate drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] ${
+              isMd ? 'text-[16.5px] leading-none' : 'text-[13px] leading-none'
             }`}
           >
-            {firstName || 'Nome'}
+            {lastName || firstName || 'Giocatore'}
           </div>
-          <div
-            className={`font-display font-black text-white uppercase tracking-tight truncate drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] ${
-              isMd ? 'text-[15px] leading-tight' : 'text-[12px] leading-tight'
-            }`}
-          >
-            {lastName || 'Giocatore'}
-          </div>
-        </div>
-
-        {/* Bottom Curved Role Badge */}
-        <div className="absolute bottom-[3.2%] left-1/2 -translate-x-1/2 flex items-center gap-1 font-display font-black text-white tracking-wide drop-shadow-sm whitespace-nowrap">
-          <span className={isMd ? 'text-xs' : 'text-[10px]'}>{ROLE_SHORT_BADGE[role]}</span>
-          <span className="text-[9px] font-mono opacity-90">
-            {role}
-            {secondaryRole ? `/${secondaryRole}` : ''}
-          </span>
         </div>
       </div>
     </Wrapper>

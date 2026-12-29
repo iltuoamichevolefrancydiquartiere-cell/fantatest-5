@@ -63,10 +63,7 @@ export function TeamJersey({
     : 10;
 
   const isVeryLight = getLuminance(primary) > 0.85;
-  const isLightBody = getLuminance(primary) > 0.62;
   const outlineColor = isVeryLight ? 'rgba(100, 116, 139, 0.55)' : 'rgba(6, 20, 52, 0.36)';
-  const chestTextColor = isLightBody ? '#0B2A5B' : '#FFFFFF';
-  const chestTextStroke = isLightBody ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.32)';
   const numberStroke = getLuminance(numberColor) > 0.75 ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.45)';
 
   // Realistic 3D athletic slim-fit silhouette (viewBox 0 0 140 140)
@@ -89,12 +86,6 @@ export function TeamJersey({
   // Collar trim & inner neck depth
   const collarTrimColor = kit.collar === 'vneck' || kit.collar === 'polo' ? secondary : accent;
   const cuffTrimColor = kit.pattern === 'dragon' || kit.pattern === 'gradient' ? secondary : accent;
-
-  const shortLabel = clubLabel
-    .trim()
-    .toUpperCase()
-    .replace(/[^A-Z0-9\s]/g, '')
-    .slice(0, 10);
 
   // Sharp modern lightning/shard graphic inspired by pro geometric jerseys
   const renderDynamicShardGraphic = () => (
@@ -462,65 +453,15 @@ export function TeamJersey({
                   preserveAspectRatio="xMidYMid slice"
                 />
               )}
-
-              {/* Centered bold chest club wordmark */}
-              {size !== 'xs' && (
-                shortLabel ? (
-                  <g>
-                    <text
-                      x="70"
-                      y="69"
-                      textAnchor="middle"
-                      fill={chestTextColor}
-                      fontSize={shortLabel.length > 7 ? '9.2' : '11.4'}
-                      fontWeight="900"
-                      letterSpacing="0.04em"
-                      fontStyle="italic"
-                      fontFamily="var(--font-display), system-ui, sans-serif"
-                      style={{ paintOrder: 'stroke', stroke: chestTextStroke, strokeWidth: '1.2px' }}
-                    >
-                      {shortLabel}
-                    </text>
-                  </g>
-                ) : (
-                  <text
-                    x="70"
-                    y="75"
-                    textAnchor="middle"
-                    fill={numberColor}
-                    fontSize="24"
-                    fontWeight="900"
-                    fontFamily="var(--font-display), system-ui, sans-serif"
-                    style={{ paintOrder: 'stroke', stroke: numberStroke, strokeWidth: '2px' }}
-                  >
-                    {displayNum}
-                  </text>
-                )
-              )}
             </g>
           )}
 
           {/* === BACK DETAILS === */}
           {view === 'back' && (
             <g>
-              {shortLabel && size !== 'xs' && (
-                <text
-                  x="70"
-                  y="45"
-                  textAnchor="middle"
-                  fill={numberColor}
-                  fontSize={shortLabel.length > 7 ? '9' : '11'}
-                  fontWeight="900"
-                  letterSpacing="0.06em"
-                  fontFamily="var(--font-display), system-ui, sans-serif"
-                  style={{ paintOrder: 'stroke', stroke: numberStroke, strokeWidth: '1.8px' }}
-                >
-                  {shortLabel}
-                </text>
-              )}
               <text
                 x="70"
-                y="93"
+                y="84"
                 textAnchor="middle"
                 fill={numberColor}
                 fontSize="41"

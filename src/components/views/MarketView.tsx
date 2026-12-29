@@ -20,11 +20,15 @@ import {
 import {
   Auction,
   AuctionBid,
+  checkTeamRoleLimit,
   formatTimestamp,
   FUTSAL_ROLE_COLORS,
   FutsalRole,
+  getRoleGroupCounts,
   League,
   Player,
+  ROLE_GROUP_LIMITS,
+  ROLE_GROUP_ORDER,
   Team,
   Transfer,
 } from '../../types/futsal';
@@ -196,7 +200,10 @@ export function MarketView({
   }, [openAuctions, roleFilter, searchQuery]);
 
   const freeAgentsAll = useMemo(
-    () => players.filter((p) => p.teamId === '').sort((a, b) => b.overall - a.overall),
+    () =>
+      players
+        .filter((p) => p.teamId === '')
+        .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'it')),
     [players],
   );
 
@@ -233,7 +240,7 @@ export function MarketView({
         }
         return true;
       })
-      .sort((a, b) => b.value - a.value);
+      .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`, 'it'));
   }, [players, roleFilter, searchQuery]);
 
   const playerMap = useMemo(() => {
@@ -319,7 +326,7 @@ export function MarketView({
     setAuctionSearch('');
     const chosen = preselectedPlayer ?? freeAgentsAll.find((p) => !openAuctionPlayerIds.has(p.id));
     setAuctionPlayerId(chosen?.id ?? '');
-    setAuctionBasePrice(chosen ? Math.max(1, chosen.value) : 1);
+    setAuctionBasePrice(1);
     setAuctionMinIncrement(1);
     setAuctionDuration(15);
     setAuctionNote('');
@@ -400,10 +407,26 @@ export function MarketView({
         (auction.highestBidderTeamId === team.id ? auction.currentBid : 0),
     );
 
+    const teamRoster = players.filter((p) => p.teamId === team.id);
+    const roleCheck = checkTeamRoleLimit(teamRoster, auction.playerRole);
+    if (!roleCheck.allowed) {
+      setError(`${team.name}: ${roleCheck.message}`);
+      return;
+    }
+
     setBusyAuctionId(auction.id);
     setError('');
     try {
-      const res = await placeAuctionBid(league.id, user.uid, auction.id, team, raw, otherCommitted);
+      const res = await placeAuctionBid(
+        league.id,
+        user.uid,
+        auction.id,
+        team,
+        raw,
+        otherCommitted,
+        teamRoster,
+        auction.playerRole,
+      );
       const nextMin = Math.round((res.nextBid + auction.minIncrement) * 100) / 100;
       setBidAmounts((prev) => ({ ...prev, [auction.id]: String(nextMin) }));
       showToast(
@@ -485,7 +508,7 @@ export function MarketView({
     setSelectedPlayer(p);
     setActionMode('buy');
     setTargetTeamId(myTeams[0]?.id ?? '');
-    setPrice(p.value);
+    setPrice(1);
     setNote('Assegnazione diretta dal mercato');
     setError('');
   };
@@ -493,7 +516,7 @@ export function MarketView({
   const openSell = (p: Player) => {
     setSelectedPlayer(p);
     setActionMode('sell');
-    setPrice(p.value);
+    setPrice(1);
     setNote('Cessione sul mercato');
     setError('');
   };
@@ -503,7 +526,7 @@ export function MarketView({
     setSelectedPlayer(p);
     setActionMode('transfer');
     setTargetTeamId(others[0]?.id ?? '');
-    setPrice(p.value);
+    setPrice(1);
     setNote('Trasferimento tra squadre');
     setError('');
   };
@@ -517,7 +540,8 @@ export function MarketView({
       if (actionMode === 'buy') {
         const toTeam = teams.find((t) => t.id === targetTeamId);
         if (!toTeam) throw new Error('Seleziona una squadra acquirente.');
-        await executeMarketBuy(league.id, user.uid, selectedPlayer, toTeam, price, note, league.benchSize);
+        const toRoster = players.filter((p) => p.teamId === toTeam.id);
+        await executeMarketBuy(league.id, user.uid, selectedPlayer, toTeam, price, note, league.benchSize, toRoster);
         showToast(`${selectedPlayer.firstName} ${selectedPlayer.lastName} assegnato a ${toTeam.name}.`);
       } else if (actionMode === 'sell') {
         const fromTeam = teams.find((t) => t.id === selectedPlayer.teamId);
@@ -528,7 +552,8 @@ export function MarketView({
         const fromTeam = teams.find((t) => t.id === selectedPlayer.teamId);
         const toTeam = teams.find((t) => t.id === targetTeamId);
         if (!fromTeam || !toTeam) throw new Error('Seleziona squadre valide per il trasferimento.');
-        await executeMarketTransfer(league.id, user.uid, selectedPlayer, fromTeam, toTeam, price, note, league.benchSize);
+        const toRoster = players.filter((p) => p.teamId === toTeam.id);
+        await executeMarketTransfer(league.id, user.uid, selectedPlayer, fromTeam, toTeam, price, note, league.benchSize, toRoster);
         showToast(`${selectedPlayer.firstName} ${selectedPlayer.lastName} trasferito a ${toTeam.name}.`);
       }
       setActionMode(null);
@@ -578,6 +603,7 @@ export function MarketView({
           {teams.slice(0, 8).map((t) => {
             const committed = committedCreditsByTeam[t.id] ?? 0;
             const available = Math.max(0, Math.round((t.credits - committed) * 100) / 100);
+            const tCounts = getRoleGroupCounts(players.filter((p) => p.teamId === t.id));
             return (
               <div
                 key={t.id}
@@ -590,7 +616,7 @@ export function MarketView({
                   label={t.shortName}
                   size="sm"
                 />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="text-xs font-semibold text-[#0B2F6B] truncate">{t.name}</div>
                   <div className="flex items-baseline gap-1.5 flex-wrap">
                     <span className="font-mono text-sm font-bold text-[#0EA5E9] tabular-nums">
@@ -601,6 +627,24 @@ export function MarketView({
                         ({available} lib.)
                       </span>
                     )}
+                  </div>
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {ROLE_GROUP_ORDER.map((gk) => {
+                      const cfg = ROLE_GROUP_LIMITS[gk];
+                      const cur = tCounts[gk];
+                      return (
+                        <span
+                          key={gk}
+                          className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-bold tabular-nums border ${
+                            cur >= cfg.max
+                              ? 'bg-amber-50 border-amber-300 text-amber-800'
+                              : 'bg-[#F4F9FF] border-sky-200 text-[#4A6797]'
+                          }`}
+                        >
+                          {cfg.shortLabel} {cur}/{cfg.max}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
@@ -796,10 +840,7 @@ export function MarketView({
                             >
                               {auction.playerRole}
                             </span>
-                            <span className="font-mono font-semibold text-[#0B3B8C]">
-                              OVR {auction.playerOverall}
-                            </span>
-                            <span className="truncate">· {auction.playerClub || 'Svincolato'}</span>
+                            <span className="truncate">{auction.playerClub || 'Svincolato'}</span>
                           </div>
                         </div>
                       </div>
@@ -1248,14 +1289,11 @@ export function MarketView({
                           >
                             {p.role}
                           </span>{' '}
-                          · OVR {p.overall} · {p.clubName}
+                          · {p.clubName || 'Svincolato'}
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="font-mono font-bold text-sm text-[#0B3B8C] tabular-nums mr-1">
-                        {p.value} cr
-                      </span>
                       {inAuction ? (
                         <button
                           type="button"
@@ -1333,7 +1371,7 @@ export function MarketView({
                           >
                             {p.role}
                           </span>{' '}
-                          · {ownerTeam?.name ?? 'Squadra'} · {p.value} cr
+                          · {ownerTeam?.name ?? 'Squadra'}
                         </div>
                       </div>
                     </div>
@@ -1448,10 +1486,8 @@ export function MarketView({
               required
               value={auctionPlayerId}
               onChange={(e) => {
-                const id = e.target.value;
-                setAuctionPlayerId(id);
-                const pl = players.find((p) => p.id === id);
-                if (pl) setAuctionBasePrice(Math.max(1, pl.value));
+                setAuctionPlayerId(e.target.value);
+                setAuctionBasePrice(1);
               }}
               className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
             >
@@ -1460,7 +1496,7 @@ export function MarketView({
               ) : (
                 auctionableFreeAgents.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.firstName} {p.lastName} · {p.role} · OVR {p.overall} ({p.value} cr)
+                    {p.firstName} {p.lastName} · {p.role} {p.clubName ? `· ${p.clubName}` : ''}
                   </option>
                 ))
               )}
@@ -1483,22 +1519,9 @@ export function MarketView({
                 className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
               />
               <div className="flex items-center gap-1.5 mt-1.5">
-                <button
-                  type="button"
-                  onClick={() => setAuctionBasePrice(1)}
-                  className="px-2 py-0.5 rounded bg-[#EEF6FF] border border-sky-200 text-[10px] font-semibold text-[#0B3B8C] cursor-pointer"
-                >
-                  Asta da 1 cr
-                </button>
-                {selectedModalPlayer && (
-                  <button
-                    type="button"
-                    onClick={() => setAuctionBasePrice(Math.max(1, selectedModalPlayer.value))}
-                    className="px-2 py-0.5 rounded bg-[#EEF6FF] border border-sky-200 text-[10px] font-semibold text-[#0B3B8C] cursor-pointer"
-                  >
-                    Valore ({selectedModalPlayer.value} cr)
-                  </button>
-                )}
+                <span className="px-2 py-0.5 rounded bg-[#EEF6FF] border border-sky-200 text-[10px] font-semibold text-[#0B3B8C]">
+                  Tutte le aste partono da 1 cr
+                </span>
               </div>
             </div>
 

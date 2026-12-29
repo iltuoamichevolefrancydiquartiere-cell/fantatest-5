@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import stadiumHeroImg from '../../assets/images/futsal_stadium_hero_1798549324948.jpg';
 import type { User as FirebaseUser } from 'firebase/auth';
 import {
   ArrowRight,
@@ -24,12 +25,15 @@ import {
   Users,
 } from 'lucide-react';
 import {
+  alignStartersToFormation,
   AppView,
+  canPlayerFillSlot,
   computeStandings,
   FORMATION_TEMPLATES,
   FutsalFormation,
   FUTSAL_ROLE_COLORS,
   GENERATED_IMAGES,
+  getFormationSlotAllowedRoles,
   isCustomLeague,
   League,
   LeagueMember,
@@ -131,10 +135,14 @@ export function DashboardView({
     if (!activeTeam) return;
     const baseFormation: FutsalFormation = activeTeam.formation || '1-2-1';
     const tpl = baseFormation === 'custom' ? FORMATION_TEMPLATES['1-2-1'] : FORMATION_TEMPLATES[baseFormation];
-    const starters = [...(activeTeam.starterIds || [])];
-    while (starters.length < 5) starters.push('');
+    const teamRoster = players.filter((p) => p.teamId === activeTeam.id);
+    const starters = alignStartersToFormation(
+      baseFormation,
+      activeTeam.starterIds || [],
+      teamRoster,
+    );
     setDraftFormation(baseFormation);
-    setDraftStarterIds(starters.slice(0, 5));
+    setDraftStarterIds(starters);
     setDraftSlotX(activeTeam.slotX?.length === 5 ? [...activeTeam.slotX] : [...tpl.slotX]);
     setDraftSlotY(activeTeam.slotY?.length === 5 ? [...activeTeam.slotY] : [...tpl.slotY]);
     setDraftCaptainId(activeTeam.captainId || '');
@@ -343,15 +351,16 @@ export function DashboardView({
 
   const heroParticles = useMemo(
     () =>
-      Array.from({ length: 12 }, (_, idx) => ({
-        id: idx,
-        left: `${8 + ((idx * 17) % 84)}%`,
-        top: `${22 + ((idx * 23) % 58)}%`,
-        size: idx % 3 === 0 ? 5 : 3,
-        delay: `${(idx * 0.42).toFixed(2)}s`,
-        dur: `${3.4 + (idx % 4) * 0.85}s`,
-        dx: `${((idx * 19) % 28) - 14}px`,
-      })),
+      [
+        { id: 0, left: '24%', top: '26%', size: 4, delay: '0.0s', dur: '4.4s', dx: '6px' },
+        { id: 1, left: '80%', top: '30%', size: 5, delay: '0.7s', dur: '5.0s', dx: '-6px' },
+        { id: 2, left: '6%', top: '63%', size: 6, delay: '1.2s', dur: '4.8s', dx: '5px' },
+        { id: 3, left: '31%', top: '74%', size: 3.5, delay: '1.8s', dur: '4.2s', dx: '-4px' },
+        { id: 4, left: '64%', top: '66%', size: 4, delay: '0.4s', dur: '4.6s', dx: '5px' },
+        { id: 5, left: '75%', top: '62%', size: 5, delay: '1.5s', dur: '5.2s', dx: '-5px' },
+        { id: 6, left: '15%', top: '44%', size: 3, delay: '2.1s', dur: '4.5s', dx: '4px' },
+        { id: 7, left: '87%', top: '49%', size: 3.5, delay: '0.9s', dur: '4.9s', dx: '-4px' },
+      ],
     [],
   );
 
@@ -389,11 +398,23 @@ export function DashboardView({
     setDraftFormation(f);
     setDraftSlotX([...tpl.slotX]);
     setDraftSlotY([...tpl.slotY]);
+    setDraftStarterIds((prev) => alignStartersToFormation(f, prev, squadPlayers));
     setLineupMsg(null);
   };
 
   const handleAssignPlayerToSlot = (slotIdx: number, playerId: string) => {
     if (!canEditLineup) return;
+    if (playerId && draftFormation !== 'custom') {
+      const playerObj = squadPlayers.find((p) => p.id === playerId);
+      if (playerObj && !canPlayerFillSlot(playerObj, draftFormation, slotIdx)) {
+        const allowed = getFormationSlotAllowedRoles(draftFormation, slotIdx) ?? [];
+        setLineupMsg({
+          type: 'err',
+          text: `In ${draftFormation}, lo slot ${FORMATION_TEMPLATES[draftFormation].slotLabels[slotIdx]} richiede ${allowed.join(' / ')} (${playerObj.lastName} è ${playerObj.role}).`,
+        });
+        return;
+      }
+    }
     setDraftStarterIds((prev) => {
       const next = [...prev];
       const existingIdx = next.findIndex((id, i) => i !== slotIdx && id === playerId && playerId !== '');
@@ -689,7 +710,7 @@ export function DashboardView({
                               {p.firstName} {p.lastName}
                             </div>
                             <div className="text-[10px] font-mono text-[#5574A6]">
-                              {p.role} · #{p.shirtNumber} · OVR {p.overall}
+                              {p.role} · #{p.shirtNumber}
                             </div>
                           </div>
                         </button>
@@ -757,18 +778,21 @@ export function DashboardView({
           MOBILE & TABLET LAYOUT (lg:hidden ONLY) — Screenshot-inspired hero
          =================================================================== */}
       <div className="lg:hidden">
-        {/* Curved Blue Hero Spotlight */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-[#1256C9] via-[#0E4AB3] to-[#082452] pt-2 pb-16 px-4 text-white">
-          {/* Animated sweeping stadium light beams & floating bokeh particles */}
+        {/* Curved Blue Hero Spotlight — indoor futsal stadium backdrop with layered curved bowl */}
+        <section className="relative overflow-hidden bg-gradient-to-b from-[#0367DA] via-[#0B53C3] to-[#082452] pt-2 pb-16 px-4 text-white">
+          {/* Indoor futsal stadium arena photo + vibrant royal-blue atmospheric tint */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -top-10 left-[14%] w-24 h-80 bg-gradient-to-b from-white/35 via-sky-200/18 to-transparent blur-sm origin-top anim-beam-left" />
-            <div className="absolute -top-10 right-[14%] w-24 h-80 bg-gradient-to-b from-sky-200/35 via-white/16 to-transparent blur-sm origin-top anim-beam-right" />
-            <div className="absolute top-12 left-1/2 -translate-x-1/2 w-60 h-60 rounded-full bg-sky-300/25 blur-3xl anim-orb-a" />
-            <div className="absolute top-20 left-1/3 w-40 h-40 rounded-full bg-indigo-400/20 blur-3xl anim-orb-b" />
+            <img
+              src={stadiumHeroImg}
+              alt=""
+              className="w-full h-full object-cover object-center scale-[1.03] opacity-90"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0367DA]/55 via-[#0B53C3]/35 to-[#082452]/75" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_46%,rgba(56,189,248,0.22),transparent_62%)]" />
             {heroParticles.map((pt) => (
               <span
                 key={pt.id}
-                className="absolute rounded-full bg-white/80 anim-particle"
+                className="absolute rounded-full bg-white/70 anim-particle"
                 style={
                   {
                     left: pt.left,
@@ -835,15 +859,13 @@ export function DashboardView({
                 />
               </button>
 
-              <div className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-sky-200/90">
+              <div className="mt-2 flex items-center justify-center">
                 <img
-                  src={GENERATED_IMAGES.emblem}
-                  alt="LEGHE FANTAFUTSAL™"
-                  referrerPolicy="no-referrer"
-                  className="w-5 h-5 rounded object-cover bg-[#082452] border border-white/25"
+                  src="/assets/fantafutsal-logo-white.png"
+                  alt="FANTAFUTSAL®™"
+                  className="h-7 sm:h-8 w-auto object-contain select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+                  draggable={false}
                 />
-                <span>LEGHE</span>
-                <span className="font-extrabold text-white">FANTAFUTSAL™</span>
               </div>
             </div>
           ) : (
@@ -868,14 +890,24 @@ export function DashboardView({
             </div>
           )}
 
-          {/* Curved bottom arch */}
+          {/* Double-layered curved amphitheater bowl bottom */}
           <svg
-            viewBox="0 0 400 40"
+            viewBox="0 0 400 120"
             preserveAspectRatio="none"
             aria-hidden="true"
-            className="absolute bottom-0 inset-x-0 w-full h-9 text-[#082452]"
+            className="pointer-events-none absolute bottom-0 inset-x-0 w-full h-[112px] sm:h-[132px]"
           >
-            <path d="M0 10 Q200 46 400 10 L400 40 L0 40 Z" fill="currentColor" />
+            {/* Outer mid-navy sweeping ribbon */}
+            <path
+              d="M0 16 Q200 118 400 16 L400 120 L0 120 Z"
+              fill="#173B85"
+              fillOpacity="0.92"
+            />
+            {/* Inner deep-navy foreground curve blending seamlessly into stats band */}
+            <path
+              d="M0 54 Q200 124 400 54 L400 120 L0 120 Z"
+              fill="#082452"
+            />
           </svg>
         </section>
 
@@ -911,22 +943,20 @@ export function DashboardView({
             </div>
           )}
 
-          {/* Admin-only quick button to customize Bonus & Malus */}
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => onNavigate('scoring')}
-              className="w-full flex items-center justify-between gap-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-[#082452] px-4 py-2.5 shadow-md active:scale-[0.99] transition-all cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <SlidersHorizontal className="w-4 h-4 shrink-0" />
-                <span className="font-display font-extrabold text-xs tracking-tight truncate">
-                  Bonus e Malus personalizzati
-                </span>
+          {/* Quick button to view/customize Bonus & Malus */}
+          <button
+            type="button"
+            onClick={() => onNavigate('scoring')}
+            className="w-full flex items-center justify-between gap-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-[#082452] px-4 py-2.5 shadow-md active:scale-[0.99] transition-all cursor-pointer"
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <SlidersHorizontal className="w-4 h-4 shrink-0" />
+              <span className="font-display font-extrabold text-xs tracking-tight truncate">
+                {isAdmin ? 'Bonus e Malus personalizzati' : 'Bonus e Malus'}
               </span>
-              <ChevronRight className="w-4 h-4 shrink-0" />
-            </button>
-          )}
+            </span>
+            <ChevronRight className="w-4 h-4 shrink-0" />
+          </button>
 
           {/* Cycling Real-Data Ticker Pill (matches video ticker animation) */}
           {(() => {
@@ -1476,16 +1506,14 @@ export function DashboardView({
                       </button>
                     );
                   })}
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('scoring')}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 border border-amber-400 text-xs font-extrabold text-[#082452] shadow-2xs transition-all hover:-translate-y-0.5 cursor-pointer"
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5" />
-                      <span>Bonus e Malus</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('scoring')}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-300 hover:bg-amber-400 border border-amber-400 text-xs font-extrabold text-[#082452] shadow-2xs transition-all hover:-translate-y-0.5 cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Bonus e Malus</span>
+                  </button>
                 </div>
 
                 {activeTeam && (

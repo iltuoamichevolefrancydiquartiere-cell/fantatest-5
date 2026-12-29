@@ -283,7 +283,7 @@ export function PressRoomView({
                       {p.stats.assists} ast
                     </div>
                     <div className="text-[10px] font-mono text-[#5574A6]">
-                      OVR {p.overall}
+                      {p.role}
                     </div>
                   </div>
                 </div>
