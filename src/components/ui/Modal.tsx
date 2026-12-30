@@ -44,7 +44,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children }:
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-[#082452]/60 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-[#020816]/72 backdrop-blur-sm overflow-y-auto anim-backdrop-in"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -53,23 +53,23 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', children }:
       }}
     >
       <div
-        className={`relative z-10 w-full ${SIZE_CLASSES[size]} bg-white border border-sky-200 rounded-xl shadow-2xl my-auto max-h-[calc(100vh-2rem)] flex flex-col`}
+        className={`relative z-10 w-full ${SIZE_CLASSES[size]} bg-[#0C1A33] border border-sky-400/20 rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.55)] my-auto max-h-[calc(100vh-2rem)] flex flex-col anim-pop-in`}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-sky-100 shrink-0">
+        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 py-4 border-b border-sky-400/14 shrink-0">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold font-display text-[#0B2F6B] truncate">{title}</h2>
-            {subtitle && <p className="text-xs text-[#5574A6] mt-0.5 truncate">{subtitle}</p>}
+            <h2 className="text-lg font-bold font-display text-white truncate">{title}</h2>
+            {subtitle && <p className="text-xs text-[#9FB4D1] mt-0.5 truncate">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Chiudi"
-            className="w-9 h-9 flex items-center justify-center rounded-lg text-[#5574A6] hover:text-[#0B2F6B] hover:bg-sky-50 transition-colors shrink-0 cursor-pointer"
+            className="min-w-[40px] min-h-[40px] -mr-1.5 flex items-center justify-center rounded-xl text-[#9FB4D1] hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="px-6 py-5 overflow-y-auto flex-1 text-[#0B2A5B]">{children}</div>
+        <div className="px-5 sm:px-6 py-5 overflow-y-auto flex-1 text-[#EEF4FC]">{children}</div>
       </div>
     </div>,
     document.body,

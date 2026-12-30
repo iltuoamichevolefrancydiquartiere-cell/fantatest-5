@@ -63,6 +63,7 @@
         "mode": { "type": "string", "enum": ["standard", "custom"] },
         "dataSource": { "type": "string", "enum": ["manual", "external", "import"] },
         "customSettings": { "type": "object" },
+        "advancedConfig": { "type": "object" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -80,9 +81,10 @@
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "role": { "type": "string", "enum": ["admin", "manager"] },
+        "role": { "type": "string", "enum": ["president", "admin", "manager"] },
         "inviteCode": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9\\-]+$" },
         "teamId": { "type": "string", "maxLength": 128 },
+        "permissions": { "type": "object" },
         "joinedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["uid", "displayName", "role", "inviteCode", "teamId", "joinedAt"]
@@ -110,6 +112,9 @@
         "coCoachUids": { "type": "array" },
         "slotX": { "type": "array" },
         "slotY": { "type": "array" },
+        "kit": { "type": "object" },
+        "faabCredits": { "type": "number" },
+        "keeperPlayerIds": { "type": "array" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -200,6 +205,10 @@
         "mvpPlayerId": { "type": "string", "maxLength": 128 },
         "mvpPlayerName": { "type": "string", "maxLength": 110 },
         "isDerby": { "type": "boolean" },
+        "competitionId": { "type": "string", "maxLength": 128 },
+        "stageLabel": { "type": "string", "maxLength": 60 },
+        "postponed": { "type": "boolean" },
+        "postponedReason": { "type": "string", "maxLength": 200 },
         "notes": { "type": "string", "maxLength": 300 },
         "playedAt": { "type": "string", "maxLength": 40 },
         "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -258,7 +267,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "minute": { "type": "integer" },
         "half": { "type": "integer" },
-        "type": { "type": "string", "enum": ["goal", "save", "yellow", "red", "sub", "own_goal", "penalty_saved", "injury"] },
+        "type": { "type": "string", "enum": ["goal", "assist", "save", "yellow", "red", "sub", "own_goal", "penalty_saved", "penalty", "free_kick", "injury"] },
         "teamId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "playerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "playerName": { "type": "string", "minLength": 1, "maxLength": 110 },
@@ -433,6 +442,31 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "leagueId", "roundId", "playerId", "playerName", "playerRole", "playerClub", "playerOverall", "outcome", "winnerTeamId", "winnerTeamName", "winningAmount", "wasTie", "tieResolution", "totalOffers", "note", "createdAt"]
+    },
+    "BugReport": {
+      "title": "BugReport",
+      "description": "Segnalazione di bug o anomalia inviata dagli utenti (zero PII email).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["ui", "formazione", "mercato", "partite", "statistiche", "altro"] },
+        "severity": { "type": "string", "enum": ["bassa", "media", "alta", "critica"] },
+        "status": { "type": "string", "enum": ["aperto", "in_corso", "risolto", "chiuso"] },
+        "pageContext": { "type": "string", "maxLength": 120 },
+        "deviceInfo": { "type": "string", "maxLength": 200 },
+        "creatorNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "reporterUid", "reporterName", "title", "description",
+        "category", "severity", "status", "pageContext", "deviceInfo",
+        "creatorNote", "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -511,6 +545,54 @@
     "/leagues/{leagueId}/sealedRounds/{roundId}/results/{playerId}": {
       "schema": { "$ref": "#/entities/SealedResult" },
       "description": "Risultati ufficiali dopo la chiusura delle buste."
+    },
+    "/leagues/{leagueId}/trades/{tradeId}": {
+      "schema": { "type": "object" },
+      "description": "Proposte di scambio, controproposte e storico trattative del Trade Center."
+    },
+    "/leagues/{leagueId}/tradeBlock/{playerId}": {
+      "schema": { "type": "object" },
+      "description": "Giocatori dichiarati scambiabili nel Trade Block."
+    },
+    "/leagues/{leagueId}/waivers/{claimId}": {
+      "schema": { "type": "object" },
+      "description": "Richieste Waivers sui giocatori svincolati."
+    },
+    "/leagues/{leagueId}/faabBids/{bidId}": {
+      "schema": { "type": "object" },
+      "description": "Offerte segrete FAAB sugli svincolati."
+    },
+    "/leagues/{leagueId}/competitions/{compId}": {
+      "schema": { "type": "object" },
+      "description": "Competizioni parallele: Playoff, Playout, Coppa, Supercoppa."
+    },
+    "/leagues/{leagueId}/seasons/{seasonId}": {
+      "schema": { "type": "object" },
+      "description": "Archivio delle stagioni precedenti e albo d'oro."
+    },
+    "/leagues/{leagueId}/auditLogs/{logId}": {
+      "schema": { "type": "object" },
+      "description": "Registro modifiche amministrative con snapshot per rollback."
+    },
+    "/leagues/{leagueId}/chatMessages/{msgId}": {
+      "schema": { "type": "object" },
+      "description": "Chat generale, bacheca e messaggi privati DM."
+    },
+    "/leagues/{leagueId}/polls/{pollId}": {
+      "schema": { "type": "object" },
+      "description": "Sondaggi e votazioni della lega."
+    },
+    "/leagues/{leagueId}/comments/{commentId}": {
+      "schema": { "type": "object" },
+      "description": "Commenti su partite e formazioni."
+    },
+    "/leagues/{leagueId}/smartNotifications/{notifId}": {
+      "schema": { "type": "object" },
+      "description": "Notifiche intelligenti multi-categoria della lega."
+    },
+    "/bugReports/{reportId}": {
+      "schema": { "$ref": "#/entities/BugReport" },
+      "description": "Segnalazioni bug inviate dagli utenti e gestite dal creatore dell'app."
     }
   }
 }

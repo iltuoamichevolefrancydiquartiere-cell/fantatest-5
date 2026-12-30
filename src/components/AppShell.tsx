@@ -18,11 +18,18 @@ import {
   BarChart3,
   Newspaper,
   BellRing,
-  Trophy,
-  Home,
   Mail,
+  Bug,
+  ChevronsUpDown,
+  Radio,
+  MessageSquare,
+  Trophy,
+  Bot,
+  ShieldCheck,
+  Settings,
 } from 'lucide-react';
-import { AppView, GENERATED_IMAGES, isCustomLeague, League } from '../types/futsal';
+import { AppView, isCustomLeague, League } from '../types/futsal';
+import { SmartNotification } from '../types/advanced';
 import { TeamCrest } from './ui/TeamCrest';
 import { LeagueSwitcherModal } from './ui/LeagueSwitcherModal';
 import { useBrowserNotificationPermission } from '../hooks/useNotifications';
@@ -33,7 +40,9 @@ interface AppShellProps {
   activeLeague: League | null;
   activeView: AppView;
   isAdmin?: boolean;
+  isCreator?: boolean;
   injuredCount?: number;
+  smartNotifications?: SmartNotification[];
   onSelectView: (view: AppView) => void;
   onSelectLeague: (leagueId: string) => void;
   onSignOut: () => void;
@@ -41,32 +50,150 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: Array<{
+interface NavItem {
   id: AppView;
   label: string;
   icon: typeof LayoutDashboard;
+  group: 'principale' | 'competizione' | 'gestione';
   customOnly?: boolean;
   adminOnly?: boolean;
-}> = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'leagues', label: 'Leghe', icon: Shield },
-  { id: 'teams', label: 'Squadre', icon: Shirt },
-  { id: 'infirmary', label: 'Infermeria', icon: HeartPulse },
-  { id: 'players', label: 'Calciatori', icon: Users },
-  { id: 'market', label: 'Mercato', icon: ArrowLeftRight },
-  { id: 'sealed', label: 'Buste', icon: Mail },
-  { id: 'championship', label: 'Campionato', icon: Calendar },
-  { id: 'stats', label: 'Statistiche', icon: BarChart3 },
-  { id: 'pressroom', label: 'Sala stampa', icon: Newspaper, customOnly: true },
-  { id: 'scoring', label: 'Bonus e Malus', icon: SlidersHorizontal },
+  creatorOnly?: boolean;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'principale' },
+  { id: 'teams', label: 'Rose e Squadre', icon: Shirt, group: 'principale' },
+  { id: 'players', label: 'Calciatori', icon: Users, group: 'principale' },
+  { id: 'leagues', label: 'Leghe', icon: Shield, group: 'principale' },
+  { id: 'infirmary', label: 'Infermeria', icon: HeartPulse, group: 'principale' },
+  { id: 'market', label: 'Mercato', icon: ArrowLeftRight, group: 'competizione' },
+  { id: 'sealed', label: 'Buste Segrete', icon: Mail, group: 'competizione' },
+  { id: 'championship', label: 'Campionato', icon: Calendar, group: 'competizione' },
+  { id: 'livecenter', label: 'Live Center', icon: Radio, group: 'competizione' },
+  { id: 'stats', label: 'Statistiche', icon: BarChart3, group: 'competizione' },
+  { id: 'hof', label: 'Hall of Fame', icon: Trophy, group: 'competizione' },
+  { id: 'social', label: 'Social & Chat', icon: MessageSquare, group: 'competizione' },
+  { id: 'assistant', label: 'Assistente AI', icon: Bot, group: 'competizione' },
+  { id: 'pressroom', label: 'Sala stampa', icon: Newspaper, group: 'competizione', customOnly: true },
+  { id: 'scoring', label: 'Bonus e Malus', icon: SlidersHorizontal, group: 'gestione' },
+  { id: 'admin', label: 'Centro Admin', icon: ShieldCheck, group: 'gestione', adminOnly: true },
+  { id: 'settings', label: 'Preferenze', icon: Settings, group: 'gestione' },
+  { id: 'bugs', label: 'Segnala Bug', icon: Bug, group: 'gestione' },
 ];
 
-const MOBILE_BOTTOM_NAV: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard }> = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'teams', label: 'Squadre', icon: Shirt },
-  { id: 'infirmary', label: 'Infermeria', icon: HeartPulse },
-  { id: 'market', label: 'Mercato', icon: ArrowLeftRight },
-  { id: 'championship', label: 'Calendario', icon: Calendar },
+const NAV_GROUPS: Array<{ key: NavItem['group']; label: string }> = [
+  { key: 'principale', label: 'La tua lega' },
+  { key: 'competizione', label: 'Competizione' },
+  { key: 'gestione', label: 'Impostazioni' },
+];
+
+type DockIconProps = { active?: boolean; className?: string };
+
+function DockArenaIcon({ active, className = 'w-5 h-5' }: DockIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="2.5"
+        y="4.5"
+        width="19"
+        height="15"
+        rx="4"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.2 : 0}
+        stroke="currentColor"
+        strokeWidth="1.9"
+      />
+      <line x1="12" y1="4.8" x2="12" y2="19.2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="2.7" stroke="currentColor" strokeWidth="1.6" fill={active ? 'currentColor' : 'none'} />
+      <path d="M2.8 9.2h2.2a2.2 2.2 0 0 1 0 5.6H2.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M21.2 9.2H19a2.2 2.2 0 0 0 0 5.6h2.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DockJerseyIcon({ active, className = 'w-5 h-5' }: DockIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M8.4 3.6h7.2l2.1 2 3.3 2.5-2.1 3.6-2.4-1.3v9.2a1.4 1.4 0 0 1-1.4 1.4H8.9a1.4 1.4 0 0 1-1.4-1.4v-9.2l-2.4 1.3-2.1-3.6 3.3-2.5 2.1-2Z"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.2 : 0}
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinejoin="round"
+      />
+      <path d="M9.6 3.8a2.4 2.4 0 0 0 4.8 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M12 10.5v5.5m0-5.5-1.5 1.2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function DockMedicalIcon({ active, className = 'w-5 h-5' }: DockIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 2.8 4.8 5.9v5.4c0 4.8 3 8.9 7.2 10.2 4.2-1.3 7.2-5.4 7.2-10.2V5.9L12 2.8Z"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.2 : 0}
+        stroke="currentColor"
+        strokeWidth="1.85"
+        strokeLinejoin="round"
+      />
+      <path d="M7.6 12h2l1.2-2.6 2 5 1.3-2.4h2.3" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function DockMarketIcon({ active, className = 'w-5 h-5' }: DockIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 2.6 19.8 7v10L12 21.4 4.2 17V7L12 2.6Z"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.2 : 0}
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M8.5 9.8h7l-1.9-1.9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M15.5 14.2h-7l1.9 1.9" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function DockCalendarIcon({ active, className = 'w-5 h-5' }: DockIconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <rect
+        x="3.2"
+        y="5.2"
+        width="17.6"
+        height="15.4"
+        rx="3.4"
+        fill={active ? 'currentColor' : 'none'}
+        fillOpacity={active ? 0.2 : 0}
+        stroke="currentColor"
+        strokeWidth="1.85"
+      />
+      <path d="M8 3.2v3.6M16 3.2v3.6M3.5 9.8h17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="8.8" cy="14" r="1.2" fill="currentColor" />
+      <circle cx="12" cy="14" r="1.2" fill="currentColor" />
+      <circle cx="15.2" cy="14" r="1.2" fill="currentColor" />
+      <path d="M8.8 17.2h6.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const MOBILE_BOTTOM_NAV: Array<{
+  id: AppView;
+  label: string;
+  renderIcon: (active: boolean) => React.ReactNode;
+}> = [
+  { id: 'dashboard', label: 'Arena', renderIcon: (a) => <DockArenaIcon active={a} className="w-[21px] h-[21px]" /> },
+  { id: 'teams', label: 'Rosa', renderIcon: (a) => <DockJerseyIcon active={a} className="w-[21px] h-[21px]" /> },
+  { id: 'infirmary', label: 'Infermeria', renderIcon: (a) => <DockMedicalIcon active={a} className="w-[21px] h-[21px]" /> },
+  { id: 'market', label: 'Mercato', renderIcon: (a) => <DockMarketIcon active={a} className="w-[21px] h-[21px]" /> },
+  { id: 'championship', label: 'Lega', renderIcon: (a) => <DockCalendarIcon active={a} className="w-[21px] h-[21px]" /> },
 ];
 
 const VIEW_TITLES: Record<AppView, string> = {
@@ -78,9 +205,16 @@ const VIEW_TITLES: Record<AppView, string> = {
   market: 'Mercato Crediti',
   sealed: 'Buste Segrete',
   championship: 'Campionato e Risultati',
+  livecenter: 'Live Center',
   stats: 'Statistiche',
+  hof: 'Hall of Fame',
+  social: 'Social & Chat',
+  assistant: 'Assistente AI',
   pressroom: 'Sala stampa',
   scoring: 'Regolamento e Punteggi',
+  admin: 'Centro Admin',
+  settings: 'Preferenze e Notifiche',
+  bugs: 'Segnalazione Bug',
 };
 
 export function AppShell({
@@ -89,7 +223,9 @@ export function AppShell({
   activeLeague,
   activeView,
   isAdmin = false,
+  isCreator = false,
   injuredCount = 0,
+  smartNotifications = [],
   onSelectView,
   onSelectLeague,
   onSignOut,
@@ -97,36 +233,39 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [desktopMenuOpen, setDesktopMenuOpen] = useState(false);
   const [desktopProfileOpen, setDesktopProfileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [leagueSwitcherOpen, setLeagueSwitcherOpen] = useState(false);
   const [clickedIcon, setClickedIcon] = useState<{ id: string; seq: number }>({ id: '', seq: 0 });
-  const desktopMenuRef = useRef<HTMLDivElement>(null);
   const desktopProfileRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
 
   const customMode = isCustomLeague(activeLeague);
   const { supported: pushSupported, permission: pushPermission, requestPermission } =
     useBrowserNotificationPermission();
 
   const visibleNavItems = NAV_ITEMS.filter(
-    (item) => (!item.customOnly || customMode) && (!item.adminOnly || isAdmin),
+    (item) =>
+      (!item.customOnly || customMode) &&
+      (!item.adminOnly || isAdmin) &&
+      (!item.creatorOnly || isCreator),
   );
 
   useEffect(() => {
-    if (!desktopMenuOpen && !desktopProfileOpen) return;
+    if (!desktopProfileOpen && !notifOpen) return;
     const onMouseDown = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (desktopMenuOpen && desktopMenuRef.current && !desktopMenuRef.current.contains(target)) {
-        setDesktopMenuOpen(false);
-      }
-      if (desktopProfileOpen && desktopProfileRef.current && !desktopProfileRef.current.contains(target)) {
+      if (desktopProfileRef.current && !desktopProfileRef.current.contains(target)) {
         setDesktopProfileOpen(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(target)) {
+        setNotifOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setDesktopMenuOpen(false);
         setDesktopProfileOpen(false);
+        setNotifOpen(false);
       }
     };
     document.addEventListener('mousedown', onMouseDown);
@@ -135,7 +274,7 @@ export function AppShell({
       document.removeEventListener('mousedown', onMouseDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [desktopMenuOpen, desktopProfileOpen]);
+  }, [desktopProfileOpen, notifOpen]);
 
   const triggerIconClick = (id: string) => {
     setClickedIcon((prev) => ({ id, seq: prev.seq + 1 }));
@@ -145,88 +284,63 @@ export function AppShell({
     triggerIconClick(view);
     onSelectView(view);
     setMobileMenuOpen(false);
-    setDesktopMenuOpen(false);
     setDesktopProfileOpen(false);
-  };
-
-  const handleStandingsShortcut = () => {
-    triggerIconClick('classifica-shortcut');
-    setDesktopMenuOpen(false);
-    setDesktopProfileOpen(false);
-    if (activeView === 'dashboard') {
-      const el = document.getElementById('classifica-desktop');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-    }
-    onSelectView('dashboard');
-    window.setTimeout(() => {
-      document.getElementById('classifica-desktop')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 120);
   };
 
   const userInitial = (user.displayName || user.email || 'U')[0].toUpperCase();
   const isDashboardWithLeague = activeView === 'dashboard' && Boolean(activeLeague);
 
   const sidebarContent = (
-    <div className="relative flex flex-col h-full sidebar-aurora border-r border-[#124FB5]/45 text-white overflow-hidden">
-      {/* Soft moving vertical sheen across sidebar */}
-      <div
-        className="pointer-events-none absolute inset-x-0 h-44 bg-gradient-to-b from-transparent via-sky-300/20 to-transparent anim-sidebar-sheen"
-        aria-hidden="true"
-      />
-      {/* Brand */}
-      <div className="relative z-10 px-4 h-16 flex items-center justify-between border-b border-white/15 shrink-0">
+    <div className="flex flex-col h-full bg-[#071226] border-r border-sky-400/15 text-white">
+      {/* Brand Header */}
+      <div className="px-5 h-16 flex items-center justify-between border-b border-sky-400/12 shrink-0">
         <button
           type="button"
           onClick={() => handleNav('dashboard')}
-          className="flex items-center gap-2.5 cursor-pointer min-w-0"
+          className="flex items-center gap-2 cursor-pointer min-w-0 group"
+          aria-label="Vai alla Dashboard Fantafutsal"
         >
           <img
-            src={GENERATED_IMAGES.emblem}
-            alt="Leghe FF"
+            src="/assets/aistudio/Logo_sportivo_Fantafutsal_trasparente_0fe05991.png"
+            alt="Fantafutsal™"
             referrerPolicy="no-referrer"
-            className="w-9 h-9 rounded-lg object-cover bg-[#010A26] border border-sky-300/45 shadow-xs shrink-0"
+            className="h-7 w-auto object-contain select-none transition-opacity group-hover:opacity-90"
+            draggable={false}
           />
-          <span className="font-display font-extrabold text-[15px] tracking-tight text-white whitespace-nowrap leading-none">
-            Leghe <span className="text-sky-300">FF</span>
-          </span>
         </button>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Chiudi menu"
-          className="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg text-sky-200 hover:text-white hover:bg-white/10 cursor-pointer shrink-0"
+          className="lg:hidden min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg text-sky-200 hover:text-white hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      {/* League Switcher */}
-      <div className="px-4 py-4 border-b border-white/15 shrink-0">
-        <div className="text-[11px] font-medium text-sky-200/90 mb-2 px-0.5 flex items-center justify-between">
-          <span>Lega attiva</span>
+      {/* Active League Switcher */}
+      <div className="px-3.5 py-3.5 border-b border-sky-400/12 shrink-0">
+        <div className="flex items-center justify-between px-1 mb-2">
+          <span className="text-[11px] font-medium text-[#8EA7C8]">Lega attiva</span>
           {leagues.length > 0 && (
-            <span className="font-mono text-[10px] text-sky-200/80 tabular-nums">
+            <span className="font-mono text-[11px] text-[#7CC8FF] tabular-nums">
               {leagues.length} {leagues.length === 1 ? 'lega' : 'leghe'}
             </span>
           )}
         </div>
         {leagues.length > 0 && activeLeague ? (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
-                setDesktopMenuOpen(false);
                 setDesktopProfileOpen(false);
                 setLeagueSwitcherOpen(true);
               }}
               aria-haspopup="dialog"
               aria-expanded={leagueSwitcherOpen}
-              className="group flex-1 min-w-0 flex items-center gap-2.5 bg-white/12 hover:bg-white/20 border border-sky-300/35 hover:border-sky-200/70 rounded-xl px-2.5 py-2 text-left transition-all duration-200 cursor-pointer active:scale-[0.98]"
+              className="group flex-1 min-w-0 flex items-center gap-2.5 bg-[#0D1E3D] hover:bg-[#122952] border border-sky-400/18 hover:border-sky-400/40 rounded-xl px-2.5 py-2 text-left transition-all duration-150 cursor-pointer active:scale-[0.98]"
             >
-              <div className="shrink-0 rounded-lg overflow-hidden ring-1 ring-white/40">
+              <div className="shrink-0 rounded-lg overflow-hidden ring-1 ring-white/15">
                 <TeamCrest
                   crestKey={activeLeague.logoKey}
                   primaryColor={activeLeague.primaryColor}
@@ -236,25 +350,24 @@ export function AppShell({
                 />
               </div>
               <div className="min-w-0 flex-1 leading-tight">
-                <div className="text-xs font-bold text-white truncate">
+                <div className="text-[13px] font-semibold text-white truncate">
                   {activeLeague.name}
                 </div>
-                <div className="text-[10px] text-sky-200/85 truncate">
-                  Tocca per cambiare
+                <div className="text-[11px] text-[#8EA7C8] truncate font-mono">
+                  {activeLeague.inviteCode}
                 </div>
               </div>
-              <ChevronDown
-                className={`w-4 h-4 text-sky-200 shrink-0 transition-transform duration-200 ${
-                  leagueSwitcherOpen ? 'rotate-180' : 'group-hover:translate-y-0.5'
-                }`}
-              />
+              <ChevronsUpDown className="w-3.5 h-3.5 text-[#8EA7C8] group-hover:text-sky-300 shrink-0 transition-colors" />
             </button>
             <button
               type="button"
-              onClick={onOpenNewLeague}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenNewLeague();
+              }}
               title="Crea nuova lega"
               aria-label="Crea nuova lega"
-              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-sky-500 hover:bg-sky-400 text-white transition-colors cursor-pointer active:scale-95"
+              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-[#1256C9] hover:bg-[#1D63D8] text-white transition-colors cursor-pointer active:scale-95"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -262,8 +375,11 @@ export function AppShell({
         ) : (
           <button
             type="button"
-            onClick={onOpenNewLeague}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition-colors cursor-pointer"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenNewLeague();
+            }}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#1D63D8] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
           >
             <Plus className="w-4 h-4" />
             Crea prima lega
@@ -271,241 +387,179 @@ export function AppShell({
         )}
       </div>
 
-      {/* Navigation */}
-      <nav className="relative z-10 flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Menu principale">
-        {visibleNavItems.map((item, idx) => {
-          const Icon = item.icon;
-          const active = activeView === item.id;
-          const showBadge = item.id === 'infirmary' && injuredCount > 0;
-          const isClicked = clickedIcon.id === item.id;
+      {/* Grouped Navigation */}
+      <nav
+        className="flex-1 px-3 py-3 space-y-5 overflow-y-auto"
+        aria-label="Menu laterale"
+      >
+        {NAV_GROUPS.map((group) => {
+          const items = visibleNavItems.filter((item) => item.group === group.key);
+          if (items.length === 0) return null;
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleNav(item.id)}
-              style={{ animationDelay: `${idx * 35}ms` }}
-              className={`group w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer whitespace-nowrap icon-hover-bounce hover:translate-x-1 active:scale-[0.98] anim-slide-up ${
-                active
-                  ? 'bg-white text-[#0B3B8C] font-semibold shadow-[0_6px_16px_rgba(0,0,0,0.22)]'
-                  : 'text-sky-100/90 hover:text-white hover:bg-white/14'
-              }`}
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <span
-                  key={isClicked ? `ic-${clickedIcon.seq}` : 'ic-idle'}
-                  className={`inline-flex items-center justify-center ${
-                    isClicked ? 'anim-icon-click' : ''
-                  }`}
-                >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                      active
-                        ? 'text-[#0EA5E9]'
-                        : showBadge
-                        ? 'text-red-400 anim-heartbeat'
-                        : 'text-sky-300 group-hover:text-white'
-                    }`}
-                  />
-                </span>
-                <span>{item.label}</span>
-              </span>
-              {showBadge && (
-                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold flex items-center justify-center tabular-nums anim-pop-in">
-                  {injuredCount}
-                </span>
-              )}
-            </button>
+            <div key={group.key}>
+              <div className="px-3 mb-1.5 text-[11px] font-medium text-[#7B95B8]">
+                {group.label}
+              </div>
+              <div className="space-y-0.5">
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeView === item.id;
+                  const showBadge = item.id === 'infirmary' && injuredCount > 0;
+                  const isClicked = clickedIcon.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNav(item.id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`group relative w-full flex items-center justify-between gap-2 px-3 py-2.5 min-h-[42px] rounded-xl text-[13px] transition-all duration-150 cursor-pointer whitespace-nowrap active:scale-[0.99] ${
+                        active
+                          ? 'bg-[#123D8A]/90 text-white font-semibold shadow-sm'
+                          : 'text-[#B2C5DF] hover:text-white hover:bg-white/[0.06] font-medium'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span
+                          key={isClicked ? `ic-${clickedIcon.seq}` : 'ic-idle'}
+                          className={`inline-flex items-center justify-center ${
+                            isClicked ? 'anim-icon-click' : ''
+                          }`}
+                        >
+                          <Icon
+                            className={`w-[18px] h-[18px] shrink-0 transition-colors duration-150 ${
+                              active
+                                ? 'text-[#38BDF8]'
+                                : showBadge
+                                ? 'text-red-400'
+                                : 'text-[#7B95B8] group-hover:text-sky-300'
+                            }`}
+                          />
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {showBadge && (
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-md bg-red-500/90 text-white text-[11px] font-bold flex items-center justify-center tabular-nums">
+                          {injuredCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           );
         })}
       </nav>
 
       {/* Account Footer */}
-      <div className="p-4 border-t border-white/15 shrink-0">
-        <div className="flex items-center gap-3 mb-3">
+      <div className="p-3.5 border-t border-sky-400/12 shrink-0 space-y-2.5">
+        <div className="flex items-center gap-2.5 px-1">
           {user.photoURL ? (
             <img
               src={user.photoURL}
               alt={user.displayName || 'Utente'}
               referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-lg object-cover border border-sky-300/40 shrink-0"
+              className="w-9 h-9 rounded-lg object-cover border border-sky-300/30 shrink-0"
             />
           ) : (
-            <div className="w-9 h-9 rounded-lg bg-sky-500/30 border border-sky-300/40 flex items-center justify-center font-display font-bold text-sm text-white shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#123D8A] border border-sky-300/30 flex items-center justify-center font-display font-bold text-sm text-white shrink-0">
               {userInitial}
             </div>
           )}
-          <div className="min-w-0 flex-1">
-            <div className="text-sm font-semibold text-white truncate">
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="text-[13px] font-semibold text-white truncate">
               {user.displayName || 'Mister'}
             </div>
-            <div className="text-[11px] text-sky-200/80 truncate">
-              {user.email}
-            </div>
+            <div className="text-[11px] text-[#8EA7C8] truncate">{user.email}</div>
           </div>
         </div>
-        <div className="space-y-2">
+
+        {customMode && pushSupported && pushPermission !== 'granted' && (
           <button
             type="button"
-            onClick={onSignOut}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-white/20 text-xs font-medium text-sky-100/90 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              void requestPermission();
+            }}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[38px] rounded-xl bg-[#0D1E3D] hover:bg-[#132A54] border border-sky-400/20 text-xs font-medium text-sky-200 transition-colors cursor-pointer"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            Esci dall&apos;account
+            <BellRing className="w-3.5 h-3.5 text-[#38BDF8]" />
+            Attiva notifiche
           </button>
-        </div>
+        )}
+
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[38px] rounded-xl border border-white/12 text-xs font-medium text-[#B2C5DF] hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Esci dall&apos;account
+        </button>
       </div>
     </div>
   );
 
-  const secondaryMenuActive = !['dashboard', 'teams', 'championship'].includes(activeView);
-
   return (
-    <div className="min-h-screen bg-[#082452] lg:bg-transparent lg:desktop-canvas-bg text-[#0B2A5B] flex lg:block overflow-x-clip">
-      {/* Mobile Push-Slide Sidebar Drawer (always mounted for smooth open & close) */}
+    <div className="min-h-screen desktop-canvas-bg text-[#EEF4FC] flex overflow-x-clip">
+      {/* Desktop Fixed Sidebar (lg+) */}
+      <aside
+        aria-label="Navigazione principale desktop"
+        className="hidden lg:block fixed inset-y-0 left-0 z-40 w-[252px]"
+      >
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Push-Slide Sidebar Drawer (< lg) */}
       <aside
         aria-hidden={!mobileMenuOpen}
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] lg:hidden shadow-[12px_0_40px_rgba(4,16,38,0.55)] transition-transform duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] lg:hidden shadow-[14px_0_44px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileMenuOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none'
         }`}
       >
         {sidebarContent}
       </aside>
 
-      {/* Main Content Area — mobile push-slide wrapper; desktop centered web app shell */}
+      {/* Main Content Area */}
       <div
-        className={`relative flex-1 min-w-0 flex flex-col bg-[#EDF5FF] lg:bg-transparent lg:max-w-[1280px] lg:mx-auto lg:w-full lg:px-5 lg:pt-4 lg:pb-10 transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-left lg:transform-none lg:rounded-none lg:shadow-none ${
-          mobileMenuOpen
-            ? 'translate-x-[min(18rem,82vw)] scale-[0.985] rounded-l-3xl overflow-hidden shadow-[-10px_0_30px_rgba(4,16,38,0.45)]'
-            : ''
+        className={`relative flex-1 min-w-0 flex flex-col lg:pl-[252px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:transform-none ${
+          mobileMenuOpen ? 'translate-x-[min(18rem,82vw)] lg:translate-x-0' : ''
         }`}
       >
-        {/* Seamless single diagonal-striped blue hero backdrop on Desktop */}
-        <div
-          aria-hidden="true"
-          className={`hidden lg:block absolute top-4 inset-x-5 rounded-[26px] desktop-hero-stripes shadow-[0_14px_34px_rgba(11,59,140,0.2)] pointer-events-none transition-all duration-300 ${
-            isDashboardWithLeague ? 'h-[196px]' : 'h-[84px]'
-          }`}
-        />
-
         {/* Dimming tap-to-close overlay on mobile while drawer is open */}
         <div
           aria-hidden={!mobileMenuOpen}
           onClick={() => setMobileMenuOpen(false)}
-          className={`fixed inset-0 z-40 lg:hidden bg-[#04142E]/50 backdrop-blur-[1.5px] transition-opacity duration-300 ${
+          className={`fixed inset-0 z-40 lg:hidden bg-[#020816]/65 backdrop-blur-[2px] transition-opacity duration-200 ${
             mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         />
 
-        {/* MOBILE & TABLET TOP BAR (lg:hidden) */}
-        <header className="lg:hidden sticky top-0 z-30 bg-[#1256C9] text-white">
-          <div className="h-14 px-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Apri menu"
-                className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg text-white hover:bg-white/15 cursor-pointer"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
-              <img
-                src={GENERATED_IMAGES.emblem}
-                alt="Leghe FF"
-                referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-lg object-cover bg-[#010A26] border border-white/30 shrink-0"
-              />
-              <div className="min-w-0 leading-tight">
-                <div className="font-display font-bold text-[15px] text-white truncate">
-                  {activeLeague ? activeLeague.name : 'Leghe FF'}
-                </div>
-                <div className="text-[11px] text-sky-100/85 truncate">
-                  {VIEW_TITLES[activeView]}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => handleNav('infirmary')}
-                aria-label="Apri infermeria"
-                className="relative w-9 h-9 flex items-center justify-center rounded-full text-white hover:bg-white/15 cursor-pointer"
-              >
-                <Bell className="w-5 h-5" />
-                {injuredCount > 0 && (
-                  <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border border-[#1256C9] tabular-nums">
-                    {injuredCount}
-                  </span>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenNewLeague}
-                aria-label="Nuova lega"
-                className="w-9 h-9 flex items-center justify-center rounded-full text-white hover:bg-white/15 cursor-pointer"
-              >
-                <Plus className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          {leagues.length > 0 && activeLeague && (
-            <div className="px-4 pb-3">
-              <button
-                type="button"
-                onClick={() => setLeagueSwitcherOpen(true)}
-                aria-haspopup="dialog"
-                aria-expanded={leagueSwitcherOpen}
-                aria-label="Cambia lega"
-                className="group w-full flex items-center justify-between gap-2.5 bg-[#082452] hover:bg-[#0A2E66] text-white rounded-full pl-2 pr-3.5 py-1.5 border border-white/18 hover:border-sky-300/50 transition-all duration-200 cursor-pointer active:scale-[0.985] shadow-sm"
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <span className="shrink-0 rounded-full overflow-hidden ring-1 ring-white/40">
-                    <TeamCrest
-                      crestKey={activeLeague.logoKey}
-                      primaryColor={activeLeague.primaryColor}
-                      secondaryColor={activeLeague.secondaryColor}
-                      label={activeLeague.name}
-                      size="xs"
-                    />
-                  </span>
-                  <span className="text-sm font-semibold truncate">{activeLeague.name}</span>
-                </span>
-                <span className="flex items-center gap-1.5 shrink-0">
-                  {leagues.length > 1 && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-white/12 text-[10px] font-mono font-bold text-sky-200 tabular-nums">
-                      {leagues.length}
-                    </span>
-                  )}
-                  <ChevronDown
-                    className={`w-4 h-4 text-sky-200 transition-transform duration-200 ${
-                      leagueSwitcherOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </span>
-              </button>
-            </div>
-          )}
-        </header>
-
-        {/* DESKTOP FLOATING PILL NAVBAR INSIDE BLUE HERO BANNER (hidden lg:flex) */}
-        <header className="hidden lg:flex relative z-30 h-[84px] px-4 xl:px-6 items-center justify-between gap-3 xl:gap-4">
-          {/* Left Pill: League Switcher */}
-          <div className="relative min-w-0 shrink max-w-[220px] xl:max-w-[290px]">
-            {leagues.length > 0 && activeLeague ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setDesktopMenuOpen(false);
-                  setDesktopProfileOpen(false);
+        {/* MOBILE & TABLET COMPACT STICKY TOP BAR (lg:hidden, 56px height) */}
+        <header className="lg:hidden sticky top-0 z-30 h-14 bg-[#07142B]/95 backdrop-blur-md border-b border-sky-400/15 px-3 flex items-center justify-between gap-2 text-white">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Apri menu"
+              className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeLeague) {
                   setLeagueSwitcherOpen(true);
-                }}
-                aria-haspopup="dialog"
-                aria-expanded={leagueSwitcherOpen}
-                aria-label="Cambia lega"
-                className="group w-full flex items-center gap-2.5 bg-[#DCE9F9]/95 hover:bg-white transition-all duration-200 border border-white/60 hover:border-sky-300 rounded-full pl-2 pr-3.5 py-1.5 shadow-[0_6px_18px_rgba(4,20,46,0.16)] cursor-pointer text-left active:scale-[0.98]"
-              >
-                <span className="shrink-0 rounded-full overflow-hidden ring-2 ring-white/80 transition-transform duration-200 group-hover:scale-105">
+                } else {
+                  onOpenNewLeague();
+                }
+              }}
+              aria-label={activeLeague ? 'Cambia lega' : 'Crea lega'}
+              className="flex items-center gap-2 min-w-0 py-1 pr-2 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
+            >
+              {activeLeague ? (
+                <div className="shrink-0 rounded-lg overflow-hidden ring-1 ring-white/20">
                   <TeamCrest
                     crestKey={activeLeague.logoKey}
                     primaryColor={activeLeague.primaryColor}
@@ -513,264 +567,211 @@ export function AppShell({
                     label={activeLeague.name}
                     size="xs"
                   />
-                </span>
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block font-display font-extrabold text-[13px] text-[#0B3B8C] truncate">
-                    {activeLeague.name}
-                  </span>
-                  <span className="block text-[11px] font-medium text-[#4A6797] truncate">
-                    {leagues.length > 1 ? `${leagues.length} leghe · Cambia` : `Invito ${activeLeague.inviteCode}`}
-                  </span>
-                </span>
-                <ChevronDown
-                  className={`w-4 h-4 text-[#0B3B8C] shrink-0 transition-transform duration-200 ${
-                    leagueSwitcherOpen ? 'rotate-180' : 'group-hover:translate-y-0.5'
-                  }`}
-                />
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenNewLeague}
-                className="flex items-center gap-2.5 bg-[#DCE9F9]/95 hover:bg-white border border-white/60 rounded-full pl-2 pr-4 py-1.5 shadow-md text-[#0B3B8C] font-display font-bold text-xs cursor-pointer"
-              >
+                </div>
+              ) : (
                 <img
-                  src={GENERATED_IMAGES.emblem}
-                  alt="Leghe FF"
+                  src="/assets/aistudio/Logo_sportivo_Fantafutsal_trasparente_0fe05991.png"
+                  alt="Fantafutsal™"
                   referrerPolicy="no-referrer"
-                  className="w-7 h-7 rounded-full object-cover bg-[#010A26]"
+                  className="h-6 w-auto object-contain shrink-0"
                 />
-                <span>Crea prima lega</span>
-                <Plus className="w-3.5 h-3.5" />
-              </button>
+              )}
+              <div className="min-w-0 leading-tight">
+                <div className="flex items-center gap-1 font-display font-bold text-[14px] text-white truncate">
+                  <span className="truncate">{activeLeague ? activeLeague.name : 'Fantafutsal'}</span>
+                  {activeLeague && <ChevronDown className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
+                </div>
+                <div className="text-[11px] text-[#8EA7C8] truncate">{VIEW_TITLES[activeView]}</div>
+              </div>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleNav('infirmary')}
+              aria-label="Apri infermeria"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-sky-100 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            >
+              <Bell className="w-5 h-5" />
+              {injuredCount > 0 && (
+                <span className="absolute top-2 right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center border border-[#07142B] tabular-nums">
+                  {injuredCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onOpenNewLeague}
+              aria-label="Nuova lega"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-sky-100 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            >
+              <Plus className="w-5 h-5" />
+            </button>
+          </div>
+        </header>
+
+        {/* DESKTOP CLEAN STICKY TOP HEADER (hidden lg:flex) */}
+        <header className="hidden lg:flex sticky top-0 z-30 h-16 px-6 xl:px-8 items-center justify-between gap-6 bg-[#071226]/88 backdrop-blur-md border-b border-sky-400/14">
+          {/* Left: Title & Clean Unboxed Breadcrumb */}
+          <div className="flex items-center gap-3 min-w-0">
+            <h1 className="font-display font-bold text-[18px] text-white whitespace-nowrap">
+              {VIEW_TITLES[activeView]}
+            </h1>
+            {activeLeague && (
+              <div className="hidden xl:flex items-center gap-2 text-xs text-[#8EA7C8] min-w-0">
+                <span aria-hidden="true">·</span>
+                <span className="truncate max-w-[220px]">{activeLeague.name}</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono text-[#7CC8FF] whitespace-nowrap">
+                  {activeLeague.inviteCode}
+                </span>
+              </div>
             )}
           </div>
 
-          {/* Center Pill: Icon-above-label primary tabs + Menu dropdown */}
-          <nav
-            aria-label="Menu principale desktop"
-            className="flex items-center gap-1 bg-[#DCE9F9]/95 backdrop-blur-sm border border-white/60 rounded-full px-3 py-1.5 shadow-[0_6px_18px_rgba(4,20,46,0.16)]"
-          >
-            {[
-              { id: 'dashboard' as const, label: 'Dashboard', icon: Home, onClick: () => handleNav('dashboard'), active: activeView === 'dashboard' },
-              { id: 'teams' as const, label: 'Rose', icon: Shield, onClick: () => handleNav('teams'), active: activeView === 'teams' },
-              { id: 'championship' as const, label: 'Calendario', icon: Calendar, onClick: () => handleNav('championship'), active: activeView === 'championship' },
-              { id: 'classifica-shortcut', label: 'Classifica', icon: Trophy, onClick: handleStandingsShortcut, active: false },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isClicked = clickedIcon.id === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={tab.onClick}
-                  className={`flex flex-col items-center justify-center gap-0.5 px-3.5 py-1 rounded-full transition-all cursor-pointer min-w-[68px] ${
-                    tab.active
-                      ? 'bg-white text-[#0B3B8C] shadow-xs font-bold'
-                      : 'text-[#1E3A6E] hover:bg-white/65 hover:text-[#0B3B8C] font-medium'
-                  }`}
-                >
-                  <span
-                    key={isClicked ? `dnav-${clickedIcon.seq}` : 'dnav-idle'}
-                    className={isClicked ? 'anim-icon-click' : ''}
-                  >
-                    <Icon className={`w-4 h-4 ${tab.active ? 'text-[#1256C9]' : 'text-[#2D4A7C]'}`} />
-                  </span>
-                  <span className="text-[11px] leading-none whitespace-nowrap">{tab.label}</span>
-                </button>
-              );
-            })}
-
-            {/* Menu dropdown trigger */}
-            <div ref={desktopMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setDesktopMenuOpen((v) => !v);
-                  setDesktopProfileOpen(false);
-                }}
-                aria-expanded={desktopMenuOpen}
-                aria-haspopup="menu"
-                className={`flex flex-col items-center justify-center gap-0.5 px-3.5 py-1 rounded-full transition-all cursor-pointer min-w-[68px] ${
-                  desktopMenuOpen || secondaryMenuActive
-                    ? 'bg-white text-[#0B3B8C] shadow-xs font-bold'
-                    : 'text-[#1E3A6E] hover:bg-white/65 hover:text-[#0B3B8C] font-medium'
-                }`}
-              >
-                <Menu className="w-4 h-4" />
-                <span className="text-[11px] leading-none inline-flex items-center gap-0.5 whitespace-nowrap">
-                  Menu <ChevronDown className={`w-3 h-3 transition-transform ${desktopMenuOpen ? 'rotate-180' : ''}`} />
-                </span>
-              </button>
-
-              {desktopMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-sky-200 shadow-[0_20px_48px_rgba(8,36,82,0.24)] p-2 z-50 anim-pop-in"
-                >
-                  <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-[#5574A6]">
-                    Sezioni della lega
-                  </div>
-                  <div className="space-y-0.5">
-                    {visibleNavItems.map((item) => {
-                      const Icon = item.icon;
-                      const active = activeView === item.id;
-                      const showBadge = item.id === 'infirmary' && injuredCount > 0;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => handleNav(item.id)}
-                          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[#1256C9] text-white'
-                              : item.id === 'scoring'
-                              ? 'bg-amber-50 text-[#082452] hover:bg-amber-100'
-                              : 'text-[#0B2F6B] hover:bg-[#EDF5FF]'
-                          }`}
-                        >
-                          <span className="flex items-center gap-2.5 min-w-0">
-                            <Icon
-                              className={`w-4 h-4 shrink-0 ${
-                                active
-                                  ? 'text-white'
-                                  : item.id === 'scoring'
-                                  ? 'text-amber-600'
-                                  : showBadge
-                                  ? 'text-red-500'
-                                  : 'text-[#0EA5E9]'
-                              }`}
-                            />
-                            <span className="truncate">{item.label}</span>
-                          </span>
-                          {showBadge && (
-                            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
-                              {injuredCount}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="my-2 border-t border-sky-100" />
-                  <div className="space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDesktopMenuOpen(false);
-                        onOpenNewLeague();
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#1256C9] hover:bg-sky-50 cursor-pointer"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>Nuova lega</span>
-                    </button>
-                    {customMode && pushSupported && pushPermission !== 'granted' && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDesktopMenuOpen(false);
-                          void requestPermission();
-                        }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0B2F6B] hover:bg-sky-50 cursor-pointer"
-                      >
-                        <BellRing className="w-4 h-4 text-[#0EA5E9]" />
-                        <span>Attiva notifiche</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={onSignOut}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Esci dall&apos;account</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </nav>
-
-          {/* Right Pills: Bonus e Malus + Bell/Infermeria + User Avatar */}
+          {/* Right: Compact Action Controls */}
           <div className="flex items-center gap-2.5 shrink-0">
             {activeLeague && (
               <button
                 type="button"
                 onClick={() => handleNav('scoring')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap shadow-[0_6px_16px_rgba(4,20,46,0.16)] ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   activeView === 'scoring'
-                    ? 'bg-amber-400 border-amber-200 text-[#082452]'
-                    : 'bg-amber-300 hover:bg-amber-400 border-amber-200/80 text-[#082452]'
+                    ? 'bg-[#1256C9] border-sky-400/40 text-white'
+                    : 'bg-[#0D1E3D] hover:bg-[#132A54] border-sky-400/20 text-sky-100'
                 }`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>Bonus e Malus</span>
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => handleNav('infirmary')}
-              title={injuredCount > 0 ? `${injuredCount} giocatori in infermeria` : 'Infermeria'}
-              aria-label="Apri infermeria"
-              className="relative w-10 h-10 rounded-full bg-[#DCE9F9]/95 hover:bg-white border border-white/60 text-[#0B3B8C] flex items-center justify-center shadow-[0_6px_18px_rgba(4,20,46,0.16)] transition-colors cursor-pointer"
-            >
-              <Bell className={`w-4 h-4 ${injuredCount > 0 ? 'text-[#0B3B8C]' : ''}`} />
-              {injuredCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#0D58CF] tabular-nums">
-                  {injuredCount}
-                </span>
+            <div ref={notifRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setNotifOpen((v) => !v)}
+                title="Centro notifiche"
+                aria-label="Centro notifiche"
+                className="relative w-10 h-10 rounded-xl bg-[#0D1E3D] hover:bg-[#132A54] border border-sky-400/20 text-sky-100 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Bell className="w-4 h-4" />
+                {injuredCount + smartNotifications.length > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#071226] tabular-nums">
+                    {Math.min(99, injuredCount + smartNotifications.length)}
+                  </span>
+                )}
+              </button>
+              {notifOpen && (
+                <div className="absolute right-0 mt-2.5 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0C1A33] border border-sky-400/20 shadow-[0_18px_48px_rgba(0,0,0,0.48)] p-3 z-50 anim-pop-in space-y-2">
+                  <div className="flex items-center justify-between px-1 pb-2 border-b border-sky-400/12">
+                    <span className="text-xs font-bold text-white">Notifiche recenti</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotifOpen(false);
+                        handleNav('settings');
+                      }}
+                      className="text-[11px] font-semibold text-[#38BDF8] hover:underline cursor-pointer"
+                    >
+                      Gestisci
+                    </button>
+                  </div>
+                  {injuredCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNotifOpen(false);
+                        handleNav('infirmary');
+                      }}
+                      className="w-full text-left p-2.5 rounded-xl bg-red-500/15 border border-red-400/25 hover:bg-red-500/20 cursor-pointer"
+                    >
+                      <div className="text-xs font-bold text-red-200">
+                        {injuredCount} giocator{injuredCount === 1 ? 'e' : 'i'} in infermeria
+                      </div>
+                      <div className="text-[11px] text-red-100/80">Tocca per aprire il reparto medico</div>
+                    </button>
+                  )}
+                  <div className="max-h-64 overflow-y-auto space-y-1.5">
+                    {smartNotifications.length === 0 ? (
+                      <div className="text-[11px] text-[#8EA7C8] text-center py-4">
+                        Nessuna notifica recente per questa lega.
+                      </div>
+                    ) : (
+                      smartNotifications.slice(0, 10).map((sn) => (
+                        <button
+                          key={sn.id}
+                          type="button"
+                          onClick={() => {
+                            setNotifOpen(false);
+                            if (sn.targetView) {
+                              handleNav(sn.targetView as AppView);
+                            }
+                          }}
+                          className="w-full text-left p-2.5 rounded-xl bg-[#102140] hover:bg-[#17305C] border border-sky-400/12 cursor-pointer"
+                        >
+                          <div className="text-xs font-semibold text-white">{sn.title}</div>
+                          {sn.body && (
+                            <div className="text-[11px] text-[#9FB4D1] mt-0.5 line-clamp-2">{sn.body}</div>
+                          )}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
               )}
-            </button>
+            </div>
 
             <div ref={desktopProfileRef} className="relative">
               <button
                 type="button"
-                onClick={() => {
-                  setDesktopProfileOpen((v) => !v);
-                  setDesktopMenuOpen(false);
-                }}
+                onClick={() => setDesktopProfileOpen((v) => !v)}
                 aria-expanded={desktopProfileOpen}
                 aria-label="Menu account"
-                className="flex items-center gap-1.5 bg-[#DCE9F9]/95 hover:bg-white border border-white/60 rounded-full pl-2.5 pr-1.5 py-1 shadow-[0_6px_18px_rgba(4,20,46,0.16)] transition-colors cursor-pointer"
+                className="flex items-center gap-2 bg-[#0D1E3D] hover:bg-[#132A54] border border-sky-400/20 rounded-xl pl-2 pr-2.5 py-1.5 transition-colors cursor-pointer"
               >
-                <ChevronDown className="w-3.5 h-3.5 text-[#0B3B8C]" />
                 {user.photoURL ? (
                   <img
                     src={user.photoURL}
                     alt={user.displayName || 'Utente'}
                     referrerPolicy="no-referrer"
-                    className="w-7 h-7 rounded-full object-cover border border-white"
+                    className="w-7 h-7 rounded-lg object-cover border border-white/15"
                   />
                 ) : (
-                  <div className="w-7 h-7 rounded-full bg-[#1256C9] text-white font-display font-bold text-xs flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-lg bg-[#1256C9] text-white font-display font-bold text-xs flex items-center justify-center">
                     {userInitial}
                   </div>
                 )}
+                <span className="hidden xl:inline text-xs font-medium text-white max-w-[120px] truncate">
+                  {user.displayName?.split(' ')[0] || 'Mister'}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-[#8EA7C8] transition-transform duration-150 ${
+                    desktopProfileOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
 
               {desktopProfileOpen && (
-                <div className="absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-sky-200 shadow-[0_20px_48px_rgba(8,36,82,0.24)] p-3 z-50 anim-pop-in">
-                  <div className="flex items-center gap-3 pb-3 mb-2 border-b border-sky-100">
+                <div className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-[#0C1A33] border border-sky-400/20 shadow-[0_18px_48px_rgba(0,0,0,0.48)] p-3 z-50 anim-pop-in">
+                  <div className="flex items-center gap-3 pb-3 mb-2 border-b border-sky-400/12">
                     {user.photoURL ? (
                       <img
                         src={user.photoURL}
                         alt={user.displayName || 'Utente'}
                         referrerPolicy="no-referrer"
-                        className="w-9 h-9 rounded-full object-cover border border-sky-200 shrink-0"
+                        className="w-9 h-9 rounded-lg object-cover border border-sky-300/25 shrink-0"
                       />
                     ) : (
-                      <div className="w-9 h-9 rounded-full bg-[#1256C9] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-[#1256C9] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
                         {userInitial}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#0B2F6B] truncate">
+                      <div className="text-xs font-bold text-white truncate">
                         {user.displayName || 'Mister'}
                       </div>
-                      <div className="text-[11px] text-[#5574A6] truncate">{user.email}</div>
+                      <div className="text-[11px] text-[#8EA7C8] truncate">{user.email}</div>
                     </div>
                   </div>
                   <div className="space-y-1">
@@ -780,15 +781,36 @@ export function AppShell({
                         setDesktopProfileOpen(false);
                         onOpenNewLeague();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#1256C9] hover:bg-sky-50 cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-sky-200 hover:bg-white/[0.08] cursor-pointer transition-colors"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-4 h-4 text-[#38BDF8]" />
                       Nuova lega
                     </button>
                     <button
                       type="button"
+                      onClick={() => handleNav('leagues')}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-sky-100 hover:bg-white/[0.08] cursor-pointer transition-colors"
+                    >
+                      <Shield className="w-4 h-4 text-[#8EA7C8]" />
+                      Gestisci leghe
+                    </button>
+                    {customMode && pushSupported && pushPermission !== 'granted' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDesktopProfileOpen(false);
+                          void requestPermission();
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-sky-100 hover:bg-white/[0.08] cursor-pointer transition-colors"
+                      >
+                        <BellRing className="w-4 h-4 text-[#38BDF8]" />
+                        Attiva notifiche
+                      </button>
+                    )}
+                    <button
+                      type="button"
                       onClick={onSignOut}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-300 hover:bg-red-500/15 cursor-pointer transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
                       Esci dall&apos;account
@@ -800,84 +822,75 @@ export function AppShell({
           </div>
         </header>
 
-        {/* Desktop Breadcrumb Strip on NON-dashboard views */}
-        {!isDashboardWithLeague && (
-          <div className="hidden lg:flex items-center justify-between gap-4 px-2 pt-4 pb-3 relative z-10">
-            <div className="flex items-center gap-2.5 text-xs">
-              <button
-                type="button"
-                onClick={() => handleNav('dashboard')}
-                className="font-display font-extrabold text-[#1256C9] hover:underline cursor-pointer"
-              >
-                Leghe FF
-              </button>
-              <span aria-hidden="true" className="text-sky-400">›</span>
-              <span className="px-3 py-1 rounded-full bg-[#38BDF8]/25 text-[#0B3B8C] font-bold">
-                {VIEW_TITLES[activeView]}
-              </span>
-            </div>
-            {activeLeague && (
-              <span className="font-mono text-xs text-[#5574A6]">
-                Invito lega: <strong className="text-[#1256C9]">{activeLeague.inviteCode}</strong>
-              </span>
-            )}
-          </div>
-        )}
-
+        {/* Main Workspace */}
         <main
-          className={`relative z-10 flex-1 w-full pb-24 lg:pb-6 ${
+          className={`relative z-10 flex-1 w-full pb-28 lg:pb-10 lg:max-w-[1380px] lg:mx-auto ${
             isDashboardWithLeague
-              ? 'px-0 pt-0 lg:px-0 lg:pt-0'
-              : 'px-4 pt-5 lg:px-0 lg:pt-1'
+              ? 'px-0 pt-0 lg:px-6 xl:px-8 lg:pt-6'
+              : 'px-3.5 pt-4 lg:px-6 xl:px-8 lg:pt-6'
           }`}
         >
-          {children}
+          <div key={activeView} className="anim-view-enter">
+            {children}
+          </div>
         </main>
       </div>
 
-      {/* MOBILE & TABLET FIXED BOTTOM NAVIGATION (lg:hidden) */}
-      <nav
-        aria-label="Navigazione rapida"
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#082452] border-t border-white/12 px-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(8,36,82,0.28)] transition-all duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] origin-left ${
-          mobileMenuOpen ? 'translate-x-[min(18rem,82vw)] scale-[0.985] opacity-80 pointer-events-none' : ''
+      {/* MOBILE & TABLET FLOATING FUTSAL DOCK NAVIGATION (lg:hidden) */}
+      <div
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 pointer-events-none px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileMenuOpen ? 'translate-x-[min(18rem,82vw)] opacity-60' : ''
         }`}
       >
-        <div className="grid grid-cols-5 h-16 max-w-xl mx-auto">
-          {MOBILE_BOTTOM_NAV.map((item) => {
-            const Icon = item.icon;
-            const active = activeView === item.id;
-            const showBadge = item.id === 'infirmary' && injuredCount > 0;
-            const isClicked = clickedIcon.id === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                className={`relative flex flex-col items-center justify-center gap-1 transition-all duration-200 cursor-pointer active:scale-95 ${
-                  active ? 'text-[#38BDF8]' : 'text-sky-100/65 hover:text-white'
-                }`}
-              >
-                <div
-                  key={isClicked ? `mob-${clickedIcon.seq}` : 'mob-idle'}
-                  className={`relative ${isClicked ? 'anim-icon-click' : ''}`}
+        <nav
+          aria-label="Navigazione rapida"
+          className="pointer-events-auto max-w-md mx-auto rounded-[22px] bg-[#081731]/94 backdrop-blur-xl border border-sky-400/24 shadow-[0_14px_34px_rgba(2,8,22,0.58),inset_0_1px_0_rgba(125,211,252,0.16)] px-1.5 py-1.5"
+        >
+          <div className="grid grid-cols-5 gap-1">
+            {MOBILE_BOTTOM_NAV.map((item) => {
+              const active = activeView === item.id;
+              const showBadge = item.id === 'infirmary' && injuredCount > 0;
+              const isClicked = clickedIcon.id === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNav(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-92 ${
+                    active
+                      ? 'bg-gradient-to-b from-[#1764E2]/90 to-[#0E46A6]/95 text-white shadow-[0_6px_16px_rgba(14,165,233,0.28)]'
+                      : 'text-[#8EA7C8] hover:text-white hover:bg-white/[0.06]'
+                  }`}
                 >
-                  <Icon className="w-5 h-5" />
-                  {showBadge && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border border-[#082452] tabular-nums">
-                      {injuredCount}
-                    </span>
-                  )}
-                </div>
-                <span className="text-[10px] font-semibold tracking-tight leading-none">
-                  {item.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+                  <div
+                    key={isClicked ? `mob-${clickedIcon.seq}` : 'mob-idle'}
+                    className={`relative transition-transform duration-200 ${
+                      active ? '-translate-y-[1px]' : ''
+                    } ${isClicked ? 'anim-icon-click' : ''}`}
+                  >
+                    {item.renderIcon(active)}
+                    {showBadge && (
+                      <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border border-[#081731] tabular-nums shadow-xs">
+                        {injuredCount}
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`text-[10px] tracking-tight leading-none whitespace-nowrap transition-colors ${
+                      active ? 'font-bold text-sky-100' : 'font-medium text-[#8EA7C8]'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
 
-      {/* Custom Animated League Switcher (replaces native browser select on all devices) */}
+      {/* Custom Animated League Switcher */}
       <LeagueSwitcherModal
         open={leagueSwitcherOpen}
         leagues={leagues}

@@ -66,6 +66,9 @@ const EVENT_META: Record<MatchEvent['type'], { label: string; color: string }> =
   own_goal: { label: 'Autogol', color: 'bg-rose-100 text-rose-800 border-rose-200' },
   penalty_saved: { label: 'Rigore parato', color: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
   injury: { label: 'Infortunio', color: 'bg-red-100 text-red-900 border-red-300' },
+  assist: { label: 'Assist', color: 'bg-cyan-100 text-cyan-800 border-cyan-200' },
+  penalty: { label: 'Rigore', color: 'bg-violet-100 text-violet-800 border-violet-200' },
+  free_kick: { label: 'Tiro libero', color: 'bg-blue-100 text-blue-800 border-blue-200' },
 };
 
 const ROLE_BADGE_LETTER: Record<FutsalRole, string> = {
@@ -539,14 +542,18 @@ export function MatchLiveView({
         style={{
           left: `${slot.x}%`,
           top: `${slot.y}%`,
-          animationDelay: `${120 + idx * 75}ms`,
+          transform: 'translate(-50%, -50%)',
         }}
-        className={`group absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer anim-player-pop focus:outline-none z-10 transition-transform hover:scale-105 ${
-          !hasVote && match.status === 'played' ? 'opacity-55 grayscale-[0.35]' : ''
-        }`}
+        className="group absolute m-0 p-0 bg-transparent border-0 text-center cursor-pointer focus:outline-none z-10"
       >
+        <div
+          style={{ animationDelay: `${120 + idx * 75}ms` }}
+          className={`flex flex-col items-center justify-center anim-player-pop transition-transform duration-200 group-hover:scale-105 ${
+            !hasVote && match.status === 'played' ? 'opacity-55 grayscale-[0.35]' : ''
+          }`}
+        >
         {/* Portrait + Floating Event Badges */}
-        <div className="relative">
+        <div className="relative mx-auto">
           <div
             className={`rounded-full p-[2px] shadow-[0_6px_14px_rgba(0,0,0,0.38)] transition-shadow group-hover:shadow-[0_8px_18px_rgba(255,255,255,0.28)] ${
               slot.isMvp
@@ -649,6 +656,7 @@ export function MatchLiveView({
           }
           return null;
         })()}
+        </div>
       </button>
     );
   };

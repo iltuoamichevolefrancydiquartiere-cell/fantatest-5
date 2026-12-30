@@ -117,7 +117,7 @@ export function FutsalCourt({
       </svg>
 
       {/* Subtle formation label top-left */}
-      <div className="absolute top-3 left-3 text-[11px] font-mono font-semibold text-white/75 tracking-wide pointer-events-none">
+      <div className="absolute top-3.5 left-4 text-[11px] font-mono font-semibold text-white/75 tracking-wide pointer-events-none">
         5v5 · {formation === 'custom' ? 'Personalizzato' : formation}
       </div>
 
@@ -148,68 +148,74 @@ export function FutsalCourt({
             type="button"
             data-slot-node="true"
             onClick={() => onSelectSlot?.(idx)}
-            className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-1 group focus-visible:outline-none cursor-pointer transition-all duration-200 hover:scale-105"
-            style={{ left: `${x}%`, top: `${y}%` }}
+            className="absolute m-0 p-0 bg-transparent border-0 text-center group focus-visible:outline-none cursor-pointer"
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+              transform: 'translate(-50%, -50%)',
+            }}
           >
-            <div className="relative">
-              <div
-                className={`w-12 h-12 rounded-full overflow-hidden flex flex-col items-center justify-center border-2 transition-all ${
-                  isSelected
-                    ? 'border-white ring-4 ring-sky-300/70 scale-105'
-                    : player
-                    ? 'border-white/95 shadow-md'
-                    : 'border-dashed border-white/55 bg-[#08152B]/80'
-                }`}
-                style={
-                  player
-                    ? {
-                        background: `radial-gradient(circle at 30% 30%, ${primaryColor || roleColor}, #081226)`,
-                      }
-                    : undefined
-                }
-              >
-                {player && faceUrl ? (
-                  <img
-                    src={faceUrl}
-                    alt={`${player.firstName} ${player.lastName}`}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-top"
-                  />
-                ) : player ? (
-                  <StylizedFace
-                    seed={`${player.firstName}-${player.lastName}-${player.shirtNumber}-${player.role}`}
-                    accentColor={roleColor}
-                    jerseyColor={primaryColor || roleColor}
-                    className="w-full h-full"
-                  />
-                ) : (
-                  <span className="font-mono text-[9px] text-slate-100 font-bold leading-none text-center px-1">
-                    {formation === 'custom' ? (idx === 0 ? 'POR' : '+') : (templateLabels[idx] || '').split(' ')[0]}
+            <div className="flex flex-col items-center justify-center gap-1 transition-transform duration-200 group-hover:scale-105">
+              <div className="relative mx-auto">
+                <div
+                  className={`w-12 h-12 rounded-full overflow-hidden flex flex-col items-center justify-center border-2 transition-all ${
+                    isSelected
+                      ? 'border-white ring-4 ring-sky-300/70 scale-105'
+                      : player
+                      ? 'border-white/95 shadow-md'
+                      : 'border-dashed border-white/55 bg-[#08152B]/80'
+                  }`}
+                  style={
+                    player
+                      ? {
+                          background: `radial-gradient(circle at 30% 30%, ${primaryColor || roleColor}, #081226)`,
+                        }
+                      : undefined
+                  }
+                >
+                  {player && faceUrl ? (
+                    <img
+                      src={faceUrl}
+                      alt={`${player.firstName} ${player.lastName}`}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : player ? (
+                    <StylizedFace
+                      seed={`${player.firstName}-${player.lastName}-${player.shirtNumber}-${player.role}`}
+                      accentColor={roleColor}
+                      jerseyColor={primaryColor || roleColor}
+                      className="w-full h-full"
+                    />
+                  ) : (
+                    <span className="font-mono text-[9px] text-slate-100 font-bold leading-none text-center px-1">
+                      {formation === 'custom' ? (idx === 0 ? 'POR' : '+') : (templateLabels[idx] || '').split(' ')[0]}
+                    </span>
+                  )}
+                </div>
+                {player && (
+                  <span
+                    className="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-mono font-bold text-white flex items-center justify-center border border-[#050A14] tabular-nums shadow-xs"
+                    style={{ backgroundColor: roleColor }}
+                  >
+                    {player.shirtNumber}
+                  </span>
+                )}
+                {isCaptain && (
+                  <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-[#050A14] font-display font-extrabold text-[10px] flex items-center justify-center border border-[#050A14] shadow-xs">
+                    C
+                  </span>
+                )}
+                {isViceCaptain && (
+                  <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-sky-300 text-[#050A14] font-display font-extrabold text-[10px] flex items-center justify-center border border-[#050A14] shadow-xs">
+                    V
                   </span>
                 )}
               </div>
-              {player && (
-                <span
-                  className="absolute -bottom-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full text-[9px] font-mono font-bold text-white flex items-center justify-center border border-[#050A14] tabular-nums shadow-xs"
-                  style={{ backgroundColor: roleColor }}
-                >
-                  {player.shirtNumber}
-                </span>
-              )}
-              {isCaptain && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 text-[#050A14] font-display font-extrabold text-[10px] flex items-center justify-center border border-[#050A14] shadow-xs">
-                  C
-                </span>
-              )}
-              {isViceCaptain && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-sky-300 text-[#050A14] font-display font-extrabold text-[10px] flex items-center justify-center border border-[#050A14] shadow-xs">
-                  V
-                </span>
-              )}
+              <span className="block text-center max-w-[96px] truncate px-2 py-0.5 rounded bg-[#050A14]/88 text-[11px] font-semibold text-white border border-white/15 shadow-xs">
+                {player ? player.lastName : templateLabels[idx]}
+              </span>
             </div>
-            <span className="max-w-[96px] truncate px-2 py-0.5 rounded bg-[#050A14]/88 text-[11px] font-semibold text-white border border-white/15 shadow-xs">
-              {player ? player.lastName : templateLabels[idx]}
-            </span>
           </button>
         );
       })}

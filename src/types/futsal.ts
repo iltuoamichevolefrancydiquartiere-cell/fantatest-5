@@ -2,7 +2,7 @@ export const GENERATED_IMAGES = {
   heroArena: '/src/assets/images/hero_futsal_arena_1798213415468.jpg',
   ballSpotlight: '/src/assets/images/futsal_ball_spotlight_1798213415045.jpg',
   benchTactics: '/src/assets/images/futsal_bench_tactics_1798213415070.jpg',
-  emblem: '/assets/aistudio/logo_dfc543ef.png',
+  emblem: '/assets/aistudio/Logo_sportivo_Fantafutsal_trasparente_0fe05991.png',
 } as const;
 
 export enum FutsalRole {
@@ -706,6 +706,16 @@ export interface League {
   mode?: LeagueMode;
   dataSource?: LeagueDataSource;
   customSettings?: CustomLeagueSettings;
+  advancedConfig?: {
+    keeperMode?: 'none' | 'keeper' | 'dynasty';
+    maxKeepers?: number;
+    faabEnabled?: boolean;
+    faabBudget?: number;
+    requireTradeApproval?: boolean;
+    transferWindowOpen?: boolean;
+    banterEnabled?: boolean;
+    draftOrder?: string[];
+  };
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -721,12 +731,24 @@ export function resolveCustomSettings(league?: Pick<League, 'customSettings'> | 
   };
 }
 
+export type LeagueMemberRole = 'president' | 'admin' | 'manager';
+
+export interface MemberPermissions {
+  canEditScores?: boolean;
+  canManageMarket?: boolean;
+  canApproveTrades?: boolean;
+  canManageCompetitions?: boolean;
+  canManageMembers?: boolean;
+  canPostNotices?: boolean;
+}
+
 export interface LeagueMember {
   uid: string;
   displayName: string;
-  role: 'admin' | 'manager';
+  role: LeagueMemberRole;
   inviteCode: string;
   teamId: string;
+  permissions?: MemberPermissions;
   joinedAt?: unknown;
 }
 
@@ -750,6 +772,8 @@ export interface Team {
   slotX: number[];
   slotY: number[];
   kit?: TeamKit;
+  faabCredits?: number;
+  keeperPlayerIds?: string[];
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -947,6 +971,10 @@ export interface Match {
   mvpPlayerId: string;
   mvpPlayerName: string;
   isDerby?: boolean;
+  competitionId?: string;
+  stageLabel?: string;
+  postponed?: boolean;
+  postponedReason?: string;
   notes: string;
   playedAt: string;
   updatedBy: string;
@@ -991,7 +1019,18 @@ export interface MatchEvent {
   id: string;
   minute: number;
   half: 1 | 2;
-  type: 'goal' | 'save' | 'yellow' | 'red' | 'sub' | 'own_goal' | 'penalty_saved' | 'injury';
+  type:
+    | 'goal'
+    | 'assist'
+    | 'save'
+    | 'yellow'
+    | 'red'
+    | 'sub'
+    | 'own_goal'
+    | 'penalty_saved'
+    | 'penalty'
+    | 'free_kick'
+    | 'injury';
   teamId: string;
   playerId: string;
   playerName: string;
@@ -1045,9 +1084,16 @@ export type AppView =
   | 'market'
   | 'sealed'
   | 'championship'
+  | 'livecenter'
   | 'pressroom'
+  | 'social'
   | 'stats'
-  | 'scoring';
+  | 'hof'
+  | 'assistant'
+  | 'admin'
+  | 'scoring'
+  | 'settings'
+  | 'bugs';
 
 export const CREST_PRESETS = [
   { key: 'shield', label: 'Scudo Classico' },

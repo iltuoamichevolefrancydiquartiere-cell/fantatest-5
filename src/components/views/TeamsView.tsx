@@ -580,7 +580,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
           )}
         </div>
       ) : (
-        <div className="grid xl:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           {/* Team selector column */}
           <div className="xl:col-span-3 space-y-2.5">
             {teams
@@ -722,17 +722,17 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
                 {FORMATION_ORDER.map((f) => (
                   <button
                     key={f}
                     type="button"
                     disabled={!canEditLineup}
                     onClick={() => handleFormationChange(f)}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-mono font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                    className={`shrink-0 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all active:scale-95 cursor-pointer disabled:opacity-50 ${
                       draftFormation === f
-                        ? 'bg-[#0EA5E9] text-white'
-                        : 'bg-[#F0F7FF] border border-sky-200 text-[#0B3B8C] hover:bg-sky-100'
+                        ? 'bg-[#0EA5E9] text-[#04142E] shadow-xs'
+                        : 'bg-[#081327] border border-sky-400/18 text-sky-200 hover:border-sky-400/40'
                     }`}
                   >
                     {f === 'custom' ? 'Custom' : f}
@@ -765,31 +765,35 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 </div>
               )}
 
-              <FutsalCourt
-                formation={draftFormation}
-                slotX={draftSlotX}
-                slotY={draftSlotY}
-                starterIds={draftStarters}
-                players={rosterPlayers}
-                captainId={draftCaptain}
-                viceCaptainId={customMode && customSettings.enableViceCaptain ? draftViceCaptain : undefined}
-                primaryColor={activeTeam.primaryColor}
-                selectedSlot={selectedSlot}
-                interactive={canEditLineup}
-                onSelectSlot={(idx) => setSelectedSlot(selectedSlot === idx ? null : idx)}
-                onMoveSlot={handleMoveSlot}
-              />
+              <div className="w-full flex justify-center">
+                <FutsalCourt
+                  formation={draftFormation}
+                  slotX={draftSlotX}
+                  slotY={draftSlotY}
+                  starterIds={draftStarters}
+                  players={rosterPlayers}
+                  captainId={draftCaptain}
+                  viceCaptainId={customMode && customSettings.enableViceCaptain ? draftViceCaptain : undefined}
+                  primaryColor={activeTeam.primaryColor}
+                  selectedSlot={selectedSlot}
+                  interactive={canEditLineup}
+                  onSelectSlot={(idx) => setSelectedSlot(selectedSlot === idx ? null : idx)}
+                  onMoveSlot={handleMoveSlot}
+                />
+              </div>
 
               {canEditLineup && (
-                <button
-                  type="button"
-                  disabled={saving || !tacticsDirty}
-                  onClick={handleSaveTactics}
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:bg-sky-100 disabled:text-[#5574A6] text-white text-sm font-semibold transition-colors cursor-pointer"
-                >
-                  <Save className="w-4 h-4" />
-                  {saving ? 'Salvataggio...' : tacticsDirty ? 'Salva formazione 5 vs 5' : 'Formazione salvata'}
-                </button>
+                <div className="w-full max-w-[440px] mx-auto">
+                  <button
+                    type="button"
+                    disabled={saving || !tacticsDirty}
+                    onClick={handleSaveTactics}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:bg-sky-100 disabled:text-[#5574A6] text-white text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    <Save className="w-4 h-4" />
+                    {saving ? 'Salvataggio...' : tacticsDirty ? 'Salva formazione 5 vs 5' : 'Formazione salvata'}
+                  </button>
+                </div>
               )}
 
               {customMode && (
@@ -891,14 +895,24 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                   Questa squadra non ha ancora calciatori. Vai nella sezione <strong className="text-[#0B2F6B]">Mercato</strong> per acquistare giocatori svincolati o trasferirli qui.
                 </div>
               ) : (
-                <div className="divide-y divide-sky-100 max-h-[580px] overflow-y-auto">
+                <div className="p-2.5 sm:p-0 sm:divide-y sm:divide-sky-400/10 space-y-2 sm:space-y-0 max-h-[580px] overflow-y-auto">
                   {rosterPlayers.map((p) => {
                     const isStarter = draftStarters.includes(p.id);
                     const isBench = draftBench.includes(p.id);
                     const isCap = draftCaptain === p.id;
                     const isVice = draftViceCaptain === p.id;
+                    const roleColor = FUTSAL_ROLE_COLORS[p.role];
                     return (
-                      <div key={p.id} className="px-4 py-3 flex items-center gap-3">
+                      <div
+                        key={p.id}
+                        className={`rounded-xl sm:rounded-none border sm:border-0 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 transition-colors ${
+                          isStarter
+                            ? 'bg-[#102850]/80 border-sky-400/35 sm:bg-sky-500/[0.08]'
+                            : isBench
+                            ? 'bg-[#092230]/70 border-emerald-400/25 sm:bg-emerald-500/[0.05]'
+                            : 'bg-[#081327]/70 border-sky-400/12 sm:bg-transparent'
+                        }`}
+                      >
                         <PlayerAvatar
                           firstName={p.firstName}
                           lastName={p.lastName}
@@ -909,15 +923,25 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                           size="xs"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="text-xs font-semibold text-[#0B2F6B] truncate">
+                          <div className="text-[13px] sm:text-xs font-bold text-white truncate">
                             {p.firstName} {p.lastName}
                           </div>
-                          <div className="text-[11px] text-[#5574A6]">
-                            <span style={{ color: FUTSAL_ROLE_COLORS[p.role] }} className="font-mono font-semibold">
+                          <div className="flex items-center flex-wrap gap-1.5 mt-1">
+                            <span
+                              className="inline-flex items-center px-1.5 py-0.5 rounded-md font-mono text-[10px] font-bold text-white leading-none"
+                              style={{ backgroundColor: roleColor }}
+                            >
                               {p.role}
                               {p.secondaryRole ? `/${p.secondaryRole}` : ''}
-                            </span>{' '}
-                            · {isStarter ? 'Titolare' : isBench ? 'Panchina' : 'Fuori lista'}
+                            </span>
+                            <span className="text-[11px] text-[#8EA7C8] leading-none">
+                              {isStarter ? 'Titolare' : isBench ? 'Panchina' : 'Fuori lista'}
+                            </span>
+                            {(p.stats.goals > 0 || p.stats.assists > 0) && (
+                              <span className="text-[10px] font-mono text-sky-300 tabular-nums leading-none">
+                                · {p.stats.goals}G {p.stats.assists}A
+                              </span>
+                            )}
                           </div>
                         </div>
                         {canEditLineup && (
@@ -925,10 +949,11 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                             <button
                               type="button"
                               onClick={() => handleAssignToStarter(p.id)}
-                              className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+                              title="Titolare (5v5)"
+                              className={`min-w-[34px] h-[34px] sm:min-w-[28px] sm:h-[28px] px-2 rounded-lg text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
                                 isStarter
-                                  ? 'bg-[#1256C9] text-white'
-                                  : 'bg-[#F0F7FF] text-[#0B3B8C] border border-sky-200 hover:bg-sky-100'
+                                  ? 'bg-[#0EA5E9] text-[#04142E] shadow-xs'
+                                  : 'bg-[#0D2144] text-sky-200 border border-sky-400/20 hover:border-sky-400/45'
                               }`}
                             >
                               5
@@ -936,10 +961,11 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                             <button
                               type="button"
                               onClick={() => handleToggleBench(p.id)}
-                              className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer ${
+                              title="Panchina"
+                              className={`min-w-[34px] h-[34px] sm:min-w-[28px] sm:h-[28px] px-2 rounded-lg text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
                                 isBench
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-[#F0F7FF] text-[#0B3B8C] border border-sky-200 hover:bg-sky-100'
+                                  ? 'bg-emerald-500 text-[#04142E]'
+                                  : 'bg-[#0D2144] text-sky-200 border border-sky-400/20 hover:border-emerald-400/45'
                               }`}
                             >
                               P
@@ -958,10 +984,10 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                                   if (draftViceCaptain === p.id && !isCap) setDraftViceCaptain('');
                                   setTacticsDirty(true);
                                 }}
-                                className={`w-7 h-7 flex items-center justify-center rounded cursor-pointer ${
+                                className={`w-[34px] h-[34px] sm:w-7 sm:h-7 flex items-center justify-center rounded-lg transition-all active:scale-95 cursor-pointer ${
                                   isCap
-                                    ? 'bg-amber-400 text-[#0B2A5B]'
-                                    : 'bg-[#F0F7FF] border border-sky-200 text-[#7A99C8] hover:text-amber-600'
+                                    ? 'bg-amber-400 text-[#04142E]'
+                                    : 'bg-[#0D2144] border border-sky-400/20 text-[#8EA7C8] hover:text-amber-300'
                                 }`}
                               >
                                 <Crown className="w-3.5 h-3.5" />
@@ -985,10 +1011,10 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                                   setDraftViceCaptain(isVice ? '' : p.id);
                                   setTacticsDirty(true);
                                 }}
-                                className={`w-7 h-7 flex items-center justify-center rounded font-mono text-[11px] font-bold cursor-pointer ${
+                                className={`w-[34px] h-[34px] sm:w-7 sm:h-7 flex items-center justify-center rounded-lg font-mono text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
                                   isVice
-                                    ? 'bg-sky-600 text-white'
-                                    : 'bg-[#F0F7FF] border border-sky-200 text-[#5574A6] hover:text-sky-700'
+                                    ? 'bg-sky-500 text-white'
+                                    : 'bg-[#0D2144] border border-sky-400/20 text-[#8EA7C8] hover:text-sky-200'
                                 }`}
                               >
                                 V

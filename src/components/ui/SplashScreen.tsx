@@ -129,12 +129,12 @@ export function SplashScreen({ active, ready, lastMatch }: SplashScreenProps) {
 
       {/* Main Centered Content: White FANTAFUTSAL Logo + Latest Match Card + Progress */}
       <div className="relative z-10 flex flex-col items-center text-center max-w-md w-full">
-        {/* Uploaded white FANTAFUTSAL logo */}
+        {/* New Fantafutsal™ transparent logo */}
         <div className="anim-splash-wordmark flex flex-col items-center mb-6">
           <img
-            src="/assets/fantafutsal-logo-white.png"
-            alt="FANTAFUTSAL®™"
-            className="block h-12 sm:h-14 w-auto object-contain select-none drop-shadow-[0_6px_22px_rgba(14,165,233,0.4)]"
+            src="/assets/aistudio/Logo_sportivo_Fantafutsal_trasparente_0fe05991.png"
+            alt="Fantafutsal™"
+            className="block h-14 sm:h-16 w-auto max-w-[300px] sm:max-w-[360px] object-contain select-none drop-shadow-[0_6px_22px_rgba(14,165,233,0.4)]"
             draggable={false}
           />
 

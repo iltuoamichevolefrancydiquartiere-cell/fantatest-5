@@ -20,30 +20,47 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #EDF5FF;
-    color: #0B2A5B;
-    color-scheme: light;
+    background-color: #060E1E;
+    color: #EEF4FC;
+    color-scheme: dark;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #060E1E;
+    color: #EEF4FC;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    text-wrap: balance;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Custom crisp blue & sky-blue scrollbar */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid rgba(56, 189, 248, 0.72);
+    outline-offset: 2px;
+  }
+
+  /* Refined dark navy & azure scrollbar */
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: #E2EEFF;
+    background: #081326;
   }
   ::-webkit-scrollbar-thumb {
-    background: #93C5FD;
-    border-radius: 4px;
+    background: #1D355E;
+    border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
     background: #0EA5E9;
@@ -330,10 +347,16 @@
   100% { transform: scale(1.005); }
 }
 
+@keyframes viewEnter {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
 .anim-float { animation: floatSoft 3.4s ease-in-out infinite; }
-.anim-pop-in { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-slide-up { animation: slideUpFade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-toast-in { animation: toastSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-pop-in { animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-slide-up { animation: slideUpFade 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-view-enter { animation: viewEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-toast-in { animation: toastSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .anim-heartbeat { animation: heartBeatSoft 2.1s ease-in-out infinite; }
 .anim-wiggle { animation: wiggleSoft 2.6s ease-in-out infinite; }
 .anim-live-pulse { animation: livePulse 1.5s ease-in-out infinite; }
@@ -433,6 +456,7 @@
   .anim-float,
   .anim-pop-in,
   .anim-slide-up,
+  .anim-view-enter,
   .anim-toast-in,
   .anim-heartbeat,
   .anim-wiggle,
@@ -488,52 +512,57 @@
 }
 
 /* ============================================================================
-   GLOBAL DARK THEME (html.dark) — Persisted via localStorage ('leghe_ff_theme')
-   Cohesive deep-navy palette keeping royal-blue banners, crests, jerseys and
-   semantic badges crisp and legible across the entire application.
+   PERMANENT DARK NAVY & AZURE THEME (html.dark)
+   Cohesive executive sports-fantasy palette: deep navy canvas, crisp card
+   elevation, subtle hairline borders, bright azure accents, tabular numerals.
    ============================================================================ */
 html.dark {
-  background-color: #060F20;
-  color: #E6EEF9;
+  background-color: #060E1E;
+  color: #EEF4FC;
   color-scheme: dark;
 }
 
 html.dark body {
-  background-color: #060F20 !important;
-  color: #E6EEF9 !important;
+  background-color: #060E1E !important;
+  color: #EEF4FC !important;
 }
 
 html.dark ::-webkit-scrollbar-track {
-  background: #0A1730;
+  background: #081326;
 }
 html.dark ::-webkit-scrollbar-thumb {
-  background: #1E3A6E;
+  background: #1D355E;
 }
 html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #38BDF8;
+  background: #0EA5E9;
 }
 
 html.dark .desktop-canvas-bg {
-  background: linear-gradient(180deg, #071329 0%, #091731 45%, #060F20 100%) !important;
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(14, 165, 233, 0.1), transparent 65%),
+    linear-gradient(180deg, #071124 0%, #060E1E 100%) !important;
 }
 
 html.dark .desktop-hero-stripes {
-  background-color: #0A2E75;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  background-color: #0B2D6E;
+  background-image:
+    linear-gradient(122deg, rgba(255, 255, 255, 0) 0%, rgba(56, 189, 248, 0.08) 28%, rgba(255, 255, 255, 0) 29%, rgba(8, 22, 48, 0.25) 60%, rgba(14, 165, 233, 0.12) 100%),
+    linear-gradient(135deg, #0F3E94 0%, #0A2A66 55%, #071B44 100%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 html.dark .desktop-stats-card {
-  background-color: #0A2E75;
+  background-color: #0B2D6E;
   background-image:
-    linear-gradient(125deg, rgba(56, 189, 248, 0.18) 0%, rgba(56, 189, 248, 0) 42%),
-    linear-gradient(145deg, #0F47A8 0%, #0B337A 52%, #071E4D 100%);
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.2), transparent 52%),
+    linear-gradient(145deg, #0E419C 0%, #0A2D6E 54%, #071B44 100%);
 }
 
 html.dark .jersey-aura-soft {
-  background: linear-gradient(135deg, #0F2347 0%, #132C59 35%, #162E63 65%, #0B1F42 100%) !important;
+  background: linear-gradient(135deg, #0E2042 0%, #112852 42%, #0C1E3E 100%) !important;
 }
 
-/* Light surfaces -> deep navy card/panel hierarchy */
+/* Surface hierarchy: single-level deep navy cards with clean contrast */
 html.dark .bg-white:not(.flag-white-stripe),
 html.dark .bg-white\/95,
 html.dark .bg-white\/90,
@@ -542,7 +571,7 @@ html.dark .bg-white\/80:not(.anim-particle),
 html.dark .bg-white\/75,
 html.dark .bg-white\/70,
 html.dark .bg-white\/65 {
-  background-color: #0D1B36 !important;
+  background-color: #0C1A33 !important;
 }
 
 html.dark .flag-white-stripe {
@@ -550,13 +579,13 @@ html.dark .flag-white-stripe {
 }
 
 html.dark .bg-white\/85.backdrop-blur-sm {
-  background-color: rgba(13, 27, 54, 0.94) !important;
+  background-color: rgba(12, 26, 51, 0.94) !important;
 }
 
 html.dark .bg-\[\#EDF5FF\],
 html.dark .bg-\[\#E7F1FC\],
 html.dark .bg-\[\#EBF3FF\] {
-  background-color: #071124 !important;
+  background-color: #060E1E !important;
 }
 
 html.dark .bg-\[\#F4F9FF\],
@@ -565,7 +594,7 @@ html.dark .bg-\[\#F8FBFF\],
 html.dark .bg-\[\#F0F7FF\],
 html.dark .bg-\[\#EEF6FF\],
 html.dark .bg-\[\#F3F8FF\] {
-  background-color: #112344 !important;
+  background-color: #102140 !important;
 }
 
 html.dark .bg-\[\#DCE9F9\]\/95,
@@ -574,8 +603,8 @@ html.dark .bg-\[\#DCE9F9\],
 html.dark .bg-\[\#C7DBF2\]\/85,
 html.dark .bg-\[\#C7DBF2\],
 html.dark .bg-\[\#CBEAFF\] {
-  background-color: rgba(20, 40, 78, 0.92) !important;
-  border-color: rgba(125, 211, 252, 0.24) !important;
+  background-color: rgba(18, 36, 70, 0.92) !important;
+  border-color: rgba(148, 197, 255, 0.2) !important;
 }
 
 html.dark .bg-sky-50,
@@ -637,7 +666,7 @@ html.dark nav[aria-label="Menu principale desktop"] button.bg-white svg {
   color: #7DD3FC !important;
 }
 
-/* Borders & dividers */
+/* Borders & dividers — restrained hairlines */
 html.dark .border-sky-100,
 html.dark .border-sky-200,
 html.dark .border-sky-200\/80,
@@ -645,40 +674,40 @@ html.dark .border-sky-300,
 html.dark .border-slate-200,
 html.dark .border-slate-300,
 html.dark .border-white\/60 {
-  border-color: rgba(125, 211, 252, 0.2) !important;
+  border-color: rgba(148, 197, 255, 0.15) !important;
 }
 
 html.dark .border-emerald-200,
 html.dark .border-emerald-300 {
-  border-color: rgba(52, 211, 153, 0.36) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
 }
 html.dark .border-amber-200,
 html.dark .border-amber-300 {
-  border-color: rgba(251, 191, 36, 0.38) !important;
+  border-color: rgba(251, 191, 36, 0.36) !important;
 }
 html.dark .border-red-200,
 html.dark .border-red-300 {
-  border-color: rgba(248, 113, 113, 0.38) !important;
+  border-color: rgba(248, 113, 113, 0.36) !important;
 }
 
 html.dark .divide-sky-100 > :not([hidden]) ~ :not([hidden]),
 html.dark .divide-sky-200 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(125, 211, 252, 0.14) !important;
+  border-color: rgba(148, 197, 255, 0.11) !important;
 }
 
-/* Primary & secondary dark navy text tokens -> crisp light slate/sky */
+/* Primary & secondary text tokens — crisp optical contrast on dark navy */
 html.dark .text-\[\#0B2A5B\],
 html.dark .text-\[\#0B2F6B\],
 html.dark .text-\[\#082452\],
 html.dark .text-slate-900,
 html.dark .text-slate-800 {
-  color: #F1F5F9 !important;
+  color: #F4F7FC !important;
 }
 
 html.dark .text-\[\#0B3B8C\],
 html.dark .text-\[\#1256C9\],
 html.dark .text-\[\#1E3A6E\] {
-  color: #93C5FD !important;
+  color: #7CC8FF !important;
 }
 
 html.dark .text-\[\#2D4A7C\],
@@ -688,7 +717,7 @@ html.dark .text-\[\#5574A6\],
 html.dark .text-\[\#6B85B0\],
 html.dark .text-slate-700,
 html.dark .text-slate-600 {
-  color: #B4C6E0 !important;
+  color: #9FB4D1 !important;
 }
 
 html.dark .text-emerald-700,
@@ -766,16 +795,68 @@ html.dark header select.opacity-0 {
   background-color: transparent !important;
 }
 
-/* Subtle shadows in dark mode */
+/* Subtle shadows & clean table styling in dark mode */
 html.dark .shadow-xs,
 html.dark .shadow-sm {
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28) !important;
 }
 html.dark .ring-sky-200,
 html.dark .ring-slate-200 {
-  --tw-ring-color: rgba(125, 211, 252, 0.22) !important;
+  --tw-ring-color: rgba(148, 197, 255, 0.2) !important;
+}
+html.dark table thead th {
+  color: #9FB4D1;
+  font-weight: 600;
+}
+html.dark tbody tr {
+  transition: background-color 140ms ease;
 }
 
+/* ============================================================================
+   LIGHT THEME OVERRIDE (html.light) — toggled from Preferenze
+   ============================================================================ */
+html.light {
+  background-color: #EDF5FF;
+  color: #0B2A5B;
+  color-scheme: light;
+}
+html.light body {
+  background-color: #EDF5FF !important;
+  color: #0B2A5B !important;
+}
+html.light .desktop-canvas-bg {
+  background: linear-gradient(180deg, #DDEBFB 0%, #EEF5FD 48%, #F4F9FF 100%) !important;
+}
+html.light ::-webkit-scrollbar-track {
+  background: #E2EEF9;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #9DBBE0;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #1256C9;
+}
 
+/* Compact density preference */
+html[data-density="compact"] main {
+  font-size: 0.94em;
+}
+html[data-density="compact"] table td,
+html[data-density="compact"] table th {
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.45rem !important;
+}
 
+/* Classic card style preference */
+html[data-card-style="classic"] .rounded-2xl {
+  border-radius: 0.75rem;
+}
 
+/* Animations disabled preference */
+html[data-animations="off"] *,
+html[data-animations="off"] *::before,
+html[data-animations="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}

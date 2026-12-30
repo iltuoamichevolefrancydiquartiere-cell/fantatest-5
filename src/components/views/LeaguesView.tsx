@@ -212,38 +212,75 @@ export function LeaguesView({
           </button>
         </div>
       ) : (
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-5">
           {leagues.map((l) => {
             const selected = activeLeague?.id === l.id;
+            const custom = isCustomLeague(l);
             return (
               <button
                 key={l.id}
                 type="button"
                 onClick={() => onSelectLeague(l.id)}
-                className={`text-left p-5 rounded-xl border transition-colors cursor-pointer shadow-xs ${
+                className={`group text-left p-4 sm:p-5 rounded-2xl border transition-all duration-150 active:scale-[0.99] cursor-pointer ${
                   selected
-                    ? 'bg-sky-50 border-[#0EA5E9] ring-1 ring-[#0EA5E9]'
-                    : 'bg-white border-sky-200 hover:border-sky-400'
+                    ? 'bg-[#0F2752] border-[#38BDF8] shadow-[0_10px_28px_rgba(14,165,233,0.2)]'
+                    : 'bg-[#0C1A33] border-sky-400/18 hover:border-sky-400/40'
                 }`}
               >
-                <div className="flex items-start gap-3.5">
-                  <TeamCrest
-                    crestKey={l.logoKey}
-                    primaryColor={l.primaryColor}
-                    secondaryColor={l.secondaryColor}
-                    label={l.name}
-                    size="md"
-                  />
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={`shrink-0 rounded-2xl p-1 ${
+                      selected ? 'bg-sky-400/20 ring-1 ring-sky-300/40' : 'bg-white/[0.06] ring-1 ring-white/10'
+                    }`}
+                  >
+                    <TeamCrest
+                      crestKey={l.logoKey}
+                      primaryColor={l.primaryColor}
+                      secondaryColor={l.secondaryColor}
+                      label={l.name}
+                      size="md"
+                    />
+                  </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-display font-bold text-[#0B2F6B] truncate">{l.name}</div>
-                    <div className="text-xs text-[#5574A6] mt-0.5 tabular-nums">
-                      {l.memberUids.length}/{l.maxParticipants} iscritti · {l.initialCredits} crediti
+                    <div className="flex items-center gap-2">
+                      <div className="font-display font-bold text-[15px] text-white truncate">
+                        {l.name}
+                      </div>
+                      {selected && (
+                        <span className="px-1.5 py-0.5 rounded-md bg-[#0EA5E9] text-[#04142E] text-[9px] font-extrabold uppercase tracking-wider shrink-0">
+                          Attiva
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#8EA7C8] mt-0.5 flex items-center gap-2">
+                      <span className="font-mono font-semibold text-sky-300">
+                        {custom ? 'CUSTOM' : 'STANDARD'}
+                      </span>
+                      <span className="text-white/25">·</span>
+                      <span>{l.halfDurationMinutes} min · Panch. {l.benchSize}</span>
                     </div>
                   </div>
                 </div>
-                <div className="mt-4 pt-3 border-t border-sky-100 flex items-center justify-between text-xs text-[#5574A6]">
-                  <span>{l.halfDurationMinutes} min unici · Panchina {l.benchSize}</span>
-                  <span className="font-mono text-[#0EA5E9] font-semibold">{l.inviteCode}</span>
+
+                <div className="mt-4 pt-3 border-t border-sky-400/12 grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-xl bg-[#081327] py-1.5 px-1">
+                    <div className="text-[10px] text-[#7B95B8]">Iscritti</div>
+                    <div className="font-mono font-bold text-xs text-white tabular-nums mt-0.5">
+                      {l.memberUids.length}/{l.maxParticipants}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#081327] py-1.5 px-1">
+                    <div className="text-[10px] text-[#7B95B8]">Budget</div>
+                    <div className="font-mono font-bold text-xs text-white tabular-nums mt-0.5">
+                      {l.initialCredits} cr
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#081327] py-1.5 px-1">
+                    <div className="text-[10px] text-[#7B95B8]">Codice</div>
+                    <div className="font-mono font-bold text-xs text-[#38BDF8] truncate mt-0.5">
+                      {l.inviteCode}
+                    </div>
+                  </div>
                 </div>
               </button>
             );

@@ -480,8 +480,73 @@ export function ChampionshipView({
       )}
 
       {tab === 'standings' && (
-        <div className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+        <div className="bg-[#0C1A33] border border-sky-400/18 rounded-2xl overflow-hidden">
+          {/* Mobile Vertical Standings List (md:hidden) — Zero horizontal scroll */}
+          <div className="md:hidden divide-y divide-sky-400/10">
+            {standings.length === 0 ? (
+              <div className="p-8 text-center text-xs text-[#8EA7C8]">
+                Nessuna squadra in classifica.
+              </div>
+            ) : (
+              standings.map((row, idx) => {
+                const rankBadge =
+                  idx === 0
+                    ? 'bg-amber-400/20 text-amber-300 border-amber-400/40'
+                    : idx === 1
+                    ? 'bg-sky-400/16 text-sky-200 border-sky-400/35'
+                    : idx === 2
+                    ? 'bg-orange-400/16 text-orange-300 border-orange-400/35'
+                    : 'bg-white/[0.05] text-[#8EA7C8] border-white/10';
+                return (
+                  <div
+                    key={row.team.id}
+                    className="px-3.5 py-3 flex items-center gap-3"
+                  >
+                    <span
+                      className={`w-7 h-7 rounded-xl border font-mono text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums ${rankBadge}`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <div className="shrink-0 rounded-full bg-white p-0.5 ring-1 ring-white/15">
+                      <TeamCrest
+                        crestKey={row.team.crestKey}
+                        primaryColor={row.team.primaryColor}
+                        secondaryColor={row.team.secondaryColor}
+                        label={row.team.shortName}
+                        size="xs"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1 leading-tight">
+                      <div className="font-display font-bold text-[13px] text-white truncate">
+                        {row.team.name}
+                      </div>
+                      <div className="mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[10px] font-mono text-[#8EA7C8] tabular-nums">
+                        <span>{row.played} PG</span>
+                        <span>
+                          <span className="text-emerald-400">{row.wins}V</span>{' '}
+                          <span>{row.draws}N</span>{' '}
+                          <span className="text-red-400">{row.losses}P</span>
+                        </span>
+                        <span>DR {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}</span>
+                        <span className="text-sky-300">FP {row.fantasyPoints}</span>
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="min-w-[44px] px-2 py-1.5 rounded-xl bg-[#081327] border border-sky-400/22 font-mono font-extrabold text-[15px] text-[#38BDF8] tabular-nums leading-none text-center">
+                        {row.points}
+                      </div>
+                      <div className="text-[9px] text-[#7B95B8] uppercase tracking-wider mt-0.5 text-center">
+                        pt
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Full Table (hidden md:block) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-[#F4F9FF] text-[11px] font-semibold text-[#5574A6] border-b border-sky-100">
@@ -538,8 +603,84 @@ export function ChampionshipView({
       )}
 
       {(tab === 'scorers' || tab === 'assists' || tab === 'goalkeepers' || tab === 'mvp') && (
-        <div className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+        <div className="bg-[#0C1A33] border border-sky-400/18 rounded-2xl overflow-hidden">
+          {/* Mobile Vertical Player Ranking Cards (md:hidden) */}
+          <div className="md:hidden divide-y divide-sky-400/10">
+            {(tab === 'scorers'
+              ? scorerRanking
+              : tab === 'assists'
+              ? assistRanking
+              : tab === 'goalkeepers'
+              ? gkRanking
+              : mvpRanking
+            ).map((p, idx) => {
+              const primaryVal =
+                tab === 'scorers'
+                  ? p.stats.goals
+                  : tab === 'assists'
+                  ? p.stats.assists
+                  : tab === 'goalkeepers'
+                  ? p.stats.saves
+                  : p.stats.mvps;
+              const primaryLabel =
+                tab === 'scorers'
+                  ? 'Gol'
+                  : tab === 'assists'
+                  ? 'Ass.'
+                  : tab === 'goalkeepers'
+                  ? 'Par.'
+                  : 'MVP';
+              const metaText =
+                tab === 'scorers'
+                  ? `${p.stats.matches} PG · ${p.stats.assists} assist`
+                  : tab === 'assists'
+                  ? `${p.stats.matches} PG · ${p.stats.goals} gol`
+                  : tab === 'goalkeepers'
+                  ? `${p.stats.cleanSheets} CS · ${p.stats.goalsConceded} GS · ${p.stats.penaltiesSaved} RP`
+                  : `${p.stats.matches} PG · ${p.stats.fantasyPoints} FP`;
+              return (
+                <div key={p.id} className="px-3.5 py-3 flex items-center gap-3">
+                  <span className="w-6 text-center font-mono text-xs font-bold text-[#8EA7C8] tabular-nums shrink-0">
+                    {idx + 1}
+                  </span>
+                  <PlayerAvatar
+                    firstName={p.firstName}
+                    lastName={p.lastName}
+                    shirtNumber={p.shirtNumber}
+                    role={p.role}
+                    photoUrl={p.photoUrl}
+                    accentColor={p.avatarAccent}
+                    size="xs"
+                  />
+                  <div className="min-w-0 flex-1 leading-tight">
+                    <div className="text-[13px] font-bold text-white truncate">
+                      {p.firstName} {p.lastName}
+                    </div>
+                    <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-[#8EA7C8]">
+                      <span
+                        className="px-1.5 py-0.5 rounded text-[9px] font-bold text-white leading-none"
+                        style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
+                      >
+                        {p.role}
+                      </span>
+                      <span className="truncate">{metaText}</span>
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-center min-w-[44px] px-2 py-1 rounded-xl bg-[#081327] border border-sky-400/20">
+                    <div className="font-mono font-extrabold text-sm text-[#38BDF8] tabular-nums leading-none">
+                      {primaryVal}
+                    </div>
+                    <div className="text-[9px] text-[#7B95B8] uppercase mt-0.5 leading-none">
+                      {primaryLabel}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop Full Table (hidden md:block) */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-[#F4F9FF] text-[11px] font-semibold text-[#5574A6] border-b border-sky-100">

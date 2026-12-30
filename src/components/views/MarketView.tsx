@@ -48,6 +48,7 @@ import {
 import { PlayerAvatar } from '../ui/PlayerAvatar';
 import { TeamCrest } from '../ui/TeamCrest';
 import { Modal } from '../ui/Modal';
+import { MarketAdvancedPanel } from './MarketAdvancedPanel';
 
 interface MarketViewProps {
   user: FirebaseUser;
@@ -101,7 +102,9 @@ export function MarketView({
   auctions,
   isAdmin,
 }: MarketViewProps) {
-  const [tab, setTab] = useState<'auctions' | 'free' | 'rosters' | 'history'>('auctions');
+  const [tab, setTab] = useState<
+    'auctions' | 'free' | 'rosters' | 'history' | 'trades' | 'block' | 'waivers' | 'faab' | 'draft'
+  >('auctions');
   const [roleFilter, setRoleFilter] = useState<'ALL' | FutsalRole>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -665,23 +668,23 @@ export function MarketView({
       )}
 
       {/* Navigation tabs + Filters */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-white border border-sky-200 rounded-lg shadow-xs overflow-x-auto">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex items-center gap-1 p-1 bg-[#0C1A33] border border-sky-400/18 rounded-2xl overflow-x-auto">
           <button
             type="button"
             onClick={() => setTab('auctions')}
-            className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
-              tab === 'auctions' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 ${
+              tab === 'auctions' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
             }`}
           >
             <Gavel className="w-3.5 h-3.5" />
-            Aste live ({openAuctions.length})
+            Aste ({openAuctions.length})
           </button>
           <button
             type="button"
             onClick={() => setTab('free')}
-            className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              tab === 'free' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              tab === 'free' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
             }`}
           >
             Svincolati ({freeAgentsAll.length})
@@ -689,44 +692,89 @@ export function MarketView({
           <button
             type="button"
             onClick={() => setTab('rosters')}
-            className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              tab === 'rosters' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              tab === 'rosters' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
             }`}
           >
-            Nelle squadre ({players.filter((p) => p.teamId !== '').length})
+            In squadra ({players.filter((p) => p.teamId !== '').length})
           </button>
           <button
             type="button"
             onClick={() => setTab('history')}
-            className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              tab === 'history' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              tab === 'history' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
             }`}
           >
             Storico ({transfers.length})
           </button>
+          <button
+            type="button"
+            onClick={() => setTab('trades')}
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              tab === 'trades' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+            }`}
+          >
+            Scambi
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('block')}
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              tab === 'block' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+            }`}
+          >
+            Trade Block
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('waivers')}
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              tab === 'waivers' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+            }`}
+          >
+            Waivers
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('faab')}
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              tab === 'faab' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+            }`}
+          >
+            FAAB
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('draft')}
+            className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+              tab === 'draft' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+            }`}
+          >
+            Draft & Keeper
+          </button>
         </div>
 
-        {tab !== 'history' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#5574A6] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        {(tab === 'auctions' || tab === 'free' || tab === 'rosters') && (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div className="relative flex-1 sm:flex-none">
+              <Search className="w-4 h-4 text-[#8EA7C8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Cerca nome o club..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-3 py-1.5 w-44 sm:w-52 bg-white border border-sky-200 rounded-lg text-xs text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+                className="pl-9 pr-3 py-2.5 sm:py-2 w-full sm:w-52 bg-[#0C1A33] border border-sky-400/20 rounded-xl text-xs text-white placeholder:text-[#7B95B8] focus:outline-none focus:border-[#38BDF8]"
               />
             </div>
-            <div className="flex items-center gap-1 p-1 bg-white border border-sky-200 rounded-lg overflow-x-auto shadow-xs">
+            <div className="flex items-center gap-1 p-1 bg-[#0C1A33] border border-sky-400/18 rounded-xl overflow-x-auto">
               {(['ALL', FutsalRole.POR, FutsalRole.ULT, FutsalRole.LAT, FutsalRole.PIV, FutsalRole.UNI] as const).map(
                 (r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => setRoleFilter(r)}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
-                      roleFilter === r ? 'bg-[#0EA5E9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                    className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                      roleFilter === r ? 'bg-[#1256C9] text-white' : 'text-[#9FB4D1] hover:text-white'
                     }`}
                   >
                     {r === 'ALL' ? 'Tutti' : r}
@@ -1254,153 +1302,149 @@ export function MarketView({
 
       {/* TAB: FREE AGENTS */}
       {tab === 'free' && (
-        <div className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
+        <div className="space-y-2.5 sm:space-y-0 sm:bg-[#0C1A33] sm:border sm:border-sky-400/18 sm:rounded-2xl sm:overflow-hidden sm:divide-y sm:divide-sky-400/10">
           {freeAgents.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[#5574A6]">
+            <div className="p-10 rounded-2xl bg-[#0C1A33] border border-sky-400/18 sm:border-0 text-center text-sm text-[#8EA7C8]">
               Nessun calciatore svincolato trovato.
             </div>
           ) : (
-            <div className="divide-y divide-sky-100">
-              {freeAgents.map((p) => {
-                const inAuction = openAuctionPlayerIds.has(p.id);
-                return (
-                  <div
-                    key={p.id}
-                    className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7FBFF] transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <PlayerAvatar
-                        firstName={p.firstName}
-                        lastName={p.lastName}
-                        shirtNumber={p.shirtNumber}
-                        role={p.role}
-                        photoUrl={p.photoUrl}
-                        accentColor={p.avatarAccent}
-                        size="sm"
-                      />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-sm text-[#0B2F6B] truncate">
-                          {p.firstName} {p.lastName}
-                        </div>
-                        <div className="text-xs text-[#5574A6]">
-                          <span
-                            className="font-mono font-semibold"
-                            style={{ color: FUTSAL_ROLE_COLORS[p.role] }}
-                          >
-                            {p.role}
-                          </span>{' '}
-                          · {p.clubName || 'Svincolato'}
-                        </div>
+            freeAgents.map((p) => {
+              const inAuction = openAuctionPlayerIds.has(p.id);
+              return (
+                <div
+                  key={p.id}
+                  className="p-3.5 sm:px-5 sm:py-3.5 rounded-2xl sm:rounded-none bg-[#0C1A33] border border-sky-400/16 sm:border-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <PlayerAvatar
+                      firstName={p.firstName}
+                      lastName={p.lastName}
+                      shirtNumber={p.shirtNumber}
+                      role={p.role}
+                      photoUrl={p.photoUrl}
+                      accentColor={p.avatarAccent}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-white truncate">
+                        {p.firstName} {p.lastName}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-xs text-[#8EA7C8] mt-0.5">
+                        <span
+                          className="font-mono font-bold px-1.5 py-0.5 rounded-md text-[10px] text-white leading-none"
+                          style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
+                        >
+                          {p.role}
+                        </span>
+                        <span className="truncate">{p.clubName || 'Svincolato'}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      {inAuction ? (
-                        <button
-                          type="button"
-                          onClick={() => setTab('auctions')}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold cursor-pointer"
-                        >
-                          <Gavel className="w-3.5 h-3.5" />
-                          In asta
-                        </button>
-                      ) : isAdmin ? (
-                        <button
-                          type="button"
-                          onClick={() => openNewAuctionModal(p)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
-                        >
-                          <Gavel className="w-3.5 h-3.5" />
-                          Apri asta
-                        </button>
-                      ) : null}
-                      {isAdmin && myTeams.length > 0 && !inAuction && (
-                        <button
-                          type="button"
-                          onClick={() => openBuy(p)}
-                          className="inline-flex items-center gap-1 px-2.5 py-2 rounded-lg bg-[#F0F7FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
-                          title="Assegna direttamente senza asta"
-                        >
-                          <ShoppingBag className="w-3.5 h-3.5" />
-                          Assegna
-                        </button>
-                      )}
-                    </div>
                   </div>
-                );
-              })}
-            </div>
+                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+                    {inAuction ? (
+                      <button
+                        type="button"
+                        onClick={() => setTab('auctions')}
+                        className="flex-1 sm:flex-none min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400/16 border border-amber-400/35 text-amber-300 text-xs font-bold cursor-pointer"
+                      >
+                        <Gavel className="w-3.5 h-3.5" />
+                        In asta
+                      </button>
+                    ) : isAdmin ? (
+                      <button
+                        type="button"
+                        onClick={() => openNewAuctionModal(p)}
+                        className="flex-1 sm:flex-none min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0EA5E9] hover:bg-[#38BDF8] text-[#04142E] text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+                      >
+                        <Gavel className="w-3.5 h-3.5" />
+                        Apri asta
+                      </button>
+                    ) : null}
+                    {isAdmin && myTeams.length > 0 && !inAuction && (
+                      <button
+                        type="button"
+                        onClick={() => openBuy(p)}
+                        className="min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#081327] hover:bg-[#122D5E] border border-sky-400/22 text-sky-200 text-xs font-semibold cursor-pointer"
+                        title="Assegna direttamente senza asta"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        Assegna
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
           )}
         </div>
       )}
 
       {/* TAB: OWNED PLAYERS */}
       {tab === 'rosters' && (
-        <div className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
+        <div className="space-y-2.5 sm:space-y-0 sm:bg-[#0C1A33] sm:border sm:border-sky-400/18 sm:rounded-2xl sm:overflow-hidden sm:divide-y sm:divide-sky-400/10">
           {ownedPlayers.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[#5574A6]">
+            <div className="p-10 rounded-2xl bg-[#0C1A33] border border-sky-400/18 sm:border-0 text-center text-sm text-[#8EA7C8]">
               Nessun calciatore attualmente assegnato a una squadra.
             </div>
           ) : (
-            <div className="divide-y divide-sky-100">
-              {ownedPlayers.map((p) => {
-                const ownerTeam = teams.find((t) => t.id === p.teamId);
-                const canSell = Boolean(ownerTeam && ownerTeam.ownerId === user.uid);
-                return (
-                  <div
-                    key={p.id}
-                    className="px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 hover:bg-[#F7FBFF] transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <PlayerAvatar
-                        firstName={p.firstName}
-                        lastName={p.lastName}
-                        shirtNumber={p.shirtNumber}
-                        role={p.role}
-                        photoUrl={p.photoUrl}
-                        accentColor={p.avatarAccent}
-                        size="sm"
-                      />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-sm text-[#0B2F6B] truncate">
-                          {p.firstName} {p.lastName}
-                        </div>
-                        <div className="text-xs text-[#5574A6]">
-                          <span
-                            className="font-mono font-semibold"
-                            style={{ color: FUTSAL_ROLE_COLORS[p.role] }}
-                          >
-                            {p.role}
-                          </span>{' '}
-                          · {ownerTeam?.name ?? 'Squadra'}
-                        </div>
+            ownedPlayers.map((p) => {
+              const ownerTeam = teams.find((t) => t.id === p.teamId);
+              const canSell = Boolean(ownerTeam && ownerTeam.ownerId === user.uid);
+              return (
+                <div
+                  key={p.id}
+                  className="p-3.5 sm:px-5 sm:py-3.5 rounded-2xl sm:rounded-none bg-[#0C1A33] border border-sky-400/16 sm:border-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <PlayerAvatar
+                      firstName={p.firstName}
+                      lastName={p.lastName}
+                      shirtNumber={p.shirtNumber}
+                      role={p.role}
+                      photoUrl={p.photoUrl}
+                      accentColor={p.avatarAccent}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-white truncate">
+                        {p.firstName} {p.lastName}
+                      </div>
+                      <div className="flex items-center gap-1.5 text-xs text-[#8EA7C8] mt-0.5">
+                        <span
+                          className="font-mono font-bold px-1.5 py-0.5 rounded-md text-[10px] text-white leading-none"
+                          style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
+                        >
+                          {p.role}
+                        </span>
+                        <span className="truncate">{ownerTeam?.name ?? 'Squadra'}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {isAdmin && teams.length >= 2 && (
-                        <button
-                          type="button"
-                          onClick={() => openTransfer(p)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F0F7FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
-                        >
-                          <ArrowLeftRight className="w-3.5 h-3.5 text-[#0EA5E9]" />
-                          Trasferisci
-                        </button>
-                      )}
-                      {canSell && (
-                        <button
-                          type="button"
-                          onClick={() => openSell(p)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold cursor-pointer"
-                        >
-                          <Tag className="w-3.5 h-3.5" />
-                          Svincola
-                        </button>
-                      )}
-                    </div>
                   </div>
-                );
-              })}
-            </div>
+                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+                    {isAdmin && teams.length >= 2 && (
+                      <button
+                        type="button"
+                        onClick={() => openTransfer(p)}
+                        className="flex-1 sm:flex-none min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#081327] hover:bg-[#122D5E] border border-sky-400/22 text-sky-200 text-xs font-semibold cursor-pointer"
+                      >
+                        <ArrowLeftRight className="w-3.5 h-3.5 text-[#38BDF8]" />
+                        Trasferisci
+                      </button>
+                    )}
+                    {canSell && (
+                      <button
+                        type="button"
+                        onClick={() => openSell(p)}
+                        className="flex-1 sm:flex-none min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-400/30 text-red-300 text-xs font-semibold cursor-pointer"
+                      >
+                        <Tag className="w-3.5 h-3.5" />
+                        Svincola
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
           )}
         </div>
       )}
@@ -1460,6 +1504,17 @@ export function MarketView({
             </div>
           )}
         </div>
+      )}
+
+      {(tab === 'trades' || tab === 'block' || tab === 'waivers' || tab === 'faab' || tab === 'draft') && (
+        <MarketAdvancedPanel
+          user={user}
+          league={league}
+          teams={teams}
+          players={players}
+          isAdmin={isAdmin}
+          section={tab}
+        />
       )}
 
       {/* MODAL: Create New Auction */}

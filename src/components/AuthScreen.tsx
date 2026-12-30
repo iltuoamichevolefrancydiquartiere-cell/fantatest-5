@@ -207,17 +207,15 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
         <div className="max-w-[1280px] mx-auto h-full px-5 lg:px-8 flex items-center justify-between gap-8">
           <a
             href="#top"
-            className="inline-flex items-center gap-2.5 font-display font-extrabold text-lg lg:text-xl tracking-tight text-[#0B3B8C] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2.5 shrink-0"
+            aria-label="Leghe Fantafutsal™"
           >
             <img
               src={GENERATED_IMAGES.emblem}
-              alt="LEGHE FANTAFUTSAL™"
+              alt="Fantafutsal™"
               referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-lg object-cover bg-[#0B2A5B] border border-sky-200 shadow-xs shrink-0"
+              className="h-8 w-auto object-contain shrink-0 drop-shadow-[0_2px_6px_rgba(7,17,36,0.25)]"
             />
-            <span>
-              LEGHE <span className="text-[#0EA5E9]">FANTAFUTSAL™</span>
-            </span>
           </a>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#2D4A7C]">
@@ -843,16 +841,13 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
       {/* Footer */}
       <footer className="bg-[#082452] text-sky-100 py-8">
         <div className="max-w-[1280px] mx-auto px-5 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <div className="inline-flex items-center gap-2.5 font-display font-bold text-sm text-white">
+          <div className="inline-flex items-center gap-2.5">
             <img
               src={GENERATED_IMAGES.emblem}
-              alt="LEGHE FANTAFUTSAL™"
+              alt="Fantafutsal™"
               referrerPolicy="no-referrer"
-              className="w-8 h-8 rounded-lg object-cover bg-[#0B2A5B] border border-sky-300/35 shrink-0"
+              className="h-7 w-auto object-contain shrink-0"
             />
-            <span>
-              LEGHE <span className="text-sky-300">FANTAFUTSAL™</span>
-            </span>
           </div>
           <div className="flex items-center gap-6">
             <a href="#funzionalita" className="hover:text-white transition-colors">Funzionalità</a>

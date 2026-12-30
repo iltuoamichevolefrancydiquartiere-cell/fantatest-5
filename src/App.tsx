@@ -60,6 +60,16 @@ import { InfermeriaView } from './components/views/InfermeriaView';
 import { StatsView } from './components/views/StatsView';
 import { PressRoomView } from './components/views/PressRoomView';
 import { MatchLiveView } from './components/views/MatchLiveView';
+import { BugReportView } from './components/views/BugReportView';
+import { LiveCenterView } from './components/views/LiveCenterView';
+import { SocialView } from './components/views/SocialView';
+import { HallOfFameView } from './components/views/HallOfFameView';
+import { AssistantView } from './components/views/AssistantView';
+import { AdminCenterView } from './components/views/AdminCenterView';
+import { SettingsView } from './components/views/SettingsView';
+import { SmartNotification } from './types/advanced';
+import { usePreferences } from './lib/preferences';
+import { isAppCreator } from './lib/bugReportService';
 
 const ACTIVE_LEAGUE_STORAGE_KEY = 'fantacreator_active_league_id';
 
@@ -88,6 +98,8 @@ function FantaCreatorApp() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [players, setPlayers] = useState<Player[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
+  const [smartNotifications, setSmartNotifications] = useState<SmartNotification[]>([]);
+  const { prefs } = usePreferences();
   const [auctions, setAuctions] = useState<Auction[]>([]);
   const [sealedRounds, setSealedRounds] = useState<SealedRound[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
@@ -330,6 +342,21 @@ function FantaCreatorApp() {
         )
       : () => {};
 
+    const unsubSmartNotifications = onSnapshot(
+      query(collection(db, base, 'smartNotifications'), limit(25)),
+      (snap) => {
+        const rows = snap.docs
+          .map((d) => d.data() as SmartNotification)
+          .sort((a, b) => {
+            const ta = (a.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+            const tb = (b.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+            return tb - ta;
+          });
+        setSmartNotifications(rows);
+      },
+      () => setSmartNotifications([]),
+    );
+
     if (!isSelectedCustom) {
       setNotifications([]);
     }
@@ -345,6 +372,7 @@ function FantaCreatorApp() {
       unsubCrests();
       unsubPlayerAvatars();
       unsubNotifications();
+      unsubSmartNotifications();
     };
   }, [authReady, uid, selectedId, activeLeague?.mode]);
 
@@ -364,9 +392,9 @@ function FantaCreatorApp() {
     }
   }, [user, activeLeague, activeLeagueIsCustom, teams]);
 
-  // Clear selected match when switching away from championship
+  // Clear selected match when switching away from championship/livecenter
   useEffect(() => {
-    if (activeView !== 'championship') {
+    if (activeView !== 'championship' && activeView !== 'livecenter') {
       setSelectedMatchId(null);
     }
   }, [activeView, activeLeague?.id]);
@@ -385,8 +413,22 @@ function FantaCreatorApp() {
 
   const isAdmin = useMemo(() => {
     if (!user || !activeLeague) return false;
-    return activeLeague.ownerId === user.uid;
-  }, [user, activeLeague]);
+    if (activeLeague.ownerId === user.uid) return true;
+    return members.some(
+      (m) => m.uid === user.uid && (m.role === 'president' || m.role === 'admin'),
+    );
+  }, [user, activeLeague, members]);
+
+  const filteredSmartNotifications = useMemo(() => {
+    if (!user) return [];
+    return smartNotifications.filter(
+      (sn) =>
+        (!sn.targetUid || sn.targetUid === user.uid) &&
+        prefs.notifications[sn.category] !== false,
+    );
+  }, [smartNotifications, user, prefs.notifications]);
+
+  const isCreator = useMemo(() => isAppCreator(user), [user]);
 
   const handleSelectLeaguePreset = (preset: 'custom' | 'serie_a1') => {
     setLeaguePreset(preset);
@@ -559,7 +601,9 @@ function FantaCreatorApp() {
         activeLeague={activeLeague}
         activeView={activeView}
         isAdmin={isAdmin}
+        isCreator={isCreator}
         injuredCount={injuredCount}
+        smartNotifications={filteredSmartNotifications}
         onSelectView={setActiveView}
         onSelectLeague={(id) => setActiveLeagueId(id)}
         onSignOut={handleSignOut}
@@ -696,8 +740,62 @@ function FantaCreatorApp() {
                 teams={teams}
                 players={players}
                 matches={matches}
+                currentUserId={user.uid}
               />
             )}
+            {activeView === 'livecenter' && (
+              <LiveCenterView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                matches={matches}
+                isAdmin={isAdmin}
+                onOpenMatchPitch={(matchId) => {
+                  setSelectedMatchId(matchId);
+                  setActiveView('championship');
+                }}
+              />
+            )}
+            {activeView === 'social' && (
+              <SocialView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                members={members}
+                matches={matches}
+                isAdmin={isAdmin}
+              />
+            )}
+            {activeView === 'hof' && (
+              <HallOfFameView
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                matches={matches}
+              />
+            )}
+            {activeView === 'assistant' && (
+              <AssistantView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                matches={matches}
+              />
+            )}
+            {activeView === 'admin' && (
+              <AdminCenterView
+                user={user}
+                league={activeLeague}
+                teams={teams}
+                players={players}
+                matches={matches}
+                members={members}
+                isAdmin={isAdmin}
+              />
+            )}
+            {activeView === 'settings' && <SettingsView />}
             {activeView === 'pressroom' && activeLeagueIsCustom && (
               <PressRoomView
                 user={user}
@@ -710,6 +808,9 @@ function FantaCreatorApp() {
             )}
             {activeView === 'scoring' && (
               <ScoringView league={activeLeague} isAdmin={isAdmin} />
+            )}
+            {activeView === 'bugs' && (
+              <BugReportView user={user} league={activeLeague} />
             )}
           </>
         )}
