@@ -1,8 +1,10 @@
 export const GENERATED_IMAGES = {
-  heroArena: '/src/assets/images/hero_futsal_arena_1798213415468.jpg',
-  ballSpotlight: '/src/assets/images/futsal_ball_spotlight_1798213415045.jpg',
+  heroArena: '/src/assets/images/hero_futsal_indigo_arena_1798813834935.jpg',
+  ballSpotlight: '/src/assets/images/ball_futsal_indigo_spotlight_1798813834151.jpg',
   benchTactics: '/src/assets/images/futsal_bench_tactics_1798213415070.jpg',
-  emblem: '/assets/aistudio/Logo_sportivo_Fantafutsal_trasparente_0fe05991.png',
+  wordmark: '/assets/aistudio/fantafutsal_wordmark_viola.png',
+  emblem: '/assets/aistudio/vioa_b463a186.png',
+  mascot: '/assets/aistudio/vioa_b463a186.png',
 } as const;
 
 export enum FutsalRole {
@@ -319,11 +321,11 @@ export const FUTSAL_ROLE_SHORT: Record<FutsalRole, string> = {
 };
 
 export const FUTSAL_ROLE_COLORS: Record<FutsalRole, string> = {
-  [FutsalRole.POR]: '#F59E0B',
-  [FutsalRole.ULT]: '#3B82F6',
-  [FutsalRole.LAT]: '#06B6D4',
-  [FutsalRole.PIV]: '#EF4444',
-  [FutsalRole.UNI]: '#10B981',
+  [FutsalRole.POR]: '#E9B85B',
+  [FutsalRole.ULT]: '#8299ED',
+  [FutsalRole.LAT]: '#9388F0',
+  [FutsalRole.PIV]: '#E66B76',
+  [FutsalRole.UNI]: '#55C78A',
 };
 
 export type FutsalFormation =

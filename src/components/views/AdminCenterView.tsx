@@ -177,9 +177,9 @@ export function AdminCenterView({
 
   if (!league) {
     return (
-      <div className="p-10 rounded-2xl bg-white border border-sky-200 text-center space-y-2 shadow-xs">
-        <Shield className="w-9 h-9 text-[#0EA5E9] mx-auto" />
-        <h2 className="font-display font-bold text-lg text-[#0B2F6B]">
+      <div className="p-10 rounded-2xl bg-white border border-[var(--ff-border)] text-center space-y-2 shadow-xs">
+        <Shield className="w-9 h-9 text-[var(--ff-link)] mx-auto" />
+        <h2 className="font-display font-bold text-lg text-[var(--ff-text)]">
           Seleziona o crea una lega
         </h2>
       </div>
@@ -188,12 +188,12 @@ export function AdminCenterView({
 
   if (!isAdmin) {
     return (
-      <div className="p-10 rounded-2xl bg-white border border-sky-200 text-center space-y-2 shadow-xs">
+      <div className="p-10 rounded-2xl bg-white border border-[var(--ff-border)] text-center space-y-2 shadow-xs">
         <Shield className="w-9 h-9 text-amber-500 mx-auto" />
-        <h2 className="font-display font-bold text-lg text-[#0B2F6B]">
+        <h2 className="font-display font-bold text-lg text-[var(--ff-text)]">
           Accesso riservato agli amministratori
         </h2>
-        <p className="text-sm text-[#5574A6]">
+        <p className="text-sm text-[var(--ff-text-muted)]">
           Solo il Presidente o un co-amministratore di questa lega può aprire il Centro Admin.
         </p>
       </div>
@@ -278,7 +278,7 @@ export function AdminCenterView({
   return (
     <div className="space-y-5">
       {/* Tabs */}
-      <div className="flex items-center gap-1 p-1 bg-[#0C1A33] border border-sky-400/18 rounded-2xl overflow-x-auto">
+      <div className="flex items-center gap-1 p-1 bg-[#252344] border border-[#6554D9]/18 rounded-2xl overflow-x-auto">
         {(
           [
             { id: 'roles', label: 'Ruoli & Squadre', icon: Users },
@@ -297,8 +297,8 @@ export function AdminCenterView({
               onClick={() => setTab(item.id)}
               className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                 tab === item.id
-                  ? 'bg-[#0EA5E9] text-[#04142E] font-bold'
-                  : 'text-[#9FB4D1] hover:text-white'
+                  ? 'bg-[#D9F45B] text-[#19172D] font-bold'
+                  : 'text-[var(--ff-text-muted)] hover:text-white'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -322,8 +322,8 @@ export function AdminCenterView({
       {/* TAB: ROLES & OWNERSHIP */}
       {tab === 'roles' && (
         <div className="space-y-5">
-          <div className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-4">
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+          <div className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-4">
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
               Ruoli e autorizzazioni membri
             </h3>
             <div className="space-y-3">
@@ -333,14 +333,14 @@ export function AdminCenterView({
                 return (
                   <div
                     key={m.uid}
-                    className="p-4 rounded-xl bg-[#F4F9FF] border border-sky-100 space-y-3"
+                    className="p-4 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] space-y-3"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
-                        <div className="font-bold text-sm text-[#0B2F6B]">
+                        <div className="font-bold text-sm text-[var(--ff-text)]">
                           {m.displayName || 'Allenatore'} {isOwner ? '(Creatore lega)' : ''}
                         </div>
-                        <div className="text-[11px] text-[#5574A6] font-mono">{m.uid}</div>
+                        <div className="text-[11px] text-[var(--ff-text-muted)] font-mono">{m.uid}</div>
                       </div>
                       <select
                         disabled={isOwner}
@@ -360,7 +360,7 @@ export function AdminCenterView({
                               setErr(e2 instanceof Error ? e2.message : 'Errore ruolo.'),
                             );
                         }}
-                        className="bg-white border border-sky-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#0B2A5B] disabled:opacity-60"
+                        className="bg-white border border-[var(--ff-border)] rounded-lg px-3 py-1.5 text-xs font-semibold text-[var(--ff-text)] disabled:opacity-60"
                       >
                         <option value="president">Presidente</option>
                         <option value="admin">Amministratore</option>
@@ -368,7 +368,7 @@ export function AdminCenterView({
                       </select>
                     </div>
                     {!isOwner && (
-                      <div className="flex flex-wrap gap-3 text-xs text-[#2D4A7C]">
+                      <div className="flex flex-wrap gap-3 text-xs text-[var(--ff-text-muted)]">
                         {PERM_LABELS.map(({ key, label }) => (
                           <label key={key} className="inline-flex items-center gap-1.5 cursor-pointer">
                             <input
@@ -420,9 +420,9 @@ export function AdminCenterView({
                 setErr(e2 instanceof Error ? e2.message : 'Errore trasferimento.');
               }
             }}
-            className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3"
+            className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3"
           >
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
               Trasferimento proprietà squadra
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -430,7 +430,7 @@ export function AdminCenterView({
                 required
                 value={transferTeamId}
                 onChange={(e) => setTransferTeamId(e.target.value)}
-                className="bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-xs text-[#0B2A5B]"
+                className="bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-xs text-[var(--ff-text)]"
               >
                 <option value="">Seleziona squadra...</option>
                 {teams.map((t) => (
@@ -443,7 +443,7 @@ export function AdminCenterView({
                 required
                 value={transferNewOwnerUid}
                 onChange={(e) => setTransferNewOwnerUid(e.target.value)}
-                className="bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-xs text-[#0B2A5B]"
+                className="bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-xs text-[var(--ff-text)]"
               >
                 <option value="">Nuovo proprietario...</option>
                 {members.map((m) => (
@@ -454,7 +454,7 @@ export function AdminCenterView({
               </select>
               <button
                 type="submit"
-                className="px-4 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
               >
                 Trasferisci proprietà
               </button>
@@ -467,14 +467,14 @@ export function AdminCenterView({
       {tab === 'config' && (
         <form
           onSubmit={handleSaveConfig}
-          className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-4"
+          className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-4"
         >
-          <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+          <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
             Regole avanzate mercato, Dynasty & community
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             <label className="space-y-1">
-              <span className="font-semibold text-[#0B2F6B] block">Modalità Lega</span>
+              <span className="font-semibold text-[var(--ff-text)] block">Modalità Lega</span>
               <select
                 value={cfgDraft.keeperMode}
                 onChange={(e) =>
@@ -483,7 +483,7 @@ export function AdminCenterView({
                     keeperMode: e.target.value as LeagueAdvancedConfig['keeperMode'],
                   }))
                 }
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-[#0B2A5B]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-[var(--ff-text)]"
               >
                 <option value="none">Standard (reset ogni stagione)</option>
                 <option value="keeper">Keeper (conserva parte della rosa)</option>
@@ -491,7 +491,7 @@ export function AdminCenterView({
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0B2F6B] block">Max Keeper per squadra</span>
+              <span className="font-semibold text-[var(--ff-text)] block">Max Keeper per squadra</span>
               <input
                 type="number"
                 min={0}
@@ -500,11 +500,11 @@ export function AdminCenterView({
                 onChange={(e) =>
                   setCfgDraft((p) => ({ ...p, maxKeepers: Number(e.target.value) }))
                 }
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-[#0B2A5B]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-[var(--ff-text)]"
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold text-[#0B2F6B] block">Budget FAAB iniziale</span>
+              <span className="font-semibold text-[var(--ff-text)] block">Budget FAAB iniziale</span>
               <input
                 type="number"
                 min={0}
@@ -513,11 +513,11 @@ export function AdminCenterView({
                 onChange={(e) =>
                   setCfgDraft((p) => ({ ...p, faabBudget: Number(e.target.value) }))
                 }
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-[#0B2A5B]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-[var(--ff-text)]"
               />
             </label>
           </div>
-          <div className="flex flex-wrap gap-5 pt-2 text-xs text-[#2D4A7C]">
+          <div className="flex flex-wrap gap-5 pt-2 text-xs text-[var(--ff-text-muted)]">
             <label className="inline-flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -561,7 +561,7 @@ export function AdminCenterView({
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
           >
             Salva configurazione
           </button>
@@ -592,9 +592,9 @@ export function AdminCenterView({
                 setErr(e2 instanceof Error ? e2.message : 'Errore crediti.');
               }
             }}
-            className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3"
+            className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3"
           >
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
               Modifica crediti e FAAB squadra
             </h3>
             <select
@@ -608,7 +608,7 @@ export function AdminCenterView({
                   setFaabVal(t.faabCredits ?? currentConfig.faabBudget);
                 }
               }}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-xs text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-xs text-[var(--ff-text)]"
             >
               <option value="">Seleziona squadra...</option>
               {teams.map((t) => (
@@ -619,23 +619,23 @@ export function AdminCenterView({
             </select>
             <div className="grid grid-cols-2 gap-3">
               <label className="text-xs space-y-1">
-                <span className="text-[#5574A6]">Crediti mercato</span>
+                <span className="text-[var(--ff-text-muted)]">Crediti mercato</span>
                 <input
                   type="number"
                   min={0}
                   value={creditVal}
                   onChange={(e) => setCreditVal(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2 font-mono text-[#0B2A5B]"
+                  className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2 font-mono text-[var(--ff-text)]"
                 />
               </label>
               <label className="text-xs space-y-1">
-                <span className="text-[#5574A6]">Budget FAAB</span>
+                <span className="text-[var(--ff-text-muted)]">Budget FAAB</span>
                 <input
                   type="number"
                   min={0}
                   value={faabVal}
                   onChange={(e) => setFaabVal(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2 font-mono text-[#0B2A5B]"
+                  className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2 font-mono text-[var(--ff-text)]"
                 />
               </label>
             </div>
@@ -645,11 +645,11 @@ export function AdminCenterView({
               value={creditReason}
               onChange={(e) => setCreditReason(e.target.value)}
               placeholder="Motivo (salvato nell’audit log)"
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2 text-xs text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2 text-xs text-[var(--ff-text)]"
             />
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
             >
               Aggiorna crediti
             </button>
@@ -682,9 +682,9 @@ export function AdminCenterView({
                 setErr(e2 instanceof Error ? e2.message : 'Errore risultato.');
               }
             }}
-            className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3"
+            className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3"
           >
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
               Correzione punteggio / rinvio partita
             </h3>
             <select
@@ -700,7 +700,7 @@ export function AdminCenterView({
                   setOvPostponed(Boolean(m.postponed));
                 }
               }}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-xs text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-xs text-[var(--ff-text)]"
             >
               {matches.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -710,47 +710,47 @@ export function AdminCenterView({
             </select>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <label className="space-y-1">
-                <span className="text-[#5574A6]">Gol Casa</span>
+                <span className="text-[var(--ff-text-muted)]">Gol Casa</span>
                 <input
                   type="number"
                   min={0}
                   value={ovHomeGoals}
                   onChange={(e) => setOvHomeGoals(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-2 py-1.5 font-mono text-[#0B2A5B]"
+                  className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-2 py-1.5 font-mono text-[var(--ff-text)]"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[#5574A6]">Gol Trasf.</span>
+                <span className="text-[var(--ff-text-muted)]">Gol Trasf.</span>
                 <input
                   type="number"
                   min={0}
                   value={ovAwayGoals}
                   onChange={(e) => setOvAwayGoals(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-2 py-1.5 font-mono text-[#0B2A5B]"
+                  className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-2 py-1.5 font-mono text-[var(--ff-text)]"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[#5574A6]">FP Casa</span>
+                <span className="text-[var(--ff-text-muted)]">FP Casa</span>
                 <input
                   type="number"
                   step="0.5"
                   value={ovHomeFp}
                   onChange={(e) => setOvHomeFp(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-2 py-1.5 font-mono text-[#0B2A5B]"
+                  className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-2 py-1.5 font-mono text-[var(--ff-text)]"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[#5574A6]">FP Trasf.</span>
+                <span className="text-[var(--ff-text-muted)]">FP Trasf.</span>
                 <input
                   type="number"
                   step="0.5"
                   value={ovAwayFp}
                   onChange={(e) => setOvAwayFp(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-2 py-1.5 font-mono text-[#0B2A5B]"
+                  className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-2 py-1.5 font-mono text-[var(--ff-text)]"
                 />
               </label>
             </div>
-            <label className="inline-flex items-center gap-2 text-xs text-[#2D4A7C] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs text-[var(--ff-text-muted)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={ovPostponed}
@@ -764,11 +764,11 @@ export function AdminCenterView({
               value={ovReason}
               onChange={(e) => setOvReason(e.target.value)}
               placeholder="Motivo modifica o rinvio"
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2 text-xs text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2 text-xs text-[var(--ff-text)]"
             />
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
             >
               Applica modifica partita
             </button>
@@ -795,9 +795,9 @@ export function AdminCenterView({
                 setErr(e2 instanceof Error ? e2.message : 'Errore invio avviso.');
               }
             }}
-            className="lg:col-span-2 bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3"
+            className="lg:col-span-2 bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3"
           >
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
               Invia avviso amministratore / decisione disputa
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -808,7 +808,7 @@ export function AdminCenterView({
                 value={noticeTitle}
                 onChange={(e) => setNoticeTitle(e.target.value)}
                 placeholder="Titolo avviso..."
-                className="bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-xs text-[#0B2A5B]"
+                className="bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-xs text-[var(--ff-text)]"
               />
               <input
                 type="text"
@@ -816,11 +816,11 @@ export function AdminCenterView({
                 value={noticeBody}
                 onChange={(e) => setNoticeBody(e.target.value)}
                 placeholder="Testo breve..."
-                className="bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-xs text-[#0B2A5B]"
+                className="bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-xs text-[var(--ff-text)]"
               />
               <button
                 type="submit"
-                className="px-4 py-2.5 rounded-xl bg-[#0EA5E9] hover:bg-sky-400 text-[#04142E] text-xs font-bold cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#D9F45B] hover:bg-sky-400 text-[#19172D] text-xs font-bold cursor-pointer"
               >
                 Invia a tutta la lega
               </button>
@@ -857,9 +857,9 @@ export function AdminCenterView({
                 setErr(e2 instanceof Error ? e2.message : 'Errore creazione competizione.');
               }
             }}
-            className="lg:col-span-2 bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3 h-fit"
+            className="lg:col-span-2 bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3 h-fit"
           >
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
               Nuova competizione (Playoff / Coppa / Supercoppa)
             </h3>
             <input
@@ -869,12 +869,12 @@ export function AdminCenterView({
               value={compName}
               onChange={(e) => setCompName(e.target.value)}
               placeholder="Es. Coppa di Lega 2026"
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-xs text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-xs text-[var(--ff-text)]"
             />
             <select
               value={compType}
               onChange={(e) => setCompType(e.target.value as CompetitionType)}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-xs text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-xs text-[var(--ff-text)]"
             >
               <option value="coppa">Coppa</option>
               <option value="playoff">Playoff</option>
@@ -883,10 +883,10 @@ export function AdminCenterView({
               <option value="torneo">Torneo parallelo</option>
             </select>
             <div className="space-y-1.5 text-xs">
-              <div className="font-semibold text-[#5574A6]">Squadre partecipanti:</div>
+              <div className="font-semibold text-[var(--ff-text-muted)]">Squadre partecipanti:</div>
               <div className="grid grid-cols-1 gap-1 max-h-48 overflow-y-auto">
                 {teams.map((t) => (
-                  <label key={t.id} className="flex items-center gap-2 cursor-pointer text-[#2D4A7C]">
+                  <label key={t.id} className="flex items-center gap-2 cursor-pointer text-[var(--ff-text-muted)]">
                     <input
                       type="checkbox"
                       checked={compTeamIds.includes(t.id)}
@@ -903,7 +903,7 @@ export function AdminCenterView({
             </div>
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
             >
               Crea tabellone
             </button>
@@ -911,21 +911,21 @@ export function AdminCenterView({
 
           <div className="lg:col-span-3 space-y-3">
             {competitions.length === 0 ? (
-              <div className="bg-white border border-sky-200 rounded-2xl p-8 text-center text-sm text-[#5574A6]">
+              <div className="bg-white border border-[var(--ff-border)] rounded-2xl p-8 text-center text-sm text-[var(--ff-text-muted)]">
                 Nessuna competizione parallela ancora creata.
               </div>
             ) : (
               competitions.map((comp) => (
                 <div
                   key={comp.id}
-                  className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3"
+                  className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <div className="font-display font-bold text-sm text-[#0B2F6B]">
+                      <div className="font-display font-bold text-sm text-[var(--ff-text)]">
                         {comp.name}
                       </div>
-                      <div className="text-[11px] text-[#5574A6] uppercase">
+                      <div className="text-[11px] text-[var(--ff-text-muted)] uppercase">
                         {comp.type} · {comp.status === 'completed' ? 'Conclusa' : 'Attiva'}
                         {comp.winnerTeamName ? ` · Vincitore: ${comp.winnerTeamName}` : ''}
                       </div>
@@ -935,9 +935,9 @@ export function AdminCenterView({
                     {comp.matches.map((cm) => (
                       <div
                         key={cm.id}
-                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F4F9FF] border border-sky-100 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs"
                       >
-                        <span className="font-semibold text-[#0B2F6B]">
+                        <span className="font-semibold text-[var(--ff-text)]">
                           {cm.stage}: {cm.homeTeamName} vs {cm.awayTeamName}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -946,7 +946,7 @@ export function AdminCenterView({
                             min={0}
                             defaultValue={cm.homeGoals}
                             id={`cg-h-${cm.id}`}
-                            className="w-12 bg-white border border-sky-200 rounded px-1.5 py-1 text-center font-mono text-[#0B2A5B]"
+                            className="w-12 bg-white border border-[var(--ff-border)] rounded px-1.5 py-1 text-center font-mono text-[var(--ff-text)]"
                           />
                           <span>-</span>
                           <input
@@ -954,7 +954,7 @@ export function AdminCenterView({
                             min={0}
                             defaultValue={cm.awayGoals}
                             id={`cg-a-${cm.id}`}
-                            className="w-12 bg-white border border-sky-200 rounded px-1.5 py-1 text-center font-mono text-[#0B2A5B]"
+                            className="w-12 bg-white border border-[var(--ff-border)] rounded px-1.5 py-1 text-center font-mono text-[var(--ff-text)]"
                           />
                           <button
                             type="button"
@@ -971,7 +971,7 @@ export function AdminCenterView({
                                   setErr(e2 instanceof Error ? e2.message : 'Errore gara.'),
                                 );
                             }}
-                            className="px-2.5 py-1 rounded-lg bg-[#1256C9] text-white font-semibold cursor-pointer"
+                            className="px-2.5 py-1 rounded-lg bg-[#6554D9] text-white font-semibold cursor-pointer"
                           >
                             Salva
                           </button>
@@ -991,12 +991,12 @@ export function AdminCenterView({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <form
             onSubmit={handleArchiveSeason}
-            className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3"
+            className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3"
           >
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
               Archivia stagione nell’Albo d’Oro
             </h3>
-            <p className="text-xs text-[#5574A6]">
+            <p className="text-xs text-[var(--ff-text-muted)]">
               Salva una fotografia definitiva della classifica attuale, campione, capocannoniere,
               miglior portiere e keeper selezionati senza cancellare i dati attivi.
             </p>
@@ -1007,7 +1007,7 @@ export function AdminCenterView({
               value={seasonLabel}
               onChange={(e) => setSeasonLabel(e.target.value)}
               placeholder="Es. 2025/26"
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-sm text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-sm text-[var(--ff-text)]"
             />
             <textarea
               maxLength={240}
@@ -1015,32 +1015,32 @@ export function AdminCenterView({
               value={seasonNotes}
               onChange={(e) => setSeasonNotes(e.target.value)}
               placeholder="Note storiche opzionali..."
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2 text-xs text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2 text-xs text-[var(--ff-text)]"
             />
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
             >
               Archivia stagione corrente
             </button>
           </form>
 
-          <div className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-4">
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+          <div className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-4">
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
               Esportazioni CSV e Backup JSON
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => exportStandingsCsv(league, teams, matches)}
-                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#F4F9FF] border border-sky-200 text-xs font-semibold text-[#0B3B8C] hover:bg-sky-100 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs font-semibold text-[var(--ff-link)] hover:bg-[var(--ff-surface-2)] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" /> Classifica CSV
               </button>
               <button
                 type="button"
                 onClick={() => exportRostersCsv(league, teams, players)}
-                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#F4F9FF] border border-sky-200 text-xs font-semibold text-[#0B3B8C] hover:bg-sky-100 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs font-semibold text-[var(--ff-link)] hover:bg-[var(--ff-surface-2)] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" /> Rose CSV
               </button>
@@ -1052,22 +1052,22 @@ export function AdminCenterView({
                     computeAdvancedPlayerStats(players, teams, league.scoringRules),
                   )
                 }
-                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#F4F9FF] border border-sky-200 text-xs font-semibold text-[#0B3B8C] hover:bg-sky-100 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs font-semibold text-[var(--ff-link)] hover:bg-[var(--ff-surface-2)] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" /> Statistiche CSV
               </button>
               <button
                 type="button"
                 onClick={() => exportLeagueBackupJson(league, teams, players, matches)}
-                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#1256C9] text-white text-xs font-semibold hover:bg-[#0B3B8C] cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#6554D9] text-white text-xs font-semibold hover:bg-[#302B68] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" /> Backup JSON completo
               </button>
             </div>
 
-            <div className="pt-3 border-t border-sky-100 space-y-2">
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#0B2F6B] cursor-pointer">
-                <Upload className="w-4 h-4 text-[#0EA5E9]" />
+            <div className="pt-3 border-t border-[var(--ff-border)] space-y-2">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--ff-text)] cursor-pointer">
+                <Upload className="w-4 h-4 text-[var(--ff-link)]" />
                 Verifica file di backup JSON (sola lettura)
                 <input
                   type="file"
@@ -1095,21 +1095,21 @@ export function AdminCenterView({
 
       {/* TAB: AUDIT LOG */}
       {tab === 'audit' && (
-        <div className="bg-white border border-sky-200 rounded-2xl overflow-hidden shadow-xs">
+        <div className="bg-white border border-[var(--ff-border)] rounded-2xl overflow-hidden shadow-xs">
           {auditLogs.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#5574A6]">
+            <div className="p-8 text-center text-sm text-[var(--ff-text-muted)]">
               Nessuna modifica amministrativa registrata finora.
             </div>
           ) : (
-            <div className="divide-y divide-sky-100">
+            <div className="divide-y divide-[var(--ff-border)]">
               {auditLogs.map((log) => (
                 <div
                   key={log.id}
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-0.5 min-w-0">
-                    <div className="text-sm font-semibold text-[#0B2F6B]">{log.action}</div>
-                    <div className="text-[11px] text-[#5574A6]">
+                    <div className="text-sm font-semibold text-[var(--ff-text)]">{log.action}</div>
+                    <div className="text-[11px] text-[var(--ff-text-muted)]">
                       {log.actorName} · Categoria: <span className="uppercase">{log.category}</span>
                       {log.reverted ? ' · ANNULLATO (ROLLBACK)' : ''}
                     </div>

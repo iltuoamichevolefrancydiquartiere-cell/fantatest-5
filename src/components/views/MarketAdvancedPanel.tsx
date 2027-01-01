@@ -205,13 +205,13 @@ export function MarketAdvancedPanel({
       {section === 'trades' && (
         <div className="space-y-4">
           {myTeam && targetTeam && advConfig.transferWindowOpen ? (
-            <form onSubmit={handleSendTrade} className="rounded-2xl bg-white border border-sky-200 p-4 space-y-4">
+            <form onSubmit={handleSendTrade} className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display font-bold text-base text-[#0B2F6B] flex items-center gap-2">
-                  <ArrowLeftRight className="w-4 h-4 text-[#0EA5E9]" />
+                <h3 className="font-display font-bold text-base text-[var(--ff-text)] flex items-center gap-2">
+                  <ArrowLeftRight className="w-4 h-4 text-[var(--ff-link)]" />
                   Nuova proposta di scambio (multiplo + crediti)
                 </h3>
-                <select value={targetTeam.id} onChange={(e) => { setToTeamId(e.target.value); setRequestIds([]); }} className="rounded-xl border border-sky-200 px-3 py-1.5 text-xs">
+                <select value={targetTeam.id} onChange={(e) => { setToTeamId(e.target.value); setRequestIds([]); }} className="rounded-xl border border-[var(--ff-border)] px-3 py-1.5 text-xs">
                   {teams.filter((t) => t.id !== myTeam.id).map((t) => (
                     <option key={t.id} value={t.id}>Verso: {t.name}</option>
                   ))}
@@ -219,7 +219,7 @@ export function MarketAdvancedPanel({
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-[#0B2F6B]">Offri ({myTeam.name})</div>
+                  <div className="text-xs font-bold text-[var(--ff-text)]">Offri ({myTeam.name})</div>
                   <div className="max-h-[160px] overflow-y-auto space-y-1">
                     {myPlayers.map((p) => {
                       const sel = offerIds.includes(p.id);
@@ -228,21 +228,21 @@ export function MarketAdvancedPanel({
                           key={p.id}
                           type="button"
                           onClick={() => setOfferIds((prev) => sel ? prev.filter((x) => x !== p.id) : [...prev, p.id].slice(0, 5))}
-                          className={`w-full px-3 py-1.5 rounded-lg border text-xs text-left cursor-pointer ${sel ? 'bg-[#1256C9] text-white border-sky-400' : 'bg-sky-50 border-sky-200'}`}
+                          className={`w-full px-3 py-1.5 rounded-lg border text-xs text-left cursor-pointer ${sel ? 'bg-[#6554D9] text-white border-[#6554D9]' : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)]'}`}
                         >
                           {p.firstName} {p.lastName} · {p.role}
                         </button>
                       );
                     })}
                   </div>
-                  <label className="block text-[11px] text-[#5574A6]">
+                  <label className="block text-[11px] text-[var(--ff-text-muted)]">
                     Crediti offerti (disp. {myTeam.credits})
-                    <input type="number" min={0} max={myTeam.credits} value={offerCr} onChange={(e) => setOfferCr(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-sky-200 px-2.5 py-1.5 text-xs font-mono" />
+                    <input type="number" min={0} max={myTeam.credits} value={offerCr} onChange={(e) => setOfferCr(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-[var(--ff-border)] px-2.5 py-1.5 text-xs font-mono" />
                   </label>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-xs font-bold text-[#0B2F6B]">Chiedi ({targetTeam.name})</div>
+                  <div className="text-xs font-bold text-[var(--ff-text)]">Chiedi ({targetTeam.name})</div>
                   <div className="max-h-[160px] overflow-y-auto space-y-1">
                     {targetPlayers.map((p) => {
                       const sel = requestIds.includes(p.id);
@@ -251,29 +251,29 @@ export function MarketAdvancedPanel({
                           key={p.id}
                           type="button"
                           onClick={() => setRequestIds((prev) => sel ? prev.filter((x) => x !== p.id) : [...prev, p.id].slice(0, 5))}
-                          className={`w-full px-3 py-1.5 rounded-lg border text-xs text-left cursor-pointer ${sel ? 'bg-[#1256C9] text-white border-sky-400' : 'bg-sky-50 border-sky-200'}`}
+                          className={`w-full px-3 py-1.5 rounded-lg border text-xs text-left cursor-pointer ${sel ? 'bg-[#6554D9] text-white border-[#6554D9]' : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)]'}`}
                         >
                           {p.firstName} {p.lastName} · {p.role}
                         </button>
                       );
                     })}
                   </div>
-                  <label className="block text-[11px] text-[#5574A6]">
+                  <label className="block text-[11px] text-[var(--ff-text-muted)]">
                     Crediti richiesti
-                    <input type="number" min={0} value={requestCr} onChange={(e) => setRequestCr(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-sky-200 px-2.5 py-1.5 text-xs font-mono" />
+                    <input type="number" min={0} value={requestCr} onChange={(e) => setRequestCr(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-[var(--ff-border)] px-2.5 py-1.5 text-xs font-mono" />
                   </label>
                 </div>
               </div>
 
               <div className="grid sm:grid-cols-[1fr_140px_auto] gap-2">
-                <input type="text" placeholder="Nota o motivazione dello scambio..." value={tradeNote} onChange={(e) => setTradeNote(e.target.value)} className="rounded-xl border border-sky-200 px-3 py-2 text-xs" />
-                <select value={expiresHours} onChange={(e) => setExpiresHours(Number(e.target.value))} className="rounded-xl border border-sky-200 px-2.5 py-2 text-xs">
+                <input type="text" placeholder="Nota o motivazione dello scambio..." value={tradeNote} onChange={(e) => setTradeNote(e.target.value)} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs" />
+                <select value={expiresHours} onChange={(e) => setExpiresHours(Number(e.target.value))} className="rounded-xl border border-[var(--ff-border)] px-2.5 py-2 text-xs">
                   <option value={12}>Scade in 12h</option>
                   <option value={24}>Scade in 24h</option>
                   <option value={48}>Scade in 48h</option>
                   <option value={72}>Scade in 72h</option>
                 </select>
-                <button type="submit" className="px-4 py-2 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer">
+                <button type="submit" className="px-4 py-2 rounded-xl bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer">
                   Invia offerta
                 </button>
               </div>
@@ -285,10 +285,10 @@ export function MarketAdvancedPanel({
           )}
 
           {/* Lista Trattative */}
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-3">
-            <h4 className="font-display font-bold text-sm text-[#0B2F6B]">Trattative e cronologia ({trades.length})</h4>
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-3">
+            <h4 className="font-display font-bold text-sm text-[var(--ff-text)]">Trattative e cronologia ({trades.length})</h4>
             {trades.length === 0 ? (
-              <p className="text-xs text-[#5574A6] py-4 text-center">Nessuna trattativa registrata.</p>
+              <p className="text-xs text-[var(--ff-text-muted)] py-4 text-center">Nessuna trattativa registrata.</p>
             ) : (
               <div className="space-y-2.5">
                 {trades.map((tr) => {
@@ -298,10 +298,10 @@ export function MarketAdvancedPanel({
                   const offeredNames = tr.offeredPlayerIds.map((id) => playerMap.get(id)?.lastName || id).join(', ');
                   const reqNames = tr.requestedPlayerIds.map((id) => playerMap.get(id)?.lastName || id).join(', ');
                   return (
-                    <div key={tr.id} className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs space-y-2">
+                    <div key={tr.id} className="p-3 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="font-bold text-[#0B2F6B]">{tr.fromTeamName} ↔ {tr.toTeamName}</div>
-                        <span className="px-2 py-0.5 rounded bg-white border border-sky-200 text-[10px] font-mono uppercase">
+                        <div className="font-bold text-[var(--ff-text)]">{tr.fromTeamName} ↔ {tr.toTeamName}</div>
+                        <span className="px-2 py-0.5 rounded bg-white border border-[var(--ff-border)] text-[10px] font-mono uppercase">
                           {expired ? 'scaduto' : tr.status}
                         </span>
                       </div>
@@ -309,9 +309,9 @@ export function MarketAdvancedPanel({
                         <div>Offre: {offeredNames || '—'} {tr.offeredCredits > 0 ? `+ ${tr.offeredCredits} cr` : ''}</div>
                         <div>Chiede: {reqNames || '—'} {tr.requestedCredits > 0 ? `+ ${tr.requestedCredits} cr` : ''}</div>
                       </div>
-                      {tr.note && <div className="text-[11px] italic text-[#5574A6]">&ldquo;{tr.note}&rdquo;</div>}
+                      {tr.note && <div className="text-[11px] italic text-[var(--ff-text-muted)]">&ldquo;{tr.note}&rdquo;</div>}
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <span className="text-[10px] text-[#5574A6] inline-flex items-center gap-1">
+                        <span className="text-[10px] text-[var(--ff-text-muted)] inline-flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           Scade: {new Date(tr.expiresAtMs).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })}
                         </span>
@@ -339,7 +339,7 @@ export function MarketAdvancedPanel({
                               <button
                                 type="button"
                                 onClick={() => void respondToTradeOffer({ leagueId: league.id, trade: tr, action: 'approve', requireAdminApproval: true, user })}
-                                className="px-2.5 py-1 rounded-lg bg-[#1256C9] text-white font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-[#6554D9] text-white font-semibold inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <ShieldCheck className="w-3 h-3" /> Approva ed esegui
                               </button>
@@ -367,12 +367,12 @@ export function MarketAdvancedPanel({
       {section === 'block' && (
         <div className="space-y-4">
           {myTeam && (
-            <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-3">
-              <h3 className="font-display font-bold text-sm text-[#0B2F6B] flex items-center gap-2">
-                <Tag className="w-4 h-4 text-[#0EA5E9]" />
+            <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-3">
+              <h3 className="font-display font-bold text-sm text-[var(--ff-text)] flex items-center gap-2">
+                <Tag className="w-4 h-4 text-[var(--ff-link)]" />
                 Metti i tuoi giocatori sul Trade Block
               </h3>
-              <input type="text" placeholder="Nota opzionale (es. cerco un pivot)..." value={blockNote} onChange={(e) => setBlockNote(e.target.value)} className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs" />
+              <input type="text" placeholder="Nota opzionale (es. cerco un pivot)..." value={blockNote} onChange={(e) => setBlockNote(e.target.value)} className="w-full rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs" />
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {myPlayers.map((p) => {
                   const listed = tradeBlock.some((b) => b.playerId === p.id);
@@ -381,7 +381,7 @@ export function MarketAdvancedPanel({
                       key={p.id}
                       type="button"
                       onClick={() => void toggleTradeBlockPlayer({ leagueId: league.id, player: p, team: myTeam, user, note: blockNote, listed: !listed })}
-                      className={`p-2.5 rounded-xl border text-xs flex items-center justify-between cursor-pointer ${listed ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-sky-50 border-sky-200'}`}
+                      className={`p-2.5 rounded-xl border text-xs flex items-center justify-between cursor-pointer ${listed ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)]'}`}
                     >
                       <span>{p.firstName} {p.lastName} ({p.role})</span>
                       <span className="font-bold">{listed ? 'Rimuovi' : 'Disponibile'}</span>
@@ -392,20 +392,20 @@ export function MarketAdvancedPanel({
             </div>
           )}
 
-          <div className="rounded-2xl bg-white border border-sky-200 p-4">
-            <h4 className="font-display font-bold text-sm text-[#0B2F6B] mb-2">Giocatori sul mercato ({tradeBlock.length})</h4>
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4">
+            <h4 className="font-display font-bold text-sm text-[var(--ff-text)] mb-2">Giocatori sul mercato ({tradeBlock.length})</h4>
             {tradeBlock.length === 0 ? (
-              <p className="text-xs text-[#5574A6] py-4 text-center">Nessun giocatore segnalato come scambiabile.</p>
+              <p className="text-xs text-[var(--ff-text-muted)] py-4 text-center">Nessun giocatore segnalato come scambiabile.</p>
             ) : (
-              <div className="divide-y divide-sky-100 text-xs">
+              <div className="divide-y divide-[var(--ff-border)] text-xs">
                 {tradeBlock.map((tb) => {
                   const p = playerMap.get(tb.playerId);
                   const t = teams.find((x) => x.id === tb.teamId);
                   return (
                     <div key={tb.playerId} className="py-2 flex items-center justify-between gap-2">
                       <div>
-                        <div className="font-bold text-[#0B2F6B]">{p ? `${p.firstName} ${p.lastName} (${p.role})` : tb.playerId}</div>
-                        <div className="text-[11px] text-[#5574A6]">{t?.name || ''} {tb.note ? `· "${tb.note}"` : ''}</div>
+                        <div className="font-bold text-[var(--ff-text)]">{p ? `${p.firstName} ${p.lastName} (${p.role})` : tb.playerId}</div>
+                        <div className="text-[11px] text-[var(--ff-text-muted)]">{t?.name || ''} {tb.note ? `· "${tb.note}"` : ''}</div>
                       </div>
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Scambiabile</span>
                     </div>
@@ -421,13 +421,13 @@ export function MarketAdvancedPanel({
       {section === 'waivers' && (
         <div className="space-y-4">
           {myTeam && freeAgents.length > 0 && (
-            <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-3">
-              <h3 className="font-display font-bold text-sm text-[#0B2F6B]">Richiesta Waiver su svincolato</h3>
+            <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-3">
+              <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">Richiesta Waiver su svincolato</h3>
               <div className="grid sm:grid-cols-3 gap-2">
-                <select value={selectedFreeId || freeAgents[0]?.id || ''} onChange={(e) => setSelectedFreeId(e.target.value)} className="rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                <select value={selectedFreeId || freeAgents[0]?.id || ''} onChange={(e) => setSelectedFreeId(e.target.value)} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                   {freeAgents.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName} ({p.role})</option>)}
                 </select>
-                <select value={dropId} onChange={(e) => setDropId(e.target.value)} className="rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                <select value={dropId} onChange={(e) => setDropId(e.target.value)} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                   <option value="">Svincola giocatore (opz.)</option>
                   {myPlayers.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>)}
                 </select>
@@ -439,7 +439,7 @@ export function MarketAdvancedPanel({
                     await submitWaiverClaim({ leagueId: league.id, team: myTeam, player: p, dropPlayerId: dropId, priority: waivers.length + 1, note: '', user });
                     showNotice('Richiesta Waiver inviata!');
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#1256C9] text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#6554D9] text-white text-xs font-semibold cursor-pointer"
                 >
                   Invia Waiver
                 </button>
@@ -447,15 +447,15 @@ export function MarketAdvancedPanel({
             </div>
           )}
 
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-2">
-            <h4 className="font-display font-bold text-sm text-[#0B2F6B]">Coda Waivers ({waivers.length})</h4>
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-2">
+            <h4 className="font-display font-bold text-sm text-[var(--ff-text)]">Coda Waivers ({waivers.length})</h4>
             {waivers.length === 0 ? (
-              <p className="text-xs text-[#5574A6] py-3 text-center">Nessuna richiesta Waiver attiva.</p>
+              <p className="text-xs text-[var(--ff-text-muted)] py-3 text-center">Nessuna richiesta Waiver attiva.</p>
             ) : (
               waivers.map((w) => (
-                <div key={w.id} className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs flex flex-wrap items-center justify-between gap-2">
+                <div key={w.id} className="p-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-bold text-[#0B2F6B]">{w.playerName}</span> → {w.teamName} ({w.status})
+                    <span className="font-bold text-[var(--ff-text)]">{w.playerName}</span> → {w.teamName} ({w.status})
                   </div>
                   {isAdmin && w.status === 'pending' && (
                     <div className="flex gap-1.5">
@@ -473,25 +473,25 @@ export function MarketAdvancedPanel({
       {/* FAAB */}
       {section === 'faab' && (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-3">
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display font-bold text-sm text-[#0B2F6B] flex items-center gap-2">
-                <Lock className="w-4 h-4 text-[#0EA5E9]" />
+              <h3 className="font-display font-bold text-sm text-[var(--ff-text)] flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[var(--ff-link)]" />
                 Sistema FAAB (offerte segrete)
               </h3>
               {myTeam && (
-                <span className="font-mono text-xs font-bold text-[#0284C7]">
+                <span className="font-mono text-xs font-bold text-[var(--ff-link)]">
                   Budget FAAB: {myTeam.faabCredits ?? advConfig.faabBudget} cr
                 </span>
               )}
             </div>
             {myTeam && freeAgents.length > 0 && (
               <div className="grid sm:grid-cols-4 gap-2">
-                <select value={selectedFreeId || freeAgents[0]?.id || ''} onChange={(e) => setSelectedFreeId(e.target.value)} className="rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                <select value={selectedFreeId || freeAgents[0]?.id || ''} onChange={(e) => setSelectedFreeId(e.target.value)} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                   {freeAgents.map((p) => <option key={p.id} value={p.id}>{p.firstName} {p.lastName} ({p.role})</option>)}
                 </select>
-                <input type="text" value={faabRoundKey} onChange={(e) => setFaabRoundKey(e.target.value)} placeholder="Sessione" className="rounded-xl border border-sky-200 px-3 py-2 text-xs" />
-                <input type="number" min={0} max={myTeam.faabCredits ?? advConfig.faabBudget} value={faabAmount} onChange={(e) => setFaabAmount(Number(e.target.value))} className="rounded-xl border border-sky-200 px-3 py-2 text-xs font-mono" />
+                <input type="text" value={faabRoundKey} onChange={(e) => setFaabRoundKey(e.target.value)} placeholder="Sessione" className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs" />
+                <input type="number" min={0} max={myTeam.faabCredits ?? advConfig.faabBudget} value={faabAmount} onChange={(e) => setFaabAmount(Number(e.target.value))} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs font-mono" />
                 <button
                   type="button"
                   onClick={async () => {
@@ -500,7 +500,7 @@ export function MarketAdvancedPanel({
                     await submitFaabBid({ leagueId: league.id, team: myTeam, player: p, amount: faabAmount, roundKey: faabRoundKey, user });
                     showNotice('Offerta segreta FAAB registrata!');
                   }}
-                  className="px-4 py-2 rounded-xl bg-[#1256C9] text-white text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#6554D9] text-white text-xs font-semibold cursor-pointer"
                 >
                   Invia busta FAAB
                 </button>
@@ -508,15 +508,15 @@ export function MarketAdvancedPanel({
             )}
           </div>
 
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-2">
-            <h4 className="font-display font-bold text-sm text-[#0B2F6B]">Offerte FAAB ({faabBids.length})</h4>
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-2">
+            <h4 className="font-display font-bold text-sm text-[var(--ff-text)]">Offerte FAAB ({faabBids.length})</h4>
             {faabBids.length === 0 ? (
-              <p className="text-xs text-[#5574A6] py-3 text-center">Nessuna offerta FAAB visibile.</p>
+              <p className="text-xs text-[var(--ff-text-muted)] py-3 text-center">Nessuna offerta FAAB visibile.</p>
             ) : (
               faabBids.map((b) => (
-                <div key={b.id} className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs flex flex-wrap items-center justify-between gap-2">
+                <div key={b.id} className="p-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-bold text-[#0B2F6B]">{b.playerName}</span> · {b.teamName} · <span className="font-mono font-bold">{b.amount} cr</span> ({b.status})
+                    <span className="font-bold text-[var(--ff-text)]">{b.playerName}</span> · {b.teamName} · <span className="font-mono font-bold">{b.amount} cr</span> ({b.status})
                   </div>
                   {isAdmin && b.status === 'pending' && (
                     <div className="flex gap-1.5">
@@ -534,38 +534,38 @@ export function MarketAdvancedPanel({
       {/* DRAFT LOTTERY & KEEPER / DYNASTY */}
       {section === 'draft' && (
         <div className="grid lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-3">
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display font-bold text-sm text-[#0B2F6B] flex items-center gap-2">
-                <Shuffle className="w-4 h-4 text-[#0EA5E9]" />
+              <h3 className="font-display font-bold text-sm text-[var(--ff-text)] flex items-center gap-2">
+                <Shuffle className="w-4 h-4 text-[var(--ff-link)]" />
                 Draft Lottery
               </h3>
               {isAdmin && (
-                <button type="button" onClick={() => void handleRunDraftLottery()} className="px-3 py-1.5 rounded-xl bg-[#1256C9] text-white text-xs font-semibold cursor-pointer">
+                <button type="button" onClick={() => void handleRunDraftLottery()} className="px-3 py-1.5 rounded-xl bg-[#6554D9] text-white text-xs font-semibold cursor-pointer">
                   Estrai ordine
                 </button>
               )}
             </div>
             {advConfig.draftOrder.length === 0 ? (
-              <p className="text-xs text-[#5574A6] py-4 text-center">Nessuna estrazione effettuata ancora.</p>
+              <p className="text-xs text-[var(--ff-text-muted)] py-4 text-center">Nessuna estrazione effettuata ancora.</p>
             ) : (
-              <div className="divide-y divide-sky-100 text-xs">
+              <div className="divide-y divide-[var(--ff-border)] text-xs">
                 {advConfig.draftOrder.map((tid, idx) => (
                   <div key={tid} className="py-2 flex items-center gap-2.5">
-                    <span className="font-mono font-bold text-[#0284C7] w-6">#{idx + 1}</span>
-                    <span className="font-semibold text-[#0B2F6B]">{teams.find((t) => t.id === tid)?.name || tid}</span>
+                    <span className="font-mono font-bold text-[var(--ff-link)] w-6">#{idx + 1}</span>
+                    <span className="font-semibold text-[var(--ff-text)]">{teams.find((t) => t.id === tid)?.name || tid}</span>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-3">
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display font-bold text-sm text-[#0B2F6B]">
+              <h3 className="font-display font-bold text-sm text-[var(--ff-text)]">
                 Keeper / Dynasty ({advConfig.keeperMode})
               </h3>
-              <span className="text-[11px] font-mono text-[#5574A6]">
+              <span className="text-[11px] font-mono text-[var(--ff-text-muted)]">
                 Max: {advConfig.maxKeepers}
               </span>
             </div>
@@ -578,7 +578,7 @@ export function MarketAdvancedPanel({
                       key={p.id}
                       type="button"
                       onClick={() => void handleToggleKeeper(p.id)}
-                      className={`w-full px-3 py-2 rounded-xl border text-xs flex items-center justify-between cursor-pointer ${kept ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-sky-50 border-sky-200'}`}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs flex items-center justify-between cursor-pointer ${kept ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)]'}`}
                     >
                       <span>{p.firstName} {p.lastName} ({p.role})</span>
                       <span className="font-bold">{kept ? 'Keeper' : 'Seleziona'}</span>
@@ -587,7 +587,7 @@ export function MarketAdvancedPanel({
                 })}
               </div>
             ) : (
-              <p className="text-xs text-[#5574A6]">Crea una squadra per selezionare i tuoi Keeper.</p>
+              <p className="text-xs text-[var(--ff-text-muted)]">Crea una squadra per selezionare i tuoi Keeper.</p>
             )}
           </div>
         </div>

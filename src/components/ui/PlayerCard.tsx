@@ -172,7 +172,7 @@ export function PlayerCard({
       {/* Collectible SVG Shield Base + Sunburst + Top Notch + Bottom Role Arc */}
       <svg
         viewBox="0 0 200 280"
-        className="w-full h-full drop-shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
+        className="w-full h-full"
         aria-hidden="true"
       >
         <defs>
@@ -324,7 +324,7 @@ export function PlayerCard({
         <div className="absolute inset-x-0 top-[18%] flex flex-col items-center justify-center">
           {showStarCrown && (
             <Crown
-              className="w-5 h-5 text-amber-300 fill-amber-400 drop-shadow-[0_2px_6px_rgba(251,191,36,0.75)] absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 -rotate-6 anim-float"
+              className="w-5 h-5 text-amber-300 fill-amber-400 absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 -rotate-6"
               aria-hidden="true"
             />
           )}
@@ -336,7 +336,7 @@ export function PlayerCard({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className={`relative w-[52%] aspect-square rounded-full overflow-hidden flex items-center justify-center shadow-[0_10px_24px_rgba(0,0,0,0.55)] border-[3px] bg-[#08132B] ${
+            className={`relative w-[52%] aspect-square rounded-full overflow-hidden flex items-center justify-center shadow-md border-[3px] bg-[#08132B] ${
               canDragCrop ? 'pointer-events-auto cursor-grab active:cursor-grabbing touch-none' : ''
             }`}
             style={{
@@ -409,7 +409,7 @@ export function PlayerCard({
         {/* Surname only — centered comfortably inside the blue shield between #shirt pill and bottom role arc */}
         <div className="absolute top-[68%] bottom-[16.5%] inset-x-0 flex items-center justify-center px-[10%] text-center">
           <div
-            className={`w-full font-display font-black text-white uppercase tracking-tight truncate drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] ${
+            className={`w-full font-display font-black text-white uppercase tracking-tight truncate  ${
               isMd ? 'text-[16.5px] leading-none' : 'text-[13px] leading-none'
             }`}
           >

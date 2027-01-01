@@ -122,7 +122,7 @@ function FantaCreatorApp() {
   const [newLeagueForm, setNewLeagueForm] = useState({
     name: '',
     description: '',
-    primaryColor: '#2563EB',
+    primaryColor: '#6554D9',
     secondaryColor: '#FFFFFF',
     logoKey: 'shield',
     maxParticipants: 8,
@@ -449,7 +449,7 @@ function FantaCreatorApp() {
       setNewLeagueForm({
         name: '',
         description: '',
-        primaryColor: '#2563EB',
+        primaryColor: '#6554D9',
         secondaryColor: '#FFFFFF',
         logoKey: 'shield',
         maxParticipants: 8,
@@ -497,7 +497,7 @@ function FantaCreatorApp() {
       setNewLeagueForm({
         name: '',
         description: '',
-        primaryColor: '#2563EB',
+        primaryColor: '#6554D9',
         secondaryColor: '#FFFFFF',
         logoKey: 'shield',
         maxParticipants: 8,
@@ -556,10 +556,10 @@ function FantaCreatorApp() {
       homeFantasyPoints: m.homeFantasyPoints,
       awayFantasyPoints: m.awayFantasyPoints,
       homeCrestKey: hTeam?.crestKey || 'shield',
-      homePrimaryColor: hTeam?.primaryColor || '#0EA5E9',
+      homePrimaryColor: hTeam?.primaryColor || '#6554D9',
       homeSecondaryColor: hTeam?.secondaryColor || '#FFFFFF',
       awayCrestKey: aTeam?.crestKey || 'shield',
-      awayPrimaryColor: aTeam?.primaryColor || '#0B3B8C',
+      awayPrimaryColor: aTeam?.primaryColor || '#302B68',
       awaySecondaryColor: aTeam?.secondaryColor || '#FFFFFF',
       leagueName: activeLeague?.name,
     };
@@ -614,10 +614,10 @@ function FantaCreatorApp() {
       >
         {!leaguesLoaded ? (
           <div className="space-y-4">
-            <div className="h-36 rounded-xl bg-white border border-sky-200 animate-pulse" />
+            <div className="h-36 rounded-xl bg-white border border-[var(--ff-border)] animate-pulse" />
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-24 rounded-xl bg-white border border-sky-200 animate-pulse" />
+                <div key={i} className="h-24 rounded-xl bg-white border border-[var(--ff-border)] animate-pulse" />
               ))}
             </div>
           </div>
@@ -822,20 +822,20 @@ function FantaCreatorApp() {
           {toasts.map((toast) => (
             <div
               key={toast.id}
-              className="pointer-events-auto anim-toast-in bg-[#0B2F6B] text-white border border-sky-400/40 rounded-xl p-3.5 shadow-xl flex items-start gap-3"
+              className="pointer-events-auto anim-toast-in bg-[#302B68] text-white border border-[#6554D9]/40 rounded-xl p-3.5 shadow-md flex items-start gap-3"
             >
-              <Bell className="w-4 h-4 text-sky-300 shrink-0 mt-0.5 anim-wiggle" />
+              <Bell className="w-4 h-4 text-[#9388F0] shrink-0 mt-0.5" />
               <div className="min-w-0 flex-1">
                 <div className="font-display font-bold text-xs leading-tight">{toast.title}</div>
                 {toast.body && (
-                  <p className="text-[11px] text-sky-100/90 mt-0.5 leading-snug">{toast.body}</p>
+                  <p className="text-[11px] text-[#AAA5B8]/90 mt-0.5 leading-snug">{toast.body}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Chiudi notifica"
-                className="text-sky-200 hover:text-white cursor-pointer"
+                className="text-[#9388F0] hover:text-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -861,7 +861,7 @@ function FantaCreatorApp() {
 
           {/* Tipo di lega: Personalizzata vs SERIE A1 CALCIO A 5 ITALIANO */}
           <div className="space-y-3">
-            <label className="block text-xs font-semibold text-[#0B2F6B]">
+            <label className="block text-xs font-semibold text-[var(--ff-text)]">
               Scegli la modalità di lega
             </label>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -870,15 +870,15 @@ function FantaCreatorApp() {
                 onClick={() => handleSelectLeaguePreset('custom')}
                 className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                   leaguePreset === 'custom'
-                    ? 'bg-sky-50 border-[#0EA5E9] ring-2 ring-[#0EA5E9]/30'
-                    : 'bg-white border-sky-200 hover:border-sky-300'
+                    ? 'bg-[var(--ff-surface-2)] border-[#6554D9] ring-2 ring-[#6554D9]/30'
+                    : 'bg-white border-[var(--ff-border)] hover:border-[#6554D9]'
                 }`}
               >
-                <div className="flex items-center gap-2 font-display font-bold text-sm text-[#0B2F6B]">
-                  <Sparkles className="w-4 h-4 text-[#0EA5E9] shrink-0" />
+                <div className="flex items-center gap-2 font-display font-bold text-sm text-[var(--ff-text)]">
+                  <Sparkles className="w-4 h-4 text-[var(--ff-link)] shrink-0" />
                   <span>Lega Personalizzata</span>
                 </div>
-                <p className="text-[11px] text-[#5574A6] mt-1 leading-snug">
+                <p className="text-[11px] text-[var(--ff-text-muted)] mt-1 leading-snug">
                   Crea squadre e calciatori da zero con regole su misura.
                 </p>
               </button>
@@ -888,21 +888,21 @@ function FantaCreatorApp() {
                 onClick={() => handleSelectLeaguePreset('serie_a1')}
                 className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                   leaguePreset === 'serie_a1'
-                    ? 'bg-gradient-to-br from-[#0B3B8C] to-[#1256C9] border-[#0B3B8C] text-white ring-2 ring-sky-400/50 shadow-sm'
-                    : 'bg-white border-sky-200 hover:border-[#0B3B8C]/40 text-[#0B2F6B]'
+                    ? 'bg-gradient-to-br from-[#302B68] to-[#6554D9] border-[#6554D9] text-white ring-2 ring-sky-400/50 shadow-sm'
+                    : 'bg-white border-[var(--ff-border)] hover:border-[#6554D9]/40 text-[var(--ff-text)]'
                 }`}
               >
                 <div className="flex items-center gap-2 font-display font-bold text-sm">
                   <Trophy
                     className={`w-4 h-4 shrink-0 ${
-                      leaguePreset === 'serie_a1' ? 'text-amber-300' : 'text-[#0B3B8C]'
+                      leaguePreset === 'serie_a1' ? 'text-amber-300' : 'text-[var(--ff-link)]'
                     }`}
                   />
                   <span>SERIE A1 Calcio a 5</span>
                 </div>
                 <p
                   className={`text-[11px] mt-1 leading-snug ${
-                    leaguePreset === 'serie_a1' ? 'text-sky-100' : 'text-[#5574A6]'
+                    leaguePreset === 'serie_a1' ? 'text-[#AAA5B8]' : 'text-[var(--ff-text-muted)]'
                   }`}
                 >
                   {SERIE_A1_CLUBS.length} squadre e {SERIE_A1_PLAYERS.length} giocatori reali (Tuttocampo).
@@ -911,12 +911,12 @@ function FantaCreatorApp() {
             </div>
 
             {leaguePreset === 'serie_a1' && (
-              <div className="p-4 rounded-xl bg-[#EEF6FF] border border-sky-300 space-y-3">
+              <div className="p-4 rounded-xl bg-[var(--ff-surface-2)] border border-[#6554D9] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-bold text-[#0B3B8C]">
+                  <div className="text-xs font-bold text-[var(--ff-link)]">
                     🇮🇹 Campionato Reale · Serie A1 Futsal 2026/27
                   </div>
-                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-sky-200 text-[#0B3B8C]">
+                  <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-[var(--ff-border)] text-[var(--ff-link)]">
                     Fonte: Tuttocampo
                   </span>
                 </div>
@@ -925,32 +925,32 @@ function FantaCreatorApp() {
                 </p>
 
                 <div className="grid sm:grid-cols-2 gap-2.5 pt-1">
-                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-sky-200 cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-[var(--ff-border)] cursor-pointer">
                     <input
                       type="radio"
                       name="serieA1Mode"
                       checked={!serieA1IncludeTeams}
                       onChange={() => setSerieA1IncludeTeams(false)}
-                      className="mt-0.5 accent-[#0B3B8C]"
+                      className="mt-0.5 accent-[#D9F45B]"
                     />
-                    <span className="text-[11px] text-[#0B2F6B] leading-snug">
+                    <span className="text-[11px] text-[var(--ff-text)] leading-snug">
                       <strong className="block">Solo listone giocatori</strong>
-                      <span className="text-[#5574A6]">
+                      <span className="text-[var(--ff-text-muted)]">
                         {SERIE_A1_PLAYERS.length} svincolati pronti per asta e mercato tra amici.
                       </span>
                     </span>
                   </label>
-                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-sky-200 cursor-pointer">
+                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-white border border-[var(--ff-border)] cursor-pointer">
                     <input
                       type="radio"
                       name="serieA1Mode"
                       checked={serieA1IncludeTeams}
                       onChange={() => setSerieA1IncludeTeams(true)}
-                      className="mt-0.5 accent-[#0B3B8C]"
+                      className="mt-0.5 accent-[#D9F45B]"
                     />
-                    <span className="text-[11px] text-[#0B2F6B] leading-snug">
+                    <span className="text-[11px] text-[var(--ff-text)] leading-snug">
                       <strong className="block">Anche le 14 squadre reali</strong>
-                      <span className="text-[#5574A6]">
+                      <span className="text-[var(--ff-text-muted)]">
                         Crea i 14 club con maglie ufficiali e rose complete.
                       </span>
                     </span>
@@ -958,12 +958,12 @@ function FantaCreatorApp() {
                 </div>
 
                 {serieA1IncludeTeams && (
-                  <label className="flex items-center gap-2 text-xs text-[#0B2F6B] cursor-pointer pt-0.5">
+                  <label className="flex items-center gap-2 text-xs text-[var(--ff-text)] cursor-pointer pt-0.5">
                     <input
                       type="checkbox"
                       checked={serieA1GenerateSchedule}
                       onChange={(e) => setSerieA1GenerateSchedule(e.target.checked)}
-                      className="accent-[#0EA5E9]"
+                      className="accent-[#D9F45B]"
                     />
                     Genera automaticamente il calendario ({newLeagueForm.doubleRoundRobin ? 'andata/ritorno · 182 gare' : 'solo andata · 91 gare'})
                   </label>
@@ -972,7 +972,7 @@ function FantaCreatorApp() {
             )}
           </div>
 
-          <div className="flex items-center gap-4 p-4 rounded-xl bg-[#F4F9FF] border border-sky-200">
+          <div className="flex items-center gap-4 p-4 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
             <TeamCrest
               crestKey={newLeagueForm.logoKey}
               primaryColor={newLeagueForm.primaryColor}
@@ -980,14 +980,14 @@ function FantaCreatorApp() {
               label={newLeagueForm.name || 'F5'}
               size="lg"
             />
-            <div className="text-xs text-[#4A6797]">
+            <div className="text-xs text-[var(--ff-text-muted)]">
               Stemma e colori personalizzati della lega. Al momento della creazione riceverai un codice invito univoco.
             </div>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Nome della lega *</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Nome della lega *</label>
               <input
                 type="text"
                 required
@@ -995,22 +995,22 @@ function FantaCreatorApp() {
                 placeholder="Es. Lega Futsal Serale"
                 value={newLeagueForm.name}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, name: e.target.value })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Descrizione (opzionale)</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Descrizione (opzionale)</label>
               <input
                 type="text"
                 maxLength={400}
                 placeholder="Torneo tra amici al palazzetto ogni giovedì"
                 value={newLeagueForm.description}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, description: e.target.value })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
                 Partecipanti massimi (2–{leaguePreset === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : FUTSAL_SERIE_A_MAX_PARTICIPANTS})
               </label>
               <input
@@ -1019,48 +1019,48 @@ function FantaCreatorApp() {
                 max={leaguePreset === 'custom' ? FUTSAL_CUSTOM_MAX_PARTICIPANTS : FUTSAL_SERIE_A_MAX_PARTICIPANTS}
                 value={newLeagueForm.maxParticipants}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, maxParticipants: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Crediti iniziali</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Crediti iniziali</label>
               <input
                 type="number"
                 min={50}
                 max={10000}
                 value={newLeagueForm.initialCredits}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, initialCredits: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Panchina personalizzata (1–10)</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Panchina personalizzata (1–10)</label>
               <input
                 type="number"
                 min={1}
                 max={10}
                 value={newLeagueForm.benchSize}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, benchSize: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Durata partita (tempo unico, min)</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Durata partita (tempo unico, min)</label>
               <input
                 type="number"
                 min={10}
                 max={120}
                 value={newLeagueForm.halfDurationMinutes}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, halfDurationMinutes: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Logo lega</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Logo lega</label>
               <select
                 value={CREST_PRESETS.some((p) => p.key === newLeagueForm.logoKey) ? newLeagueForm.logoKey : 'custom'}
                 onChange={(e) => setNewLeagueForm({ ...newLeagueForm, logoKey: e.target.value === 'custom' ? '' : e.target.value })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               >
                 {CREST_PRESETS.map((p) => (
                   <option key={p.key} value={p.key}>{p.label}</option>
@@ -1073,17 +1073,17 @@ function FantaCreatorApp() {
                   placeholder="https://..."
                   value={newLeagueForm.logoKey}
                   onChange={(e) => setNewLeagueForm({ ...newLeagueForm, logoKey: e.target.value })}
-                  className="mt-2 w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs text-[#0B2A5B]"
+                  className="mt-2 w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2 text-xs text-[var(--ff-text)]"
                 />
               )}
             </div>
             <div className="flex items-end pb-2">
-              <label className="flex items-center gap-2.5 text-sm text-[#0B2F6B] cursor-pointer">
+              <label className="flex items-center gap-2.5 text-sm text-[var(--ff-text)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={newLeagueForm.doubleRoundRobin}
                   onChange={(e) => setNewLeagueForm({ ...newLeagueForm, doubleRoundRobin: e.target.checked })}
-                  className="accent-[#0EA5E9]"
+                  className="accent-[#D9F45B]"
                 />
                 Calendario andata e ritorno
               </label>
@@ -1100,18 +1100,18 @@ function FantaCreatorApp() {
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-sky-100">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[var(--ff-border)]">
             <button
               type="button"
               onClick={() => setNewLeagueOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={modalSaving}
-              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
             >
               {modalSaving
                 ? leaguePreset === 'serie_a1'
@@ -1140,7 +1140,7 @@ function FantaCreatorApp() {
             </div>
           )}
           <div>
-            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Codice invito</label>
+            <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Codice invito</label>
             <input
               type="text"
               required
@@ -1148,21 +1148,21 @@ function FantaCreatorApp() {
               placeholder="Es. F5-A1B2C3"
               value={inviteCodeInput}
               onChange={(e) => setInviteCodeInput(e.target.value.toUpperCase())}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 font-mono text-sm uppercase text-[#0B2A5B] tracking-wider focus:outline-none focus:border-[#0EA5E9]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 font-mono text-sm uppercase text-[var(--ff-text)] tracking-wider focus:outline-none focus:border-[#6554D9]"
             />
           </div>
-          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[var(--ff-border)]">
             <button
               type="button"
               onClick={() => setJoinLeagueOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={modalSaving}
-              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
             >
               {modalSaving ? 'Accesso...' : 'Entra nella lega'}
             </button>

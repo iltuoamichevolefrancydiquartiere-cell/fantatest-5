@@ -369,7 +369,7 @@ export function DashboardView({
   const cardConfetti = useMemo(
     () =>
       Array.from({ length: 18 }, (_, idx) => {
-        const colors = ['#FACC15', '#38BDF8', '#34D399', '#F472B6', '#FFFFFF', '#FB923C'];
+        const colors = ['#D9F45B', '#6554D9', '#9388F0', '#55C78A', '#F5F4FC', '#E9B85B'];
         return {
           id: idx,
           left: `${6 + ((idx * 13) % 88)}%`,
@@ -486,7 +486,7 @@ export function DashboardView({
   if (!league) {
     return (
       <div className="space-y-6">
-        <div className="relative overflow-hidden rounded-2xl border border-sky-200 bg-gradient-to-br from-[#0B3B8C] via-[#1256C9] to-[#0EA5E9] shadow-sm">
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--ff-border)] bg-gradient-to-br from-[#302B68] via-[#6554D9] to-[#6554D9] shadow-sm">
           <img
             src={GENERATED_IMAGES.ballSpotlight}
             alt="Arena Calcio a 5"
@@ -494,20 +494,20 @@ export function DashboardView({
             className="absolute inset-0 w-full h-full object-cover object-center opacity-20 mix-blend-luminosity"
           />
           <div className="relative z-10 px-8 py-16 md:px-14 md:py-20 max-w-2xl">
-            <div className="text-xs font-mono uppercase tracking-[0.18em] text-sky-200 mb-3">
+            <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#9388F0] mb-3">
               Piattaforma Calcio a 5 · Tempo unico
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-extrabold text-white tracking-tight mb-4">
               Benvenuto in LEGHE FANTAFUTSAL™
             </h2>
-            <p className="text-sky-100 text-base leading-relaxed mb-8">
+            <p className="text-[#AAA5B8] text-base leading-relaxed mb-8">
               Crea la tua lega privata di Futsal, personalizza stemmi e colori RGB, schiera il tuo quintetto in campo e gestisci calendario, mercato e punteggi in tempo reale.
             </p>
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={onOpenNewLeague}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white hover:bg-sky-50 text-[#0B3B8C] text-sm font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white hover:bg-[var(--ff-surface-2)] text-[var(--ff-link)] text-sm font-bold transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Crea nuova lega
@@ -546,13 +546,13 @@ export function DashboardView({
             return (
               <div
                 key={feat.title}
-                className="p-6 rounded-xl bg-white border border-sky-200 shadow-xs"
+                className="p-6 rounded-xl bg-white border border-[var(--ff-border)] shadow-xs"
               >
-                <Icon className="w-6 h-6 text-[#0EA5E9] mb-4" />
-                <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-1.5">
+                <Icon className="w-6 h-6 text-[var(--ff-link)] mb-4" />
+                <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-1.5">
                   {feat.title}
                 </h3>
-                <p className="text-sm text-[#4A6797] leading-relaxed">{feat.desc}</p>
+                <p className="text-sm text-[var(--ff-text-muted)] leading-relaxed">{feat.desc}</p>
               </div>
             );
           })}
@@ -596,8 +596,8 @@ export function DashboardView({
                     onClick={() => handleApplyFormation(f)}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold transition-colors cursor-pointer disabled:cursor-default ${
                       active
-                        ? 'bg-[#0EA5E9] text-white'
-                        : 'bg-[#F0F7FF] text-[#0B3B8C] border border-sky-200 hover:bg-sky-100'
+                        ? 'bg-[#6554D9] text-white'
+                        : 'bg-[var(--ff-surface-2)] text-[var(--ff-link)] border border-[var(--ff-border)] hover:bg-[var(--ff-surface-2)]'
                     }`}
                   >
                     {f}
@@ -605,7 +605,7 @@ export function DashboardView({
                 );
               })}
               {draftFormation === 'custom' && (
-                <span className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[#0B3B8C] text-white">
+                <span className="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[#302B68] text-white">
                   Pers.
                 </span>
               )}
@@ -615,7 +615,7 @@ export function DashboardView({
                 type="button"
                 onClick={handleSaveLineup}
                 disabled={savingLineup || (!hasUnsavedLineup && !lineupMsg)}
-                className="w-full max-w-[440px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="w-full max-w-[440px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-50 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" />
                 {savingLineup ? 'Salvo...' : 'Salva formazione'}
@@ -642,21 +642,21 @@ export function DashboardView({
 
           {/* Slot Player Picker */}
           {canEditLineup && selectedSlot !== null && (
-            <div className="p-3.5 rounded-xl bg-[#F4F9FF] border border-sky-200 space-y-2.5">
+            <div className="p-3.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#0B2F6B]">
+                <span className="text-xs font-bold text-[var(--ff-text)]">
                   Seleziona giocatore per Slot {selectedSlot + 1}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedSlot(null)}
-                  className="text-[11px] font-semibold text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+                  className="text-[11px] font-semibold text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
                 >
                   Chiudi
                 </button>
               </div>
               {squadPlayers.length === 0 ? (
-                <div className="text-xs text-[#5574A6]">
+                <div className="text-xs text-[var(--ff-text-muted)]">
                   Nessun giocatore nella rosa. Vai al{' '}
                   <button
                     type="button"
@@ -664,7 +664,7 @@ export function DashboardView({
                       setMobileLineupOpen(false);
                       onNavigate('market');
                     }}
-                    className="text-[#0EA5E9] font-semibold underline cursor-pointer"
+                    className="text-[var(--ff-link)] font-semibold underline cursor-pointer"
                   >
                     Mercato
                   </button>{' '}
@@ -675,7 +675,7 @@ export function DashboardView({
                       setMobileLineupOpen(false);
                       onNavigate('players');
                     }}
-                    className="text-[#0EA5E9] font-semibold underline cursor-pointer"
+                    className="text-[var(--ff-link)] font-semibold underline cursor-pointer"
                   >
                     Calciatori
                   </button>
@@ -691,8 +691,8 @@ export function DashboardView({
                         key={p.id}
                         className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border transition-colors ${
                           isSelectedInSlot
-                            ? 'bg-sky-100 border-[#0EA5E9]'
-                            : 'bg-white border-sky-100 hover:border-sky-300'
+                            ? 'bg-[var(--ff-surface-2)] border-[#6554D9]'
+                            : 'bg-white border-[var(--ff-border)] hover:border-[#6554D9]'
                         }`}
                       >
                         <button
@@ -710,10 +710,10 @@ export function DashboardView({
                             size="xs"
                           />
                           <div className="min-w-0">
-                            <div className="text-xs font-semibold text-[#0B2F6B] truncate">
+                            <div className="text-xs font-semibold text-[var(--ff-text)] truncate">
                               {p.firstName} {p.lastName}
                             </div>
-                            <div className="text-[10px] font-mono text-[#5574A6]">
+                            <div className="text-[10px] font-mono text-[var(--ff-text-muted)]">
                               {p.role} · #{p.shirtNumber}
                             </div>
                           </div>
@@ -724,8 +724,8 @@ export function DashboardView({
                           title="Imposta capitano"
                           className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                             isCaptain
-                              ? 'bg-amber-400 text-[#0B2A5B]'
-                              : 'bg-sky-50 text-[#7A99C8] hover:text-[#0B2F6B] hover:bg-sky-100'
+                              ? 'bg-amber-400 text-[var(--ff-text)]'
+                              : 'bg-[var(--ff-surface-2)] text-[#7A99C8] hover:text-[var(--ff-text)] hover:bg-[var(--ff-surface-2)]'
                           }`}
                         >
                           <Crown className="w-3.5 h-3.5" />
@@ -738,10 +738,10 @@ export function DashboardView({
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-2 border-t border-sky-100 text-xs">
-            <span className="text-[#5574A6]">
+          <div className="flex items-center justify-between pt-2 border-t border-[var(--ff-border)] text-xs">
+            <span className="text-[var(--ff-text-muted)]">
               Titolari schierati:{' '}
-              <strong className="text-[#0B2F6B] tabular-nums">{starterCount}/5</strong>
+              <strong className="text-[var(--ff-text)] tabular-nums">{starterCount}/5</strong>
             </span>
             <button
               type="button"
@@ -749,16 +749,16 @@ export function DashboardView({
                 setMobileLineupOpen(false);
                 onNavigate('teams');
               }}
-              className="inline-flex items-center gap-1 font-semibold text-[#0EA5E9] hover:text-[#0B3B8C] cursor-pointer"
+              className="inline-flex items-center gap-1 font-semibold text-[var(--ff-link)] hover:text-[var(--ff-link)] cursor-pointer"
             >
               Gestisci rosa <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </>
       ) : (
-        <div className="py-12 px-4 text-center rounded-xl bg-[#F4F9FF] border border-dashed border-sky-200">
+        <div className="py-12 px-4 text-center rounded-xl bg-[var(--ff-surface-2)] border border-dashed border-[var(--ff-border)]">
           <Shirt className="w-8 h-8 text-[#7A99C8] mx-auto mb-3" />
-          <p className="text-sm text-[#4A6797] mb-4">
+          <p className="text-sm text-[var(--ff-text-muted)] mb-4">
             Aggiungi la tua prima squadra per configurare i 5 titolari e la panchina.
           </p>
           <button
@@ -767,7 +767,7 @@ export function DashboardView({
               setMobileLineupOpen(false);
               onNavigate('teams');
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Vai a Squadre
           </button>
@@ -783,20 +783,19 @@ export function DashboardView({
          =================================================================== */}
       <div className="lg:hidden px-3.5 pt-3.5 space-y-3.5">
         {/* Asymmetric Club Arena Header Card */}
-        <section className="relative overflow-hidden rounded-3xl border border-sky-400/24 bg-[#07152E] shadow-[0_14px_34px_rgba(2,8,22,0.48)]">
-          {/* Indoor futsal stadium arena backdrop + directional navy scrim */}
+        <section className="relative overflow-hidden rounded-2xl border border-[#393451] bg-[#19172D]">
+          {/* Indoor futsal stadium arena backdrop + clean directional scrim */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <img
               src={stadiumHeroImg}
               alt=""
-              className="w-full h-full object-cover object-center opacity-55 scale-[1.04]"
+              className="w-full h-full object-cover object-center opacity-40"
             />
-            <div className="absolute inset-0 bg-gradient-to-br from-[#041026]/92 via-[#09214D]/78 to-[#071B3E]/92" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_22%_48%,rgba(14,165,233,0.22),transparent_60%)]" />
+            <div className="absolute inset-0 bg-[#19172D]/78" />
             {heroParticles.slice(0, 5).map((pt) => (
               <span
                 key={pt.id}
-                className="absolute rounded-full bg-sky-200/55 anim-particle"
+                className="absolute rounded-full bg-[#6554D9]/20 anim-particle"
                 style={
                   {
                     left: pt.left,
@@ -816,9 +815,9 @@ export function DashboardView({
             {/* Top utility row: Brand mark + invite copy / club settings */}
             <div className="flex items-center justify-between gap-2">
               <img
-                src="/assets/aistudio/Logo_sportivo_Fantafutsal_trasparente_0fe05991.png"
+                src={GENERATED_IMAGES.wordmark}
                 alt="Fantafutsal™"
-                className="h-6 w-auto object-contain select-none"
+                className="h-6 w-auto max-w-[170px] object-contain select-none"
                 draggable={false}
               />
               <div className="flex items-center gap-1.5">
@@ -827,7 +826,7 @@ export function DashboardView({
                   onClick={handleCopyInvite}
                   title={copiedCode ? 'Codice copiato!' : 'Copia codice invito'}
                   aria-label="Condividi codice invito"
-                  className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-[11px] font-mono font-semibold text-sky-100 active:scale-95 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-[11px] font-mono font-semibold text-[#AAA5B8] active:scale-95 transition-all cursor-pointer"
                 >
                   {copiedCode ? (
                     <>
@@ -836,7 +835,7 @@ export function DashboardView({
                     </>
                   ) : (
                     <>
-                      <Share2 className="w-3.5 h-3.5 text-sky-300" />
+                      <Share2 className="w-3.5 h-3.5 text-[#9388F0]" />
                       <span>{league.inviteCode}</span>
                     </>
                   )}
@@ -846,7 +845,7 @@ export function DashboardView({
                   onClick={() => onNavigate('teams')}
                   title="Gestisci squadra e maglia"
                   aria-label="Impostazioni squadra"
-                  className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-sky-100 flex items-center justify-center active:scale-95 transition-all cursor-pointer"
+                  className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-[#AAA5B8] flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                 >
                   <Settings className="w-4 h-4" />
                 </button>
@@ -863,7 +862,7 @@ export function DashboardView({
                     aria-label="Personalizza maglia e club"
                     className="relative shrink-0 active:scale-95 transition-transform cursor-pointer"
                   >
-                    <div className="drop-shadow-[0_10px_20px_rgba(2,8,22,0.55)]">
+                    <div className="">
                       <TeamJersey
                         kit={resolveTeamKit(activeTeam)}
                         size="md"
@@ -872,7 +871,7 @@ export function DashboardView({
                         crestDataUrl={activeTeam.crestKey.startsWith('upload:') ? uploadedCrests[activeTeam.id] : undefined}
                       />
                     </div>
-                    <div className="absolute -bottom-1 -right-1 rounded-full bg-white p-0.5 ring-2 ring-[#07152E] shadow-md">
+                    <div className="absolute -bottom-1 -right-1 rounded-full bg-white p-0.5 ring-2 ring-[#19172D]">
                       <TeamCrest
                         crestKey={activeTeam.crestKey}
                         primaryColor={activeTeam.primaryColor}
@@ -885,7 +884,7 @@ export function DashboardView({
 
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div>
-                      <div className="text-[11px] font-medium text-sky-300/90 truncate">
+                      <div className="text-[11px] font-medium text-[#9388F0]/90 truncate">
                         {league.name}
                       </div>
                       <h2 className="font-display font-extrabold text-[21px] leading-tight tracking-tight text-white truncate">
@@ -895,8 +894,8 @@ export function DashboardView({
                         Mister {getCoachName(activeTeam)}
                       </p>
                     </div>
-                    <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-sky-100/90">
-                      <span className="font-mono font-semibold text-sky-300">
+                    <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#AAA5B8]/90">
+                      <span className="font-mono font-semibold text-[#9388F0]">
                         {draftFormation === 'custom' ? 'Pers.' : draftFormation}
                       </span>
                       <span className="text-white/30">·</span>
@@ -918,7 +917,7 @@ export function DashboardView({
                   <button
                     type="button"
                     onClick={() => setMobileLineupOpen(true)}
-                    className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0EA5E9] hover:bg-[#38BDF8] text-[#04142E] font-display font-extrabold text-sm shadow-[0_8px_20px_rgba(14,165,233,0.3)] active:scale-[0.98] transition-all cursor-pointer"
+                    className="flex-1 min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] font-display font-bold text-sm active:scale-[0.98] transition-colors cursor-pointer"
                   >
                     <Shirt className="w-4 h-4" />
                     <span>Schiera formazione</span>
@@ -928,30 +927,30 @@ export function DashboardView({
                     onClick={() => onNavigate('leagues')}
                     title="Le tue leghe"
                     aria-label="Gestione leghe"
-                    className="min-h-[46px] px-3.5 rounded-2xl bg-[#0C2146]/90 hover:bg-[#122D5E] border border-sky-400/24 text-sky-100 inline-flex items-center gap-1.5 text-xs font-semibold active:scale-[0.97] transition-all cursor-pointer shrink-0"
+                    className="min-h-[46px] px-3.5 rounded-2xl bg-[#0C2146]/90 hover:bg-[#122D5E] border border-[#6554D9]/24 text-[#AAA5B8] inline-flex items-center gap-1.5 text-xs font-semibold active:scale-[0.97] transition-all cursor-pointer shrink-0"
                   >
-                    <Shield className="w-4 h-4 text-sky-300" />
+                    <Shield className="w-4 h-4 text-[#9388F0]" />
                     <span>Leghe</span>
                   </button>
                 </div>
               </>
             ) : (
               <div className="py-4 text-center space-y-3">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center">
-                  <Shirt className="w-7 h-7 text-sky-300" />
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--ff-surface-2)]0/15 border border-[#6554D9]/30 flex items-center justify-center">
+                  <Shirt className="w-7 h-7 text-[#9388F0]" />
                 </div>
                 <div>
                   <h2 className="font-display font-extrabold text-xl text-white">
                     Crea la tua squadra
                   </h2>
-                  <p className="text-xs text-[#9FB4D1] mt-1 max-w-xs mx-auto">
+                  <p className="text-xs text-[var(--ff-text-muted)] mt-1 max-w-xs mx-auto">
                     Personalizza stemma, colori RGB e maglia per iniziare il campionato 5v5.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigate('teams')}
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-2xl bg-[#0EA5E9] text-[#04142E] font-display font-extrabold text-sm active:scale-95 transition-transform cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-2xl bg-[#D9F45B] text-[#19172D] font-display font-extrabold text-sm active:scale-95 transition-transform cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Crea squadra
@@ -967,9 +966,9 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('championship')}
-              className="rounded-2xl bg-[#0C1A33] border border-sky-400/16 px-2.5 py-3 text-center active:scale-[0.97] transition-transform cursor-pointer"
+              className="rounded-2xl bg-[#252344] border border-[#6554D9]/16 px-2.5 py-3 text-center active:scale-[0.97] transition-transform cursor-pointer"
             >
-              <div className="text-[11px] font-medium text-[#8EA7C8]">Posizione</div>
+              <div className="text-[11px] font-medium text-[var(--ff-text-muted)]">Posizione</div>
               <div className="font-display font-extrabold text-xl text-white tabular-nums mt-0.5 leading-tight">
                 {activeTeamStanding ? `${activeTeamStanding.rank}ª` : '—'}
               </div>
@@ -977,19 +976,19 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('championship')}
-              className="rounded-2xl bg-[#0C1A33] border border-sky-400/16 px-2.5 py-3 text-center active:scale-[0.97] transition-transform cursor-pointer"
+              className="rounded-2xl bg-[#252344] border border-[#6554D9]/16 px-2.5 py-3 text-center active:scale-[0.97] transition-transform cursor-pointer"
             >
-              <div className="text-[11px] font-medium text-[#8EA7C8]">Punti</div>
-              <div className="font-display font-extrabold text-xl text-[#38BDF8] tabular-nums mt-0.5 leading-tight">
+              <div className="text-[11px] font-medium text-[var(--ff-text-muted)]">Punti</div>
+              <div className="font-display font-extrabold text-xl text-[var(--ff-link)] tabular-nums mt-0.5 leading-tight">
                 {activeTeamStanding?.row.points ?? 0}
               </div>
             </button>
             <button
               type="button"
               onClick={() => onNavigate('market')}
-              className="rounded-2xl bg-[#0C1A33] border border-sky-400/16 px-2.5 py-3 text-center active:scale-[0.97] transition-transform cursor-pointer"
+              className="rounded-2xl bg-[#252344] border border-[#6554D9]/16 px-2.5 py-3 text-center active:scale-[0.97] transition-transform cursor-pointer"
             >
-              <div className="text-[11px] font-medium text-[#8EA7C8]">Crediti</div>
+              <div className="text-[11px] font-medium text-[var(--ff-text-muted)]">Crediti</div>
               <div className="font-display font-extrabold text-xl text-white tabular-nums mt-0.5 leading-tight">
                 {activeTeam.credits}
               </div>
@@ -1002,10 +1001,10 @@ export function DashboardView({
           const hTeam = getTeam(nextShowcaseMatch.homeTeamId);
           const aTeam = getTeam(nextShowcaseMatch.awayTeamId);
           return (
-            <section className="rounded-2xl bg-[#0C1A33] border border-sky-400/16 p-3.5">
+            <section className="rounded-2xl bg-[#252344] border border-[#6554D9]/16 p-3.5">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <Calendar className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
+                  <Calendar className="w-3.5 h-3.5 text-[var(--ff-link)] shrink-0" />
                   <span className="font-display font-bold text-xs text-white truncate">
                     Prossima giornata · G{nextShowcaseMatch.matchday}
                   </span>
@@ -1013,7 +1012,7 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={() => onNavigate('championship')}
-                  className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#38BDF8] shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--ff-link)] shrink-0 cursor-pointer"
                 >
                   Calendario <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -1021,12 +1020,12 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('championship')}
-                className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl bg-[#081327] border border-sky-400/12 px-3 py-3 active:scale-[0.99] transition-transform cursor-pointer"
+                className="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl bg-[#081327] border border-[#6554D9]/12 px-3 py-3 active:scale-[0.99] transition-transform cursor-pointer"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <TeamCrest
                     crestKey={hTeam?.crestKey || 'shield'}
-                    primaryColor={hTeam?.primaryColor || '#0EA5E9'}
+                    primaryColor={hTeam?.primaryColor || '#6554D9'}
                     secondaryColor={hTeam?.secondaryColor || '#FFFFFF'}
                     label={nextShowcaseMatch.homeTeamName}
                     size="xs"
@@ -1035,7 +1034,7 @@ export function DashboardView({
                     {nextShowcaseMatch.homeTeamName}
                   </span>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-[#123D8A]/70 border border-sky-400/25 font-mono text-[10px] font-extrabold text-sky-200 shrink-0">
+                <span className="px-2.5 py-1 rounded-lg bg-[#123D8A]/70 border border-[#6554D9]/25 font-mono text-[10px] font-extrabold text-[#9388F0] shrink-0">
                   VS
                 </span>
                 <div className="flex items-center justify-end gap-2 min-w-0">
@@ -1044,7 +1043,7 @@ export function DashboardView({
                   </span>
                   <TeamCrest
                     crestKey={aTeam?.crestKey || 'shield'}
-                    primaryColor={aTeam?.primaryColor || '#0B3B8C'}
+                    primaryColor={aTeam?.primaryColor || '#302B68'}
                     secondaryColor={aTeam?.secondaryColor || '#FFFFFF'}
                     label={nextShowcaseMatch.awayTeamName}
                     size="xs"
@@ -1063,7 +1062,7 @@ export function DashboardView({
               sub: activeTeam ? `${squadPlayers.length} giocatori` : 'Gestisci club',
               view: 'teams' as AppView,
               icon: Shirt,
-              accent: 'bg-sky-500/16 text-[#38BDF8]',
+              accent: 'bg-[var(--ff-surface-2)]0/16 text-[var(--ff-link)]',
             },
             {
               label: 'Mercato',
@@ -1093,7 +1092,7 @@ export function DashboardView({
                 key={tile.view}
                 type="button"
                 onClick={() => onNavigate(tile.view)}
-                className="flex items-center gap-3 p-3 min-h-[62px] rounded-2xl bg-[#0C1A33] border border-sky-400/16 hover:border-sky-400/35 text-left active:scale-[0.98] transition-all cursor-pointer"
+                className="flex items-center gap-3 p-3 min-h-[62px] rounded-2xl bg-[#252344] border border-[#6554D9]/16 hover:border-[#6554D9]/35 text-left active:scale-[0.98] transition-all cursor-pointer"
               >
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tile.accent}`}>
                   <Icon className="w-[18px] h-[18px]" />
@@ -1102,7 +1101,7 @@ export function DashboardView({
                   <div className="font-display font-bold text-[13px] text-white truncate">
                     {tile.label}
                   </div>
-                  <div className="text-[11px] text-[#8EA7C8] truncate mt-0.5">
+                  <div className="text-[11px] text-[var(--ff-text-muted)] truncate mt-0.5">
                     {tile.sub}
                   </div>
                 </div>
@@ -1119,12 +1118,12 @@ export function DashboardView({
               ? 'bg-red-500/20 text-red-300 border border-red-400/30'
               : activeItem.tone === 'emerald'
               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-              : 'bg-sky-500/20 text-sky-300 border border-sky-400/30';
+              : 'bg-[var(--ff-surface-2)]0/20 text-[#9388F0] border border-[#6554D9]/30';
           return (
             <button
               type="button"
               onClick={() => onNavigate(activeItem.target)}
-              className="w-full overflow-hidden flex items-center gap-2.5 rounded-2xl bg-[#09162D] border border-sky-400/16 px-3 py-2.5 text-left active:scale-[0.99] transition-transform cursor-pointer"
+              className="w-full overflow-hidden flex items-center gap-2.5 rounded-2xl bg-[#09162D] border border-[#6554D9]/16 px-3 py-2.5 text-left active:scale-[0.99] transition-transform cursor-pointer"
             >
               <div
                 key={`${tickerIdx}-${activeItem.label}`}
@@ -1153,14 +1152,14 @@ export function DashboardView({
             <section className="anim-slide-up">
               <div className="flex items-center justify-between mb-2 px-1">
                 <span className="font-display font-bold text-xs text-white">Ultima giornata</span>
-                <span className="text-[11px] text-[#8EA7C8] font-medium">
+                <span className="text-[11px] text-[var(--ff-text-muted)] font-medium">
                   {latestShowcaseMatch.matchday}ª giorn. · {league.name}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate('championship')}
-                className="relative overflow-hidden w-full rounded-2xl jersey-aura-bg border border-sky-400/22 px-3 py-4 shadow-lg grid grid-cols-[1fr_auto_1fr] items-center gap-2 cursor-pointer text-white active:scale-[0.99] transition-transform"
+                className="relative overflow-hidden w-full rounded-2xl jersey-aura-bg border border-[#6554D9]/22 px-3 py-4 shadow-lg grid grid-cols-[1fr_auto_1fr] items-center gap-2 cursor-pointer text-white active:scale-[0.99] transition-transform"
               >
                 {userWonLatestMatch && showWinOverlay && (
                   <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -1185,11 +1184,11 @@ export function DashboardView({
                 )}
 
                 <div className="relative z-10 flex flex-col items-center min-w-0">
-                  <div className="flex items-center -space-x-3 anim-jersey-left">
+                  <div className="flex items-center -space-x-3">
                     <div className="relative z-10 rounded-full ring-2 ring-white/40 bg-white p-0.5">
                       <TeamCrest
                         crestKey={hTeam?.crestKey || 'shield'}
-                        primaryColor={hTeam?.primaryColor || '#0EA5E9'}
+                        primaryColor={hTeam?.primaryColor || '#6554D9'}
                         secondaryColor={hTeam?.secondaryColor || '#FFFFFF'}
                         label={latestShowcaseMatch.homeTeamName}
                         size="sm"
@@ -1222,10 +1221,10 @@ export function DashboardView({
                     </div>
                   ) : (
                     <div key="score-overlay" className="anim-fade-swap flex flex-col items-center">
-                      <div className="px-4 py-1.5 rounded-xl bg-[#04142E]/70 border border-white/20 font-display font-extrabold text-xl text-white tabular-nums tracking-wider">
+                      <div className="px-4 py-1.5 rounded-xl bg-[#19172D]/70 border border-white/20 font-display font-extrabold text-xl text-white tabular-nums tracking-wider">
                         {latestShowcaseMatch.homeGoals} | {latestShowcaseMatch.awayGoals}
                       </div>
-                      <div className="mt-1 flex items-center gap-3 text-[11px] font-mono text-sky-100 tabular-nums">
+                      <div className="mt-1 flex items-center gap-3 text-[11px] font-mono text-[#AAA5B8] tabular-nums">
                         <span>{latestShowcaseMatch.homeFantasyPoints}</span>
                         <span>{latestShowcaseMatch.awayFantasyPoints}</span>
                       </div>
@@ -1234,11 +1233,11 @@ export function DashboardView({
                 </div>
 
                 <div className="relative z-10 flex flex-col items-center min-w-0">
-                  <div className="flex items-center -space-x-3 anim-jersey-right">
+                  <div className="flex items-center -space-x-3">
                     <div className="relative z-10 rounded-full ring-2 ring-white/40 bg-white p-0.5">
                       <TeamCrest
                         crestKey={aTeam?.crestKey || 'shield'}
-                        primaryColor={aTeam?.primaryColor || '#0B3B8C'}
+                        primaryColor={aTeam?.primaryColor || '#302B68'}
                         secondaryColor={aTeam?.secondaryColor || '#FFFFFF'}
                         label={latestShowcaseMatch.awayTeamName}
                         size="sm"
@@ -1270,12 +1269,12 @@ export function DashboardView({
          =================================================================== */}
       <div className="hidden lg:block">
         {/* Self-contained navy hero banner matching the new desktop sidebar shell */}
-        <section className="relative overflow-hidden rounded-2xl desktop-hero-stripes border border-sky-400/20 px-7 py-5 mb-6 flex items-center justify-between gap-6 text-white">
+        <section className="relative overflow-hidden rounded-2xl desktop-hero-stripes border border-[#6554D9]/20 px-7 py-5 mb-6 flex items-center justify-between gap-6 text-white">
           <div className="flex items-center gap-4 min-w-0">
             {activeTeam ? (
               <>
                 <div className="flex items-center gap-3 shrink-0">
-                  <div className="drop-shadow-[0_10px_18px_rgba(4,20,46,0.38)] anim-float">
+                  <div className="">
                     <TeamJersey
                       kit={resolveTeamKit(activeTeam)}
                       size="md"
@@ -1284,7 +1283,7 @@ export function DashboardView({
                       crestDataUrl={activeTeam.crestKey.startsWith('upload:') ? uploadedCrests[activeTeam.id] : undefined}
                     />
                   </div>
-                  <div className="rounded-full bg-white p-1 shadow-[0_8px_20px_rgba(4,20,46,0.28)]">
+                  <div className="rounded-full bg-white p-1 shadow-sm">
                     <TeamCrest
                       crestKey={activeTeam.crestKey}
                       primaryColor={activeTeam.primaryColor}
@@ -1295,10 +1294,10 @@ export function DashboardView({
                   </div>
                 </div>
                 <div className="min-w-0 pl-1">
-                  <h2 className="font-display font-extrabold text-[26px] tracking-tight text-white leading-tight truncate drop-shadow-[0_2px_10px_rgba(4,20,46,0.28)]">
+                  <h2 className="font-display font-extrabold text-[26px] tracking-tight text-white leading-tight truncate">
                     {activeTeam.name}
                   </h2>
-                  <p className="text-xs font-medium text-sky-100/90 mt-0.5 truncate">
+                  <p className="text-xs font-medium text-[#AAA5B8]/90 mt-0.5 truncate">
                     {getCoachName(activeTeam)} · Crediti: <strong className="text-white tabular-nums">{activeTeam.credits}</strong> · Modulo{' '}
                     <strong className="text-white">{draftFormation === 'custom' ? 'Pers.' : draftFormation}</strong>
                   </p>
@@ -1307,13 +1306,13 @@ export function DashboardView({
             ) : (
               <>
                 <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center shrink-0">
-                  <Shirt className="w-8 h-8 text-sky-100" />
+                  <Shirt className="w-8 h-8 text-[#AAA5B8]" />
                 </div>
                 <div className="min-w-0">
                   <h2 className="font-display font-extrabold text-2xl text-white leading-tight">
                     Crea la tua squadra
                   </h2>
-                  <p className="text-xs text-sky-100/90 mt-0.5">
+                  <p className="text-xs text-[#AAA5B8]/90 mt-0.5">
                     Personalizza logo, colori RGB e maglietta per partecipare a {league.name}.
                   </p>
                 </div>
@@ -1326,7 +1325,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => setMobileLineupOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0EA5E9] hover:bg-[#38BDF8] text-[#04142E] text-xs font-extrabold shadow-md transition-all duration-150 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-xs font-extrabold shadow-md transition-all duration-150 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
               >
                 <ClipboardList className="w-4 h-4" />
                 <span>Inserisci formazione</span>
@@ -1335,7 +1334,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('teams')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0EA5E9] hover:bg-[#38BDF8] text-[#04142E] text-xs font-extrabold shadow-md transition-all duration-150 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-xs font-extrabold shadow-md transition-all duration-150 cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
                 <span>Crea squadra</span>
@@ -1363,12 +1362,8 @@ export function DashboardView({
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN (8 cols): Stats & Form Card + Prossima giornata + Quick Actions + Ultima giornata */}
           <div className="lg:col-span-8 space-y-6">
-            {/* 1. Blue Gradient Stats & Last 5 Form Card */}
-            <section className="relative overflow-hidden rounded-[22px] desktop-stats-card p-6 text-white shadow-[0_12px_28px_rgba(11,59,140,0.22)]">
-              <div aria-hidden="true" className="pointer-events-none absolute -top-12 -right-8 w-56 h-56 rounded-full bg-sky-300/18 blur-3xl anim-orb-a" />
-              <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/3 w-64 h-64 rounded-full bg-blue-400/18 blur-3xl anim-orb-b" />
-              <div aria-hidden="true" className="pointer-events-none absolute right-24 top-1/2 -translate-y-1/2 w-40 h-40 rounded-full border border-white/10" />
-
+            {/* 1. Stats & Last 5 Form Card */}
+            <section className="relative overflow-hidden rounded-2xl desktop-stats-card p-6 text-[#F5F4FC]">
               <div className="relative z-10 grid md:grid-cols-12 gap-6 items-center">
                 {/* Left side: Form mood icon + 5 colored match pills + Calendario pill */}
                 <div className="md:col-span-6 flex flex-col items-center text-center">
@@ -1383,14 +1378,14 @@ export function DashboardView({
                     }
                     return (
                       <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center shadow-[0_8px_20px_rgba(4,20,46,0.3)] mb-3.5 border-2 border-white/35 ${
+                        className={`w-11 h-11 rounded-xl flex items-center justify-center mb-3.5 border ${
                           mood === 'win'
-                            ? 'bg-gradient-to-br from-amber-300 to-orange-400 text-[#082452]'
+                            ? 'bg-[#D9F45B] text-[#19172D] border-[#D9F45B]'
                             : mood === 'loss'
-                            ? 'bg-gradient-to-br from-sky-200 to-blue-300 text-[#0B3B8C]'
+                            ? 'bg-[#E66B76]/20 text-[#E66B76] border-[#E66B76]/45'
                             : mood === 'draw'
-                            ? 'bg-gradient-to-br from-cyan-200 to-sky-400 text-[#082452]'
-                            : 'bg-white/20 text-white'
+                            ? 'bg-[#E9B85B]/20 text-[#E9B85B] border-[#E9B85B]/45'
+                            : 'bg-[#252344] text-[#F5F4FC] border-[#393451]'
                         }`}
                       >
                         {mood === 'win' ? (
@@ -1412,10 +1407,10 @@ export function DashboardView({
                       if (!match) {
                         return (
                           <div key={`df-empty-${slotIdx}`} className="flex flex-col items-center gap-1">
-                            <div className="w-11 h-11 rounded-xl bg-white/12 border border-dashed border-white/25 flex items-center justify-center text-[11px] font-mono text-sky-200/70">
+                            <div className="w-11 h-11 rounded-xl bg-white/12 border border-dashed border-white/25 flex items-center justify-center text-[11px] font-mono text-[#9388F0]/70">
                               —
                             </div>
-                            <span className="text-[10px] font-mono text-sky-200/60">&nbsp;</span>
+                            <span className="text-[10px] font-mono text-[#9388F0]/60">&nbsp;</span>
                           </div>
                         );
                       }
@@ -1436,7 +1431,7 @@ export function DashboardView({
                           : outcome === 'S'
                           ? 'bg-red-500 hover:bg-red-400 text-white'
                           : outcome === 'P'
-                          ? 'bg-amber-400 hover:bg-amber-300 text-[#082452]'
+                          ? 'bg-amber-400 hover:bg-amber-300 text-[var(--ff-text)]'
                           : 'bg-white/20 hover:bg-white/30 text-white';
 
                       return (
@@ -1457,7 +1452,7 @@ export function DashboardView({
                               {match.homeGoals}-{match.awayGoals}
                             </span>
                           </div>
-                          <span className="text-[10px] font-mono text-sky-100/85">
+                          <span className="text-[10px] font-mono text-[#AAA5B8]/85">
                             {match.matchday}ª
                           </span>
                         </button>
@@ -1481,25 +1476,25 @@ export function DashboardView({
                     <div className="font-display font-extrabold text-3xl text-white tabular-nums leading-none">
                       {activeTeamStanding ? `${activeTeamStanding.rank}°` : '—'}
                     </div>
-                    <div className="text-[11px] text-sky-100/85 mt-1 font-medium">Classifica</div>
+                    <div className="text-[11px] text-[#AAA5B8]/85 mt-1 font-medium">Classifica</div>
                   </div>
                   <div>
                     <div className="font-display font-extrabold text-3xl text-white tabular-nums leading-none">
                       {activeTeamStanding?.row.points ?? 0}
                     </div>
-                    <div className="text-[11px] text-sky-100/85 mt-1 font-medium">Punti</div>
+                    <div className="text-[11px] text-[#AAA5B8]/85 mt-1 font-medium">Punti</div>
                   </div>
                   <div>
                     <div className="font-display font-extrabold text-3xl text-white tabular-nums leading-none">
                       {activeTeamStanding?.row.played ?? 0}
                     </div>
-                    <div className="text-[11px] text-sky-100/85 mt-1 font-medium">Partite</div>
+                    <div className="text-[11px] text-[#AAA5B8]/85 mt-1 font-medium">Partite</div>
                   </div>
                   <div>
                     <div className="font-display font-extrabold text-3xl text-white tabular-nums leading-none">
                       {Math.round(activeTeamStanding?.row.fantasyPoints ?? 0)}
                     </div>
-                    <div className="text-[11px] text-sky-100/85 mt-1 font-medium">FantaPunti Totali</div>
+                    <div className="text-[11px] text-[#AAA5B8]/85 mt-1 font-medium">FantaPunti Totali</div>
                   </div>
                 </div>
               </div>
@@ -1507,10 +1502,10 @@ export function DashboardView({
 
             {/* 2. Prossima giornata */}
             <section className="space-y-3">
-              <h3 className="font-display font-bold text-[#0B2F6B] text-[17px] px-1">
+              <h3 className="font-display font-bold text-[var(--ff-text)] text-[17px] px-1">
                 Prossima giornata
               </h3>
-              <div className="rounded-[20px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-4 shadow-[0_6px_20px_rgba(11,59,140,0.06)]">
+              <div className="rounded-xl bg-[var(--ff-surface)] border border-[var(--ff-border)] p-4">
                 {nextShowcaseMatch && nextMatchday ? (() => {
                   const hTeam = getTeam(nextShowcaseMatch.homeTeamId);
                   const aTeam = getTeam(nextShowcaseMatch.awayTeamId);
@@ -1519,10 +1514,10 @@ export function DashboardView({
                   return (
                     <>
                       <div className="flex items-center justify-between px-4 py-2 rounded-full bg-[#DCE9F9]/75 text-xs mb-5">
-                        <span className="font-display font-bold text-[#1256C9]">
+                        <span className="font-display font-bold text-[var(--ff-link)]">
                           {nextMatchday.matchday}ª giornata
                         </span>
-                        <span className="font-medium text-[#4A6797] truncate max-w-[60%]">
+                        <span className="font-medium text-[var(--ff-text-muted)] truncate max-w-[60%]">
                           {league.name}
                         </span>
                       </div>
@@ -1531,10 +1526,10 @@ export function DashboardView({
                         {/* Home */}
                         <div className="flex flex-col items-center gap-2.5 min-w-0">
                           <div className="flex items-center gap-3">
-                            <div className="rounded-full bg-white p-1 border border-sky-100 shadow-xs">
+                            <div className="rounded-full bg-white p-1 border border-[var(--ff-border)] shadow-xs">
                               <TeamCrest
                                 crestKey={hTeam?.crestKey || 'shield'}
-                                primaryColor={hTeam?.primaryColor || '#0EA5E9'}
+                                primaryColor={hTeam?.primaryColor || '#6554D9'}
                                 secondaryColor={hTeam?.secondaryColor || '#FFFFFF'}
                                 label={nextShowcaseMatch.homeTeamName}
                                 size="md"
@@ -1553,8 +1548,8 @@ export function DashboardView({
                           <span
                             className={`px-3 py-1 rounded-full text-xs font-bold truncate max-w-full ${
                               isHomeMine
-                                ? 'bg-[#38BDF8]/25 text-[#0B3B8C]'
-                                : 'text-[#0B2F6B]'
+                                ? 'bg-[#9388F0]/25 text-[var(--ff-link)]'
+                                : 'text-[var(--ff-text)]'
                             }`}
                           >
                             {nextShowcaseMatch.homeTeamName}
@@ -1563,10 +1558,10 @@ export function DashboardView({
 
                         {/* Center pill */}
                         <div className="flex flex-col items-center gap-1 shrink-0">
-                          <span className="px-4 py-1.5 rounded-xl bg-[#DCE9F9] text-[#0B3B8C] font-display font-extrabold text-sm tracking-wide">
+                          <span className="px-4 py-1.5 rounded-xl bg-[#DCE9F9] text-[var(--ff-link)] font-display font-extrabold text-sm tracking-wide">
                             VS
                           </span>
-                          <span className="text-[10px] font-mono text-[#5574A6]">
+                          <span className="text-[10px] font-mono text-[var(--ff-text-muted)]">
                             {league.halfDurationMinutes} min
                           </span>
                         </div>
@@ -1583,10 +1578,10 @@ export function DashboardView({
                                 crestDataUrl={aTeam.crestKey.startsWith('upload:') ? uploadedCrests[aTeam.id] : undefined}
                               />
                             )}
-                            <div className="rounded-full bg-white p-1 border border-sky-100 shadow-xs">
+                            <div className="rounded-full bg-white p-1 border border-[var(--ff-border)] shadow-xs">
                               <TeamCrest
                                 crestKey={aTeam?.crestKey || 'shield'}
-                                primaryColor={aTeam?.primaryColor || '#0B3B8C'}
+                                primaryColor={aTeam?.primaryColor || '#302B68'}
                                 secondaryColor={aTeam?.secondaryColor || '#FFFFFF'}
                                 label={nextShowcaseMatch.awayTeamName}
                                 size="md"
@@ -1596,8 +1591,8 @@ export function DashboardView({
                           <span
                             className={`px-3 py-1 rounded-full text-xs font-bold truncate max-w-full ${
                               isAwayMine
-                                ? 'bg-[#38BDF8]/25 text-[#0B3B8C]'
-                                : 'text-[#0B2F6B]'
+                                ? 'bg-[#9388F0]/25 text-[var(--ff-link)]'
+                                : 'text-[var(--ff-text)]'
                             }`}
                           >
                             {nextShowcaseMatch.awayTeamName}
@@ -1608,13 +1603,13 @@ export function DashboardView({
                   );
                 })() : (
                   <div className="py-8 px-4 text-center">
-                    <p className="text-sm text-[#5574A6] mb-3">
+                    <p className="text-sm text-[var(--ff-text-muted)] mb-3">
                       Nessuna partita in programma. Genera il calendario nella sezione Calendario.
                     </p>
                     <button
                       type="button"
                       onClick={() => onNavigate('championship')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-bold cursor-pointer"
                     >
                       <Calendar className="w-3.5 h-3.5" />
                       Vai al calendario
@@ -1627,7 +1622,7 @@ export function DashboardView({
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   {[
-                    { label: 'Rosa', icon: Users, view: 'teams' as AppView, tone: 'text-sky-400' },
+                    { label: 'Rosa', icon: Users, view: 'teams' as AppView, tone: 'text-[#9388F0]' },
                     { label: 'Mercato', icon: ShoppingCart, view: 'market' as AppView, tone: 'text-amber-400' },
                     { label: 'Statistiche', icon: BarChart3, view: 'stats' as AppView, tone: 'text-cyan-400' },
                     { label: 'Infermeria', icon: HeartPulse, view: 'infirmary' as AppView, tone: 'text-red-400' },
@@ -1638,7 +1633,7 @@ export function DashboardView({
                         key={act.label}
                         type="button"
                         onClick={() => onNavigate(act.view)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0C1A33] hover:bg-[#12264A] border border-sky-400/18 text-xs font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#252344] hover:bg-[#12264A] border border-[#6554D9]/18 text-xs font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
                       >
                         <Icon className={`w-3.5 h-3.5 ${act.tone}`} />
                         <span>{act.label}</span>
@@ -1648,7 +1643,7 @@ export function DashboardView({
                   <button
                     type="button"
                     onClick={() => onNavigate('scoring')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0C1A33] hover:bg-[#12264A] border border-amber-400/35 text-xs font-semibold text-amber-200 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#252344] hover:bg-[#12264A] border border-amber-400/35 text-xs font-semibold text-amber-200 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer"
                   >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
                     <span>Bonus e Malus</span>
@@ -1659,7 +1654,7 @@ export function DashboardView({
                   <button
                     type="button"
                     onClick={() => setMobileLineupOpen(true)}
-                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1256C9] hover:bg-[#1D63D8] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#6554D9] hover:bg-[#1D63D8] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <ClipboardList className="w-3.5 h-3.5" />
                     <span>Inserisci formazione</span>
@@ -1670,10 +1665,10 @@ export function DashboardView({
 
             {/* 3. Ultima giornata */}
             <section className="space-y-3">
-              <h3 className="font-display font-bold text-[#0B2F6B] text-[17px] px-1">
+              <h3 className="font-display font-bold text-[var(--ff-text)] text-[17px] px-1">
                 Ultima giornata
               </h3>
-              <div className="relative overflow-hidden rounded-[20px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-4 shadow-[0_6px_20px_rgba(11,59,140,0.06)]">
+              <div className="relative overflow-hidden rounded-xl bg-[var(--ff-surface)] border border-[var(--ff-border)] p-4">
                 {latestShowcaseMatch ? (() => {
                   const hTeam = getTeam(latestShowcaseMatch.homeTeamId);
                   const aTeam = getTeam(latestShowcaseMatch.awayTeamId);
@@ -1705,10 +1700,10 @@ export function DashboardView({
                       )}
 
                       <div className="relative z-10 flex items-center justify-between px-4 py-2 rounded-full bg-[#DCE9F9]/75 text-xs mb-5">
-                        <span className="font-display font-bold text-[#1256C9]">
+                        <span className="font-display font-bold text-[var(--ff-link)]">
                           {latestShowcaseMatch.matchday}ª giornata
                         </span>
-                        <span className="font-medium text-[#4A6797] truncate max-w-[60%]">
+                        <span className="font-medium text-[var(--ff-text-muted)] truncate max-w-[60%]">
                           {league.name}
                         </span>
                       </div>
@@ -1717,10 +1712,10 @@ export function DashboardView({
                         {/* Home */}
                         <div className="flex flex-col items-center gap-2.5 min-w-0">
                           <div className="flex items-center gap-3">
-                            <div className="rounded-full bg-white p-1 border border-sky-100 shadow-xs">
+                            <div className="rounded-full bg-white p-1 border border-[var(--ff-border)] shadow-xs">
                               <TeamCrest
                                 crestKey={hTeam?.crestKey || 'shield'}
-                                primaryColor={hTeam?.primaryColor || '#0EA5E9'}
+                                primaryColor={hTeam?.primaryColor || '#6554D9'}
                                 secondaryColor={hTeam?.secondaryColor || '#FFFFFF'}
                                 label={latestShowcaseMatch.homeTeamName}
                                 size="md"
@@ -1739,8 +1734,8 @@ export function DashboardView({
                           <span
                             className={`px-3 py-1 rounded-full text-xs font-bold truncate max-w-full ${
                               isHomeMine
-                                ? 'bg-[#38BDF8]/25 text-[#0B3B8C]'
-                                : 'text-[#0B2F6B]'
+                                ? 'bg-[#9388F0]/25 text-[var(--ff-link)]'
+                                : 'text-[var(--ff-text)]'
                             }`}
                           >
                             {latestShowcaseMatch.homeTeamName}
@@ -1754,16 +1749,16 @@ export function DashboardView({
                               key="d-win"
                               className="anim-fade-swap px-3.5 py-1.5 rounded-full bg-amber-300/35 border border-amber-400"
                             >
-                              <span className="font-display font-extrabold text-base text-[#0B3B8C] whitespace-nowrap">
+                              <span className="font-display font-extrabold text-base text-[var(--ff-link)] whitespace-nowrap">
                                 HAI VINTO
                               </span>
                             </div>
                           ) : (
                             <div key="d-score" className="anim-fade-swap flex flex-col items-center">
-                              <div className="font-display font-extrabold text-3xl text-[#082452] tabular-nums tracking-tight leading-none">
+                              <div className="font-display font-extrabold text-3xl text-[var(--ff-text)] tabular-nums tracking-tight leading-none">
                                 {latestShowcaseMatch.homeGoals}–{latestShowcaseMatch.awayGoals}
                               </div>
-                              <div className="mt-1.5 text-xs font-mono text-[#5574A6] tabular-nums">
+                              <div className="mt-1.5 text-xs font-mono text-[var(--ff-text-muted)] tabular-nums">
                                 {latestShowcaseMatch.homeFantasyPoints} – {latestShowcaseMatch.awayFantasyPoints}
                               </div>
                             </div>
@@ -1782,10 +1777,10 @@ export function DashboardView({
                                 crestDataUrl={aTeam.crestKey.startsWith('upload:') ? uploadedCrests[aTeam.id] : undefined}
                               />
                             )}
-                            <div className="rounded-full bg-white p-1 border border-sky-100 shadow-xs">
+                            <div className="rounded-full bg-white p-1 border border-[var(--ff-border)] shadow-xs">
                               <TeamCrest
                                 crestKey={aTeam?.crestKey || 'shield'}
-                                primaryColor={aTeam?.primaryColor || '#0B3B8C'}
+                                primaryColor={aTeam?.primaryColor || '#302B68'}
                                 secondaryColor={aTeam?.secondaryColor || '#FFFFFF'}
                                 label={latestShowcaseMatch.awayTeamName}
                                 size="md"
@@ -1795,8 +1790,8 @@ export function DashboardView({
                           <span
                             className={`px-3 py-1 rounded-full text-xs font-bold truncate max-w-full ${
                               isAwayMine
-                                ? 'bg-[#38BDF8]/25 text-[#0B3B8C]'
-                                : 'text-[#0B2F6B]'
+                                ? 'bg-[#9388F0]/25 text-[var(--ff-link)]'
+                                : 'text-[var(--ff-text)]'
                             }`}
                           >
                             {latestShowcaseMatch.awayTeamName}
@@ -1808,7 +1803,7 @@ export function DashboardView({
                         <button
                           type="button"
                           onClick={() => onNavigate('championship')}
-                          className="px-6 py-2 rounded-full bg-[#38BDF8] hover:bg-[#0EA5E9] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                          className="px-6 py-2 rounded-full bg-[#9388F0] hover:bg-[#6554D9] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
                         >
                           Vedi dettaglio
                         </button>
@@ -1816,7 +1811,7 @@ export function DashboardView({
                     </>
                   );
                 })() : (
-                  <div className="py-8 text-center text-sm text-[#5574A6]">
+                  <div className="py-8 text-center text-sm text-[var(--ff-text-muted)]">
                     Nessuna partita disputata al momento.
                   </div>
                 )}
@@ -1826,21 +1821,21 @@ export function DashboardView({
             {/* 4. Top Marcatori & Portieri Futsal (compact real leaderboards) */}
             {(topScorers.length > 0 || topKeepers.length > 0) && (
               <div className="grid md:grid-cols-2 gap-5">
-                <section className="rounded-[20px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-5 shadow-[0_6px_20px_rgba(11,59,140,0.06)]">
+                <section className="rounded-xl bg-[var(--ff-surface)] border border-[var(--ff-border)] p-5">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-display font-bold text-[#0B2F6B] text-base">Top Marcatori</h3>
+                    <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Top Marcatori</h3>
                     <button
                       type="button"
                       onClick={() => onNavigate('stats')}
-                      className="text-xs font-semibold text-[#1256C9] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[var(--ff-link)] hover:underline cursor-pointer"
                     >
                       Statistiche
                     </button>
                   </div>
                   {topScorers.length === 0 ? (
-                    <p className="text-xs text-[#5574A6] py-4 text-center">Nessun gol registrato.</p>
+                    <p className="text-xs text-[var(--ff-text-muted)] py-4 text-center">Nessun gol registrato.</p>
                   ) : (
-                    <div className="divide-y divide-sky-100">
+                    <div className="divide-y divide-[var(--ff-border)]">
                       {topScorers.map((p) => (
                         <div key={p.id} className="py-2 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -1853,15 +1848,15 @@ export function DashboardView({
                               size="xs"
                             />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#0B2F6B] truncate">
+                              <div className="text-xs font-semibold text-[var(--ff-text)] truncate">
                                 {p.firstName} {p.lastName}
                               </div>
-                              <div className="text-[10px] font-mono text-[#5574A6]">
+                              <div className="text-[10px] font-mono text-[var(--ff-text-muted)]">
                                 {p.role} · {p.stats.assists} ass.
                               </div>
                             </div>
                           </div>
-                          <span className="px-2.5 py-0.5 rounded-lg bg-[#DCE9F9] font-mono font-bold text-xs text-[#0B3B8C] tabular-nums shrink-0">
+                          <span className="px-2.5 py-0.5 rounded-lg bg-[#DCE9F9] font-mono font-bold text-xs text-[var(--ff-link)] tabular-nums shrink-0">
                             {p.stats.goals}
                           </span>
                         </div>
@@ -1870,21 +1865,21 @@ export function DashboardView({
                   )}
                 </section>
 
-                <section className="rounded-[20px] bg-white/85 backdrop-blur-sm border border-sky-200/80 p-5 shadow-[0_6px_20px_rgba(11,59,140,0.06)]">
+                <section className="rounded-xl bg-[var(--ff-surface)] border border-[var(--ff-border)] p-5">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-display font-bold text-[#0B2F6B] text-base">Portieri Futsal</h3>
+                    <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Portieri Futsal</h3>
                     <button
                       type="button"
                       onClick={() => onNavigate('stats')}
-                      className="text-xs font-semibold text-[#1256C9] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[var(--ff-link)] hover:underline cursor-pointer"
                     >
                       Statistiche
                     </button>
                   </div>
                   {topKeepers.length === 0 ? (
-                    <p className="text-xs text-[#5574A6] py-4 text-center">Nessun portiere in rosa.</p>
+                    <p className="text-xs text-[var(--ff-text-muted)] py-4 text-center">Nessun portiere in rosa.</p>
                   ) : (
-                    <div className="divide-y divide-sky-100">
+                    <div className="divide-y divide-[var(--ff-border)]">
                       {topKeepers.map((p) => (
                         <div key={p.id} className="py-2 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -1897,15 +1892,15 @@ export function DashboardView({
                               size="xs"
                             />
                             <div className="min-w-0">
-                              <div className="text-xs font-semibold text-[#0B2F6B] truncate">
+                              <div className="text-xs font-semibold text-[var(--ff-text)] truncate">
                                 {p.firstName} {p.lastName}
                               </div>
-                              <div className="text-[10px] font-mono text-[#5574A6]">
+                              <div className="text-[10px] font-mono text-[var(--ff-text-muted)]">
                                 {p.stats.cleanSheets} clean sheet
                               </div>
                             </div>
                           </div>
-                          <span className="px-2.5 py-0.5 rounded-lg bg-sky-100 font-mono font-bold text-xs text-[#0B3B8C] tabular-nums shrink-0">
+                          <span className="px-2.5 py-0.5 rounded-lg bg-[var(--ff-surface-2)] font-mono font-bold text-xs text-[var(--ff-link)] tabular-nums shrink-0">
                             {p.stats.saves} par.
                           </span>
                         </div>
@@ -1920,19 +1915,19 @@ export function DashboardView({
           {/* RIGHT COLUMN (4 cols): Tall Sticky Classifica Card */}
           <aside
             id="classifica-desktop"
-            className="lg:col-span-4 lg:sticky lg:top-20 rounded-2xl bg-[#0C1A33] border border-sky-400/16 p-5 shadow-[0_8px_24px_rgba(0,0,0,0.26)]"
+            className="lg:col-span-4 lg:sticky lg:top-20 rounded-xl bg-[var(--ff-surface)] border border-[var(--ff-border)] p-5"
           >
-            <h3 className="font-display font-bold text-[#0B2F6B] text-xl mb-4">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-xl mb-4">
               Classifica
             </h3>
 
             {standings.length === 0 ? (
-              <div className="py-10 px-4 text-center text-sm text-[#5574A6]">
+              <div className="py-10 px-4 text-center text-sm text-[var(--ff-text-muted)]">
                 Nessuna squadra iscritta. Vai nella sezione{' '}
                 <button
                   type="button"
                   onClick={() => onNavigate('teams')}
-                  className="text-[#1256C9] font-semibold hover:underline cursor-pointer"
+                  className="text-[var(--ff-link)] font-semibold hover:underline cursor-pointer"
                 >
                   Rose
                 </button>{' '}
@@ -1940,20 +1935,20 @@ export function DashboardView({
               </div>
             ) : (
               <>
-                <div className="divide-y divide-sky-100/90">
+                <div className="divide-y divide-[var(--ff-border)]/90">
                   {standings.map((row, idx) => {
                     const isMine = activeTeam?.id === row.team.id;
                     return (
                       <div
                         key={row.team.id}
                         className={`py-3 flex items-center gap-3 transition-colors ${
-                          isMine ? 'bg-sky-50/75 -mx-2 px-2 rounded-xl' : ''
+                          isMine ? 'bg-[var(--ff-surface-2)]/75 -mx-2 px-2 rounded-xl' : ''
                         }`}
                       >
-                        <span className="w-6 font-display font-extrabold text-xs text-[#1256C9] tabular-nums shrink-0">
+                        <span className="w-6 font-display font-extrabold text-xs text-[var(--ff-link)] tabular-nums shrink-0">
                           {idx + 1}°
                         </span>
-                        <div className="rounded-full bg-white p-0.5 border border-sky-100 shadow-2xs shrink-0">
+                        <div className="rounded-full bg-white p-0.5 border border-[var(--ff-border)] shadow-2xs shrink-0">
                           <TeamCrest
                             crestKey={row.team.crestKey}
                             primaryColor={row.team.primaryColor}
@@ -1965,20 +1960,20 @@ export function DashboardView({
                         <div className="min-w-0 flex-1 leading-tight">
                           <div
                             className={`text-[13px] font-bold truncate ${
-                              isMine ? 'text-[#1256C9]' : 'text-[#0B2F6B]'
+                              isMine ? 'text-[var(--ff-link)]' : 'text-[var(--ff-text)]'
                             }`}
                           >
                             {row.team.name}
                           </div>
-                          <div className="text-[11px] text-[#5574A6] truncate mt-0.5">
+                          <div className="text-[11px] text-[var(--ff-text-muted)] truncate mt-0.5">
                             {getCoachName(row.team)}
                           </div>
                         </div>
                         <span
                           className={`min-w-[40px] px-2.5 py-1.5 rounded-lg text-center font-display font-extrabold text-xs tabular-nums shrink-0 ${
                             isMine
-                              ? 'bg-[#1256C9] text-white shadow-xs'
-                              : 'bg-[#C7DBF2]/85 text-[#0B2F6B]'
+                              ? 'bg-[#6554D9] text-white shadow-xs'
+                              : 'bg-[#C7DBF2]/85 text-[var(--ff-text)]'
                           }`}
                         >
                           {row.points}
@@ -1988,11 +1983,11 @@ export function DashboardView({
                   })}
                 </div>
 
-                <div className="pt-4 mt-2 border-t border-sky-100 text-center">
+                <div className="pt-4 mt-2 border-t border-[var(--ff-border)] text-center">
                   <button
                     type="button"
                     onClick={() => onNavigate('championship')}
-                    className="text-xs font-bold text-[#1256C9] hover:text-[#0B3B8C] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[var(--ff-link)] hover:text-[var(--ff-link)] hover:underline cursor-pointer"
                   >
                     Vai alla classifica completa
                   </button>
@@ -2006,7 +2001,7 @@ export function DashboardView({
       {/* Padded container for MOBILE & TABLET sections below Matchday Hub (lg:hidden) */}
       <div className="lg:hidden px-3.5 space-y-4">
         {/* Mobile: Ultime 5 partite */}
-        <section className="rounded-2xl bg-[#0C1A33] border border-sky-400/16 p-3.5">
+        <section className="rounded-2xl bg-[#252344] border border-[#6554D9]/16 p-3.5">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <h3 className="font-display font-bold text-white text-xs">
               Forma · Ultime 5
@@ -2014,7 +2009,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('championship')}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#38BDF8] whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ff-link)] whitespace-nowrap cursor-pointer"
             >
               Calendario <ArrowRight className="w-3 h-3" />
             </button>
@@ -2026,7 +2021,7 @@ export function DashboardView({
                 return (
                   <div
                     key={`m-empty-${slotIdx}`}
-                    className="rounded-xl border border-dashed border-sky-400/18 bg-[#081327] px-1 py-2 flex flex-col items-center justify-center text-center"
+                    className="rounded-xl border border-dashed border-[#6554D9]/18 bg-[#081327] px-1 py-2 flex flex-col items-center justify-center text-center"
                   >
                     <span className="w-4 h-4 rounded-md bg-white/8 text-[#6D88AD] text-[10px] font-bold flex items-center justify-center">
                       –
@@ -2053,19 +2048,19 @@ export function DashboardView({
 
               const badgeClass =
                 outcome === 'V'
-                  ? 'bg-emerald-500 text-[#04142E]'
+                  ? 'bg-emerald-500 text-[#19172D]'
                   : outcome === 'S'
                   ? 'bg-red-500 text-white'
                   : outcome === 'P'
-                  ? 'bg-sky-400 text-[#04142E]'
-                  : 'bg-[#1256C9] text-white';
+                  ? 'bg-sky-400 text-[#19172D]'
+                  : 'bg-[#6554D9] text-white';
 
               return (
                 <button
                   key={`m-${match.id}`}
                   type="button"
                   onClick={() => onNavigate('championship')}
-                  className="rounded-xl border border-sky-400/14 bg-[#081327] hover:border-sky-400/40 px-1 py-2 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
+                  className="rounded-xl border border-[#6554D9]/14 bg-[#081327] hover:border-[#6554D9]/40 px-1 py-2 flex flex-col items-center justify-center text-center cursor-pointer transition-colors"
                 >
                   <div className="flex items-center gap-1">
                     {outcome ? (
@@ -2075,12 +2070,12 @@ export function DashboardView({
                         >
                           {outcome}
                         </span>
-                        <span className="font-mono text-[9px] font-semibold text-[#8EA7C8] leading-none">
+                        <span className="font-mono text-[10px] font-semibold text-[var(--ff-text-muted)] leading-none">
                           G{match.matchday}
                         </span>
                       </>
                     ) : (
-                      <span className="px-1.5 h-4 rounded-md bg-[#1256C9] text-white font-mono text-[9px] font-bold flex items-center justify-center leading-none">
+                      <span className="px-1.5 h-4 rounded-md bg-[#6554D9] text-white font-mono text-[10px] font-bold flex items-center justify-center leading-none">
                         G{match.matchday}
                       </span>
                     )}
@@ -2088,7 +2083,7 @@ export function DashboardView({
                   <span className="font-mono font-extrabold text-[11px] text-white tabular-nums mt-1 leading-none">
                     {match.homeGoals}-{match.awayGoals}
                   </span>
-                  <span className="text-[9px] font-semibold text-[#8EA7C8] truncate max-w-full mt-0.5 leading-none">
+                  <span className="text-[10px] font-semibold text-[var(--ff-text-muted)] truncate max-w-full mt-0.5 leading-none">
                     {outcome ? opponentLabel : `${(home?.shortName || home?.name || '').slice(0, 3).toUpperCase()}`}
                   </span>
                 </button>
@@ -2098,24 +2093,24 @@ export function DashboardView({
         </section>
 
         {/* Mobile Classifica — Clean Vertical Card List (Zero Horizontal Scroll) */}
-        <section className="rounded-2xl bg-[#0C1A33] border border-sky-400/16 overflow-hidden">
-          <div className="px-4 py-3.5 border-b border-sky-400/12 flex items-center justify-between gap-3">
+        <section className="rounded-2xl bg-[#252344] border border-[#6554D9]/16 overflow-hidden">
+          <div className="px-4 py-3.5 border-b border-[#6554D9]/12 flex items-center justify-between gap-3">
             <div>
               <h3 className="font-display font-bold text-white text-sm">Classifica</h3>
-              <p className="text-[11px] text-[#8EA7C8]">
+              <p className="text-[11px] text-[var(--ff-text-muted)]">
                 Aggiornata in tempo reale
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('championship')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8] whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ff-link)] whitespace-nowrap cursor-pointer"
             >
               Completa <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
           {standings.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#8EA7C8]">
+            <div className="p-6 text-center text-xs text-[var(--ff-text-muted)]">
               Nessuna squadra iscritta.
             </div>
           ) : (
@@ -2126,10 +2121,10 @@ export function DashboardView({
                   idx === 0
                     ? 'bg-amber-400/20 text-amber-300 border-amber-400/40'
                     : idx === 1
-                    ? 'bg-sky-400/16 text-sky-200 border-sky-400/30'
+                    ? 'bg-sky-400/16 text-[#9388F0] border-[#6554D9]/30'
                     : idx === 2
                     ? 'bg-orange-400/16 text-orange-300 border-orange-400/30'
-                    : 'bg-white/[0.05] text-[#8EA7C8] border-white/10';
+                    : 'bg-white/[0.05] text-[var(--ff-text-muted)] border-white/10';
                 return (
                   <button
                     key={row.team.id}
@@ -2154,18 +2149,18 @@ export function DashboardView({
                       />
                     </div>
                     <div className="min-w-0 flex-1 leading-tight">
-                      <div className={`text-xs font-bold truncate ${isMine ? 'text-sky-200' : 'text-white'}`}>
+                      <div className={`text-xs font-bold truncate ${isMine ? 'text-[#9388F0]' : 'text-white'}`}>
                         {row.team.name}
                       </div>
-                      <div className="text-[10px] font-mono text-[#8EA7C8] mt-0.5 tabular-nums">
+                      <div className="text-[10px] font-mono text-[var(--ff-text-muted)] mt-0.5 tabular-nums">
                         {row.played} PG · {row.wins}V {row.draws}N {row.losses}P
                       </div>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="px-2.5 py-1 rounded-lg bg-[#081327] border border-sky-400/18 font-mono font-extrabold text-sm text-[#38BDF8] tabular-nums leading-none">
+                      <div className="px-2.5 py-1 rounded-lg bg-[#081327] border border-[#6554D9]/18 font-mono font-extrabold text-sm text-[var(--ff-link)] tabular-nums leading-none">
                         {row.points}
                       </div>
-                      <div className="text-[9px] text-[#7B95B8] mt-0.5 uppercase tracking-wider">pt</div>
+                      <div className="text-[10px] text-[#7B95B8] mt-0.5 uppercase tracking-wider">pt</div>
                     </div>
                   </button>
                 );
@@ -2175,7 +2170,7 @@ export function DashboardView({
         </section>
 
         {/* Mobile Scorsa giornata */}
-        <section className="rounded-2xl bg-[#0C1A33] border border-sky-400/16 p-4">
+        <section className="rounded-2xl bg-[#252344] border border-[#6554D9]/16 p-4">
           <div className="flex items-center justify-between gap-3 mb-3">
             <h3 className="font-display font-bold text-white text-sm">
               {previousMatchday
@@ -2185,13 +2180,13 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('championship')}
-              className="text-xs font-semibold text-[#38BDF8] cursor-pointer"
+              className="text-xs font-semibold text-[var(--ff-link)] cursor-pointer"
             >
               Dettagli
             </button>
           </div>
           {!previousMatchday ? (
-            <p className="text-xs text-[#8EA7C8] py-3 text-center">Nessuna giornata completata.</p>
+            <p className="text-xs text-[var(--ff-text-muted)] py-3 text-center">Nessuna giornata completata.</p>
           ) : (
             <div className="space-y-2">
               {previousMatchday.fixtures.map((m) => {
@@ -2201,17 +2196,17 @@ export function DashboardView({
                 return (
                   <div
                     key={m.id}
-                    className="rounded-xl bg-[#081327] border border-sky-400/12 px-3 py-2.5 space-y-1"
+                    className="rounded-xl bg-[#081327] border border-[#6554D9]/12 px-3 py-2.5 space-y-1"
                   >
                     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
                       <span className="text-xs font-semibold text-white truncate">{home?.name ?? 'Casa'}</span>
-                      <span className="px-2.5 py-0.5 rounded-lg bg-[#1256C9] text-white font-mono text-xs font-bold tabular-nums">
+                      <span className="px-2.5 py-0.5 rounded-lg bg-[#6554D9] text-white font-mono text-xs font-bold tabular-nums">
                         {m.homeGoals} – {m.awayGoals}
                       </span>
                       <span className="text-xs font-semibold text-white truncate text-right">{away?.name ?? 'Ospite'}</span>
                     </div>
                     {mvp && (
-                      <div className="text-[10px] font-mono text-[#38BDF8] text-center">
+                      <div className="text-[10px] font-mono text-[var(--ff-link)] text-center">
                         MVP: {mvp.firstName} {mvp.lastName}
                       </div>
                     )}

@@ -47,12 +47,12 @@ export function HallOfFameView({
 
   if (!league) {
     return (
-      <div className="p-10 rounded-2xl bg-white border border-sky-200 text-center space-y-2 shadow-xs">
-        <Trophy className="w-9 h-9 text-[#0EA5E9] mx-auto" />
-        <h2 className="font-display font-bold text-lg text-[#0B2F6B]">
+      <div className="p-10 rounded-2xl bg-white border border-[var(--ff-border)] text-center space-y-2 shadow-xs">
+        <Trophy className="w-9 h-9 text-[var(--ff-link)] mx-auto" />
+        <h2 className="font-display font-bold text-lg text-[var(--ff-text)]">
           Seleziona o crea una lega
         </h2>
-        <p className="text-sm text-[#5574A6]">
+        <p className="text-sm text-[var(--ff-text-muted)]">
           La Hall of Fame raccoglie record reali, trofei e albo d’oro della lega attiva.
         </p>
       </div>
@@ -68,7 +68,7 @@ export function HallOfFameView({
           </div>
           <div>
             <h2 className="font-display font-bold text-xl">Hall of Fame & Trofei</h2>
-            <p className="text-xs sm:text-sm text-sky-100/90 mt-0.5">
+            <p className="text-xs sm:text-sm text-[#AAA5B8]/90 mt-0.5">
               Albo d’oro, record stagionali, serie e medaglie virtuali calcolati solo da risultati reali.
             </p>
           </div>
@@ -80,12 +80,12 @@ export function HallOfFameView({
 
       {/* Automatic Awards Grid */}
       <section className="space-y-3">
-        <h3 className="font-display font-bold text-base text-[#0B2F6B] flex items-center gap-2">
-          <Award className="w-4 h-4 text-[#0EA5E9]" />
+        <h3 className="font-display font-bold text-base text-[var(--ff-text)] flex items-center gap-2">
+          <Award className="w-4 h-4 text-[var(--ff-link)]" />
           Trofei e record della stagione in corso
         </h3>
         {awards.length === 0 ? (
-          <div className="bg-white border border-sky-200 rounded-2xl p-8 text-center text-sm text-[#5574A6]">
+          <div className="bg-white border border-[var(--ff-border)] rounded-2xl p-8 text-center text-sm text-[var(--ff-text-muted)]">
             Disputa almeno una partita per sbloccare automaticamente record e trofei di lega.
           </div>
         ) : (
@@ -93,10 +93,10 @@ export function HallOfFameView({
             {awards.map((aw) => (
               <div
                 key={aw.id}
-                className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-2.5"
+                className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#5574A6]">{aw.category}</span>
+                  <span className="text-[11px] font-semibold text-[var(--ff-text-muted)]">{aw.category}</span>
                   <Medal
                     className={`w-5 h-5 ${
                       aw.medal === 'gold'
@@ -105,18 +105,18 @@ export function HallOfFameView({
                         ? 'text-slate-400'
                         : aw.medal === 'bronze'
                         ? 'text-orange-400'
-                        : 'text-[#0EA5E9]'
+                        : 'text-[var(--ff-link)]'
                     }`}
                   />
                 </div>
                 <div>
-                  <div className="font-display font-bold text-sm text-[#0B2F6B]">{aw.title}</div>
-                  <div className="text-base font-bold text-[#1256C9] mt-0.5">{aw.holderName}</div>
-                  <div className="text-xs text-[#5574A6]">{aw.teamName}</div>
+                  <div className="font-display font-bold text-sm text-[var(--ff-text)]">{aw.title}</div>
+                  <div className="text-base font-bold text-[var(--ff-link)] mt-0.5">{aw.holderName}</div>
+                  <div className="text-xs text-[var(--ff-text-muted)]">{aw.teamName}</div>
                 </div>
-                <div className="pt-2 border-t border-sky-100 flex items-center justify-between text-xs">
-                  <span className="text-[#5574A6]">{aw.detail}</span>
-                  <span className="font-mono font-bold text-[#0B3B8C] tabular-nums">
+                <div className="pt-2 border-t border-[var(--ff-border)] flex items-center justify-between text-xs">
+                  <span className="text-[var(--ff-text-muted)]">{aw.detail}</span>
+                  <span className="font-mono font-bold text-[var(--ff-link)] tabular-nums">
                     {aw.valueLabel}
                   </span>
                 </div>
@@ -129,7 +129,7 @@ export function HallOfFameView({
       {/* Medals by Team */}
       {medalsByTeam.length > 0 && (
         <section className="space-y-3">
-          <h3 className="font-display font-bold text-base text-[#0B2F6B] flex items-center gap-2">
+          <h3 className="font-display font-bold text-base text-[var(--ff-text)] flex items-center gap-2">
             <Medal className="w-4 h-4 text-amber-500" />
             Medagliere virtuale per squadra
           </h3>
@@ -137,9 +137,9 @@ export function HallOfFameView({
             {medalsByTeam.map((entry) => (
               <div
                 key={entry.teamId}
-                className="bg-white border border-sky-200 rounded-xl p-4 shadow-xs space-y-2"
+                className="bg-white border border-[var(--ff-border)] rounded-xl p-4 shadow-xs space-y-2"
               >
-                <div className="font-display font-bold text-sm text-[#0B2F6B]">
+                <div className="font-display font-bold text-sm text-[var(--ff-text)]">
                   {entry.teamName}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -160,12 +160,12 @@ export function HallOfFameView({
 
       {/* Archived Seasons (Albo d'Oro) */}
       <section className="space-y-3">
-        <h3 className="font-display font-bold text-base text-[#0B2F6B] flex items-center gap-2">
-          <CalendarClock className="w-4 h-4 text-[#0EA5E9]" />
+        <h3 className="font-display font-bold text-base text-[var(--ff-text)] flex items-center gap-2">
+          <CalendarClock className="w-4 h-4 text-[var(--ff-link)]" />
           Albo d’oro e archivio stagioni
         </h3>
         {seasons.length === 0 ? (
-          <div className="bg-white border border-sky-200 rounded-2xl p-8 text-center text-sm text-[#5574A6]">
+          <div className="bg-white border border-[var(--ff-border)] rounded-2xl p-8 text-center text-sm text-[var(--ff-text-muted)]">
             Nessuna stagione archiviata finora. Un amministratore può archiviare la stagione dal
             Centro Admin al termine del campionato.
           </div>
@@ -174,19 +174,19 @@ export function HallOfFameView({
             {seasons.map((sea) => (
               <div
                 key={sea.id}
-                className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3"
+                className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <div className="font-display font-bold text-base text-[#0B2F6B]">
+                    <div className="font-display font-bold text-base text-[var(--ff-text)]">
                       Stagione {sea.seasonLabel}
                     </div>
-                    <div className="text-xs text-[#5574A6]">
-                      Campione: <strong className="text-[#1256C9]">{sea.championTeamName}</strong>
+                    <div className="text-xs text-[var(--ff-text-muted)]">
+                      Campione: <strong className="text-[var(--ff-link)]">{sea.championTeamName}</strong>
                       {sea.runnerUpTeamName ? ` · 2° ${sea.runnerUpTeamName}` : ''}
                     </div>
                   </div>
-                  <div className="text-xs text-[#5574A6] space-x-3">
+                  <div className="text-xs text-[var(--ff-text-muted)] space-x-3">
                     {sea.topScorerName && (
                       <span>
                         Capocannoniere: <strong>{sea.topScorerName}</strong> ({sea.topScorerGoals})
@@ -199,7 +199,7 @@ export function HallOfFameView({
                     )}
                   </div>
                 </div>
-                {sea.notes && <p className="text-xs text-[#5574A6]">{sea.notes}</p>}
+                {sea.notes && <p className="text-xs text-[var(--ff-text-muted)]">{sea.notes}</p>}
               </div>
             ))}
           </div>

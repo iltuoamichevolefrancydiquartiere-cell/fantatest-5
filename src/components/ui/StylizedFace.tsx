@@ -25,7 +25,7 @@ function hashString(str: string): number {
  */
 export function StylizedFace({
   seed,
-  accentColor = '#0EA5E9',
+  accentColor = '#6554D9',
   jerseyColor,
   className = 'w-full h-full',
 }: StylizedFaceProps) {
@@ -38,7 +38,7 @@ export function StylizedFace({
     const hasStubble = !hasBeard && ((h >> 11) % 3) === 0;
     const smile = ((h >> 13) % 3) !== 0;
     const browTilt = ((h >> 15) % 3) - 1;
-    const shirt = jerseyColor || accentColor || '#0EA5E9';
+    const shirt = jerseyColor || accentColor || '#6554D9';
     return { skin, hair, hairStyle, hasBeard, hasStubble, smile, browTilt, shirt };
   }, [seed, accentColor, jerseyColor]);
 
@@ -83,7 +83,7 @@ export function StylizedFace({
       <path
         d="M16 122 C18 96, 36 86, 60 86 C84 86, 102 96, 104 122 Z"
         fill="none"
-        stroke="#082452"
+        stroke="#19172D"
         strokeOpacity="0.25"
         strokeWidth="2"
       />

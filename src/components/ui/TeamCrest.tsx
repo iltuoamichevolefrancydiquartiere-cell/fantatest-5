@@ -30,7 +30,7 @@ export function TeamCrest({
   const [imgFailed, setImgFailed] = useState(false);
   const uploadedCrests = useUploadedCrests();
 
-  const p = isValidHex(primaryColor) ? primaryColor : '#2563EB';
+  const p = isValidHex(primaryColor) ? primaryColor : '#6554D9';
   const s = isValidHex(secondaryColor) ? secondaryColor : '#FFFFFF';
   const initials = (label || 'FC').slice(0, 2).toUpperCase();
 
@@ -54,7 +54,7 @@ export function TeamCrest({
   if (resolvedImageUrl && !imgFailed) {
     return (
       <div
-        className={`${SIZE_MAP[size]} shrink-0 rounded-lg overflow-hidden bg-white border border-sky-200 shadow-xs`}
+        className={`${SIZE_MAP[size]} shrink-0 rounded-lg overflow-hidden bg-[var(--ff-surface)] border border-[var(--ff-border)] shadow-xs`}
       >
         <img
           src={resolvedImageUrl}
@@ -123,10 +123,10 @@ export function TeamCrest({
           y="37"
           textAnchor="middle"
           fill="#FFFFFF"
-          fontFamily="Outfit, sans-serif"
+          fontFamily="Manrope, sans-serif"
           fontWeight="800"
           fontSize="16"
-          style={{ paintOrder: 'stroke', stroke: '#050A14', strokeWidth: '2.5px' }}
+          style={{ paintOrder: 'stroke', stroke: '#19172D', strokeWidth: '2.5px' }}
         >
           {initials}
         </text>

@@ -318,7 +318,7 @@ export function MarketView({
 
   if (!league) {
     return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#4A6797] shadow-xs">
+      <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)] shadow-xs">
         Seleziona o crea una lega per accedere al mercato ad asta.
       </div>
     );
@@ -575,11 +575,11 @@ export function MarketView({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B] flex items-center gap-2.5">
-            <Gavel className="w-6 h-6 text-[#0EA5E9]" />
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)] flex items-center gap-2.5">
+            <Gavel className="w-6 h-6 text-[var(--ff-link)]" />
             <span>Mercato ad Asta</span>
           </h2>
-          <p className="text-sm text-[#4A6797] mt-1">
+          <p className="text-sm text-[var(--ff-text-muted)] mt-1">
             Aste in tempo reale con base d’asta, rilancio minimo e offerte variabili. Anti-snipe automatico negli ultimi 20 secondi.
           </p>
         </div>
@@ -588,13 +588,13 @@ export function MarketView({
             type="button"
             disabled={freeAgentsAll.length === 0}
             onClick={() => openNewAuctionModal()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0B3B8C] to-[#1256C9] hover:from-[#0A2F73] hover:to-[#0B3B8C] disabled:opacity-45 text-white text-sm font-semibold shadow-sm cursor-pointer transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#302B68] to-[#6554D9] hover:from-[#0A2F73] hover:to-[#302B68] disabled:opacity-45 text-white text-sm font-semibold shadow-sm cursor-pointer transition-all"
           >
             <Plus className="w-4 h-4" />
             Nuova asta
           </button>
         ) : (
-          <span className="px-3 py-1.5 rounded-lg bg-[#EEF6FF] border border-sky-200 text-xs font-medium text-[#4A6797]">
+          <span className="px-3 py-1.5 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs font-medium text-[var(--ff-text-muted)]">
             Solo l&apos;admin gestisce le aste · Puoi rilanciare con i tuoi crediti
           </span>
         )}
@@ -610,7 +610,7 @@ export function MarketView({
             return (
               <div
                 key={t.id}
-                className="p-3.5 rounded-xl bg-white border border-sky-200 flex items-center gap-3 shadow-xs"
+                className="p-3.5 rounded-xl bg-white border border-[var(--ff-border)] flex items-center gap-3 shadow-xs"
               >
                 <TeamCrest
                   crestKey={t.crestKey}
@@ -620,9 +620,9 @@ export function MarketView({
                   size="sm"
                 />
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="text-xs font-semibold text-[#0B2F6B] truncate">{t.name}</div>
+                  <div className="text-xs font-semibold text-[var(--ff-text)] truncate">{t.name}</div>
                   <div className="flex items-baseline gap-1.5 flex-wrap">
-                    <span className="font-mono text-sm font-bold text-[#0EA5E9] tabular-nums">
+                    <span className="font-mono text-sm font-bold text-[var(--ff-link)] tabular-nums">
                       {t.credits} cr
                     </span>
                     {committed > 0 && (
@@ -638,10 +638,10 @@ export function MarketView({
                       return (
                         <span
                           key={gk}
-                          className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-bold tabular-nums border ${
+                          className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold tabular-nums border ${
                             cur >= cfg.max
                               ? 'bg-amber-50 border-amber-300 text-amber-800'
-                              : 'bg-[#F4F9FF] border-sky-200 text-[#4A6797]'
+                              : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)] text-[var(--ff-text-muted)]'
                           }`}
                         >
                           {cfg.shortLabel} {cur}/{cfg.max}
@@ -669,12 +669,12 @@ export function MarketView({
 
       {/* Navigation tabs + Filters */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-[#0C1A33] border border-sky-400/18 rounded-2xl overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 bg-[#302B68] border border-[#393451] rounded-2xl overflow-x-auto">
           <button
             type="button"
             onClick={() => setTab('auctions')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 shrink-0 ${
-              tab === 'auctions' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'auctions' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             <Gavel className="w-3.5 h-3.5" />
@@ -684,7 +684,7 @@ export function MarketView({
             type="button"
             onClick={() => setTab('free')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'free' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'free' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             Svincolati ({freeAgentsAll.length})
@@ -693,7 +693,7 @@ export function MarketView({
             type="button"
             onClick={() => setTab('rosters')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'rosters' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'rosters' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             In squadra ({players.filter((p) => p.teamId !== '').length})
@@ -702,7 +702,7 @@ export function MarketView({
             type="button"
             onClick={() => setTab('history')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'history' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'history' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             Storico ({transfers.length})
@@ -711,7 +711,7 @@ export function MarketView({
             type="button"
             onClick={() => setTab('trades')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'trades' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'trades' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             Scambi
@@ -720,7 +720,7 @@ export function MarketView({
             type="button"
             onClick={() => setTab('block')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'block' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'block' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             Trade Block
@@ -729,7 +729,7 @@ export function MarketView({
             type="button"
             onClick={() => setTab('waivers')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'waivers' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'waivers' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             Waivers
@@ -738,7 +738,7 @@ export function MarketView({
             type="button"
             onClick={() => setTab('faab')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'faab' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'faab' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             FAAB
@@ -747,7 +747,7 @@ export function MarketView({
             type="button"
             onClick={() => setTab('draft')}
             className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-              tab === 'draft' ? 'bg-[#0EA5E9] text-[#04142E] font-bold' : 'text-[#9FB4D1] hover:text-white'
+              tab === 'draft' ? 'bg-[#D9F45B] text-[#19172D] font-extrabold' : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
             }`}
           >
             Draft & Keeper
@@ -757,16 +757,16 @@ export function MarketView({
         {(tab === 'auctions' || tab === 'free' || tab === 'rosters') && (
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <div className="relative flex-1 sm:flex-none">
-              <Search className="w-4 h-4 text-[#8EA7C8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[var(--ff-text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Cerca nome o club..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 pr-3 py-2.5 sm:py-2 w-full sm:w-52 bg-[#0C1A33] border border-sky-400/20 rounded-xl text-xs text-white placeholder:text-[#7B95B8] focus:outline-none focus:border-[#38BDF8]"
+                className="pl-9 pr-3 py-2.5 sm:py-2 w-full sm:w-52 bg-[#252344] border border-[#6554D9]/20 rounded-xl text-xs text-white placeholder:text-[#7B95B8] focus:outline-none focus:border-[#9388F0]"
               />
             </div>
-            <div className="flex items-center gap-1 p-1 bg-[#0C1A33] border border-sky-400/18 rounded-xl overflow-x-auto">
+            <div className="flex items-center gap-1 p-1 bg-[#252344] border border-[#6554D9]/18 rounded-xl overflow-x-auto">
               {(['ALL', FutsalRole.POR, FutsalRole.ULT, FutsalRole.LAT, FutsalRole.PIV, FutsalRole.UNI] as const).map(
                 (r) => (
                   <button
@@ -774,7 +774,7 @@ export function MarketView({
                     type="button"
                     onClick={() => setRoleFilter(r)}
                     className={`min-h-[34px] px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                      roleFilter === r ? 'bg-[#1256C9] text-white' : 'text-[#9FB4D1] hover:text-white'
+                      roleFilter === r ? 'bg-[#6554D9] text-white' : 'text-[var(--ff-text-muted)] hover:text-white'
                     }`}
                   >
                     {r === 'ALL' ? 'Tutti' : r}
@@ -790,15 +790,15 @@ export function MarketView({
       {tab === 'auctions' && (
         <div className="space-y-6">
           {filteredOpenAuctions.length === 0 ? (
-            <div className="p-10 rounded-2xl bg-white border border-sky-200 text-center space-y-3 shadow-xs">
-              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EEF6FF] border border-sky-200 flex items-center justify-center text-[#0B3B8C]">
+            <div className="p-10 rounded-2xl bg-white border border-[var(--ff-border)] text-center space-y-3 shadow-xs">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] flex items-center justify-center text-[var(--ff-link)]">
                 <Gavel className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-display font-bold text-base text-[#0B2F6B]">
+                <h3 className="font-display font-bold text-base text-[var(--ff-text)]">
                   Nessuna asta attiva in questo momento
                 </h3>
-                <p className="text-xs text-[#5574A6] mt-1 max-w-md mx-auto">
+                <p className="text-xs text-[var(--ff-text-muted)] mt-1 max-w-md mx-auto">
                   Apri una nuova asta scegliendo un calciatore svincolato, il prezzo di partenza, il rilancio minimo e la durata.
                 </p>
               </div>
@@ -806,7 +806,7 @@ export function MarketView({
                 <button
                   type="button"
                   onClick={() => openNewAuctionModal()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Apri la prima asta
@@ -850,20 +850,20 @@ export function MarketView({
                 return (
                   <div
                     key={auction.id}
-                    className={`rounded-2xl bg-white border overflow-hidden shadow-xs flex flex-col transition-all ${
+                    className={`rounded-2xl bg-[var(--ff-surface)] border overflow-hidden shadow-xs flex flex-col transition-all duration-200 ff-card-hover ${
                       isPaused
-                        ? 'border-slate-300 ring-1 ring-slate-200'
+                        ? 'border-[#E9B85B]/60'
                         : isExpired
-                        ? 'border-amber-300 ring-1 ring-amber-200'
+                        ? 'border-[#E9B85B]/75'
                         : isUrgent
-                        ? 'border-red-300 ring-1 ring-red-200'
+                        ? 'border-[#E66B76] ring-1 ring-[#E66B76]/50'
                         : isMyTeamLeading
-                        ? 'border-emerald-300 ring-1 ring-emerald-200/80'
-                        : 'border-sky-200'
+                        ? 'border-[#55C78A] ring-1 ring-[#55C78A]/40'
+                        : 'border-[#6554D9]/65'
                     }`}
                   >
                     {/* Card top header */}
-                    <div className="p-4 sm:p-5 bg-gradient-to-br from-[#F4F9FF] to-white border-b border-sky-100 flex items-start justify-between gap-3">
+                    <div className="p-4 sm:p-5 bg-[#302B68]/90 border-b border-[#393451] flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <PlayerAvatar
                           firstName={player?.firstName ?? auction.playerName.split(' ')[0] ?? ''}
@@ -878,12 +878,12 @@ export function MarketView({
                           size="md"
                         />
                         <div className="min-w-0">
-                          <div className="font-display font-bold text-base text-[#0B2F6B] truncate">
+                          <div className="font-display font-extrabold text-base text-[#F5F4FC] truncate">
                             {auction.playerName}
                           </div>
-                          <div className="flex items-center gap-2 text-xs text-[#5574A6] mt-0.5 flex-wrap">
+                          <div className="flex items-center gap-2 text-xs text-[#AAA5B8] mt-0.5 flex-wrap">
                             <span
-                              className="font-mono font-bold px-1.5 py-0.5 rounded text-[10px] text-white"
+                              className="font-mono font-bold px-1.5 py-0.5 rounded text-[10px] text-[#19172D]"
                               style={{ backgroundColor: FUTSAL_ROLE_COLORS[auction.playerRole] }}
                             >
                               {auction.playerRole}
@@ -896,12 +896,12 @@ export function MarketView({
                       <div
                         className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-xs font-bold tabular-nums border ${
                           isPaused
-                            ? 'bg-amber-50 border-amber-300 text-amber-800'
+                            ? 'bg-[#E9B85B]/15 border-[#E9B85B]/60 text-[#E9B85B]'
                             : isExpired
-                            ? 'bg-amber-50 border-amber-300 text-amber-700'
+                            ? 'bg-[#E9B85B]/15 border-[#E9B85B]/60 text-[#E9B85B]'
                             : isUrgent
-                            ? 'bg-red-50 border-red-300 text-red-600 animate-pulse'
-                            : 'bg-[#EEF6FF] border-sky-200 text-[#0B3B8C]'
+                            ? 'bg-[#E66B76]/20 border-[#E66B76] text-[#E66B76]'
+                            : 'bg-[#19172D] border-[#6554D9]/70 text-[#D9F45B]'
                         }`}
                       >
                         {isPaused ? (
@@ -921,30 +921,30 @@ export function MarketView({
                     {/* Price & Leader grid */}
                     <div className="p-4 sm:p-5 space-y-4 flex-1 flex flex-col">
                       <div className="grid grid-cols-3 gap-2.5">
-                        <div className="p-2.5 rounded-xl bg-[#F4F9FF] border border-sky-100">
-                          <div className="text-[10px] font-semibold text-[#5574A6] uppercase tracking-wider">
+                        <div className="p-2.5 rounded-xl bg-[var(--ff-surface-muted)] border border-[var(--ff-border)]">
+                          <div className="text-[10px] font-semibold text-[var(--ff-text-muted)] uppercase tracking-wider">
                             Base
                           </div>
-                          <div className="font-mono font-bold text-sm text-[#0B2F6B] tabular-nums mt-0.5">
+                          <div className="font-mono font-bold text-sm text-[var(--ff-text)] tabular-nums mt-0.5">
                             {auction.basePrice} cr
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-[#F4F9FF] border border-sky-100">
-                          <div className="text-[10px] font-semibold text-[#5574A6] uppercase tracking-wider">
+                        <div className="p-2.5 rounded-xl bg-[var(--ff-surface-muted)] border border-[var(--ff-border)]">
+                          <div className="text-[10px] font-semibold text-[var(--ff-text-muted)] uppercase tracking-wider">
                             Rilancio min.
                           </div>
-                          <div className="font-mono font-bold text-sm text-[#0B2F6B] tabular-nums mt-0.5">
+                          <div className="font-mono font-bold text-sm text-[#9388F0] tabular-nums mt-0.5">
                             +{auction.minIncrement} cr
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-xl bg-gradient-to-br from-[#0B3B8C] to-[#1256C9] text-white">
-                          <div className="text-[10px] font-semibold text-sky-200 uppercase tracking-wider">
+                        <div className="p-2.5 rounded-xl bg-[#302B68] border border-[#6554D9] text-[#F5F4FC]">
+                          <div className="text-[10px] font-semibold text-[#AAA5B8] uppercase tracking-wider">
                             {auction.bidCount === 0
-                              ? 'Offerta alta'
+                              ? 'Prezzo attuale'
                               : `${auction.bidCount} ${auction.bidCount === 1 ? 'rilancio' : 'rilanci'}`}
                           </div>
-                          <div className="font-mono font-bold text-sm tabular-nums mt-0.5">
-                            {auction.bidCount === 0 ? 'Nessuna' : `${auction.currentBid} cr`}
+                          <div className="font-display font-extrabold text-base text-[#D9F45B] tabular-nums mt-0.5">
+                            {auction.bidCount === 0 ? `${auction.basePrice} cr` : `${auction.currentBid} cr`}
                           </div>
                         </div>
                       </div>
@@ -953,10 +953,10 @@ export function MarketView({
                       <div
                         className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs ${
                           auction.bidCount > 0 && isMyTeamLeading
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                            ? 'bg-[#55C78A]/12 border-[#55C78A]/50 text-[#55C78A]'
                             : auction.bidCount > 0
-                            ? 'bg-[#F0F7FF] border-sky-200 text-[#0B2F6B]'
-                            : 'bg-[#F7FBFF] border-sky-100 text-[#5574A6]'
+                            ? 'bg-[#6554D9]/15 border-[#6554D9]/45 text-[var(--ff-text)]'
+                            : 'bg-[var(--ff-surface-muted)] border-[var(--ff-border)] text-[var(--ff-text-muted)]'
                         }`}
                       >
                         {auction.bidCount > 0 && auction.highestBidderTeamName ? (
@@ -981,10 +981,10 @@ export function MarketView({
                               </div>
                             </div>
                             <span
-                              className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-xs tabular-nums ${
+                              className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md font-mono font-extrabold text-xs tabular-nums ${
                                 isMyTeamLeading
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-[#0B3B8C] text-white'
+                                  ? 'bg-[#55C78A] text-[#19172D]'
+                                  : 'bg-[#D9F45B] text-[#19172D]'
                               }`}
                             >
                               <Crown className="w-3 h-3" />
@@ -994,13 +994,13 @@ export function MarketView({
                         ) : (
                           <span>
                             Ancora nessuna offerta — prima puntata da{' '}
-                            <strong className="font-mono text-[#0B3B8C]">{auction.basePrice} cr</strong>
+                            <strong className="font-mono text-[#D9F45B]">{auction.basePrice} cr</strong>
                           </span>
                         )}
                       </div>
 
                       {auction.note && (
-                        <p className="text-xs text-[#4A6797] italic bg-sky-50/60 px-3 py-1.5 rounded-lg border border-sky-100">
+                        <p className="text-xs text-[var(--ff-text-muted)] italic bg-[var(--ff-surface-muted)] px-3 py-1.5 rounded-lg border border-[var(--ff-border)]">
                           “{auction.note}”
                         </p>
                       )}
@@ -1024,7 +1024,7 @@ export function MarketView({
                               onChange={(e) =>
                                 setBidTeams((prev) => ({ ...prev, [auction.id]: e.target.value }))
                               }
-                              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs font-medium text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+                              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2 text-xs font-medium text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
                             >
                               {myTeams.map((t) => {
                                 const cOther = Math.max(
@@ -1052,14 +1052,14 @@ export function MarketView({
                               onChange={(e) =>
                                 setBidAmounts((prev) => ({ ...prev, [auction.id]: e.target.value }))
                               }
-                              className="w-28 sm:w-32 bg-[#F4F9FF] border border-sky-300 rounded-lg px-3 py-2 font-mono text-sm font-bold text-[#0B2F6B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                              className="w-28 sm:w-32 bg-[var(--ff-surface-muted)] border border-[var(--ff-border)] rounded-lg px-3 py-2 font-mono text-sm font-bold text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#D9F45B]"
                               aria-label="Importo rilancio"
                             />
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handlePlaceBid(auction)}
-                              className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer transition-colors"
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] disabled:opacity-50 text-[#19172D] text-sm font-extrabold cursor-pointer transition-all active:scale-[0.98]"
                             >
                               <Gavel className="w-4 h-4" />
                               {isBusy ? 'Invio...' : auction.bidCount === 0 ? 'Fai offerta' : 'Rilancia'}
@@ -1076,7 +1076,7 @@ export function MarketView({
                                     [auction.id]: String(minRequired),
                                   }))
                                 }
-                                className="px-2 py-1 rounded bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 font-mono text-[11px] font-semibold text-[#0B3B8C] cursor-pointer"
+                                className="px-2 py-1 rounded bg-[#6554D9]/20 hover:bg-[#6554D9]/35 border border-[#6554D9]/50 font-mono text-[11px] font-semibold text-[#F5F4FC] cursor-pointer transition-colors"
                               >
                                 {auction.bidCount === 0 ? `Base ${minRequired}` : `Min +${auction.minIncrement}`}
                               </button>
@@ -1085,13 +1085,13 @@ export function MarketView({
                                   key={inc}
                                   type="button"
                                   onClick={() => adjustBidAmount(auction, inc)}
-                                  className="px-2 py-1 rounded bg-white hover:bg-sky-50 border border-sky-200 font-mono text-[11px] font-semibold text-[#4A6797] cursor-pointer"
+                                  className="px-2 py-1 rounded bg-[var(--ff-surface-muted)] hover:border-[#6554D9] border border-[var(--ff-border)] font-mono text-[11px] font-semibold text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer transition-colors"
                                 >
                                   +{inc}
                                 </button>
                               ))}
                             </div>
-                            <span className="text-[10px] font-mono text-[#5574A6] tabular-nums">
+                            <span className="text-[10px] font-mono text-[var(--ff-text-muted)] tabular-nums">
                               Min {minRequired} · Disp {effectiveAvailable} cr
                             </span>
                           </div>
@@ -1099,7 +1099,7 @@ export function MarketView({
                       )}
 
                       {!isPaused && !isExpired && myTeams.length === 0 && (
-                        <div className="px-3.5 py-2.5 rounded-xl bg-[#F4F9FF] border border-sky-200 text-xs text-[#4A6797]">
+                        <div className="px-3.5 py-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs text-[var(--ff-text-muted)]">
                           Crea la tua squadra nella sezione <strong>Squadre</strong> per partecipare alle offerte.
                         </div>
                       )}
@@ -1120,11 +1120,11 @@ export function MarketView({
                       )}
 
                       {/* Footer action row */}
-                      <div className="mt-auto pt-3 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2">
+                      <div className="mt-auto pt-3 border-t border-[var(--ff-border)] flex flex-wrap items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => toggleHistory(auction.id)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4A6797] hover:text-[#0B3B8C] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ff-text-muted)] hover:text-[var(--ff-link)] cursor-pointer"
                         >
                           <History className="w-3.5 h-3.5" />
                           Storico rilanci
@@ -1143,7 +1143,7 @@ export function MarketView({
                               onClick={() => void handleTogglePauseAuction(auction)}
                               className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold disabled:opacity-50 cursor-pointer ${
                                 isPaused
-                                  ? 'bg-sky-50 hover:bg-sky-100 border-sky-300 text-[#0B3B8C]'
+                                  ? 'bg-[var(--ff-surface-2)] hover:bg-[var(--ff-surface-2)] border-[#6554D9] text-[var(--ff-link)]'
                                   : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-800'
                               }`}
                             >
@@ -1164,7 +1164,7 @@ export function MarketView({
                               disabled={isBusy}
                               onClick={() => void handleExtendAuction(auction, 5)}
                               title="Aggiungi 5 minuti al timer"
-                              className="inline-flex items-center px-2 py-1.5 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] font-mono text-[11px] font-semibold disabled:opacity-50 cursor-pointer"
+                              className="inline-flex items-center px-2 py-1.5 rounded-lg bg-[var(--ff-surface-2)] hover:bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-[var(--ff-link)] font-mono text-[11px] font-semibold disabled:opacity-50 cursor-pointer"
                             >
                               +5m
                             </button>
@@ -1196,40 +1196,44 @@ export function MarketView({
 
                       {/* Expandable bid history */}
                       {isExpanded && (
-                        <div className="rounded-xl bg-[#F4F9FF] border border-sky-100 p-3 space-y-1.5 max-h-48 overflow-y-auto">
+                        <div className="rounded-xl bg-[var(--ff-surface-muted)] border border-[var(--ff-border)] p-3 space-y-1.5 max-h-48 overflow-y-auto">
                           {loadingHistoryId === auction.id ? (
-                            <div className="text-xs text-[#5574A6] text-center py-2">
+                            <div className="text-xs text-[var(--ff-text-muted)] text-center py-2">
                               Caricamento storico offerte...
                             </div>
                           ) : historyRows.length === 0 ? (
-                            <div className="text-xs text-[#5574A6] text-center py-2">
+                            <div className="text-xs text-[var(--ff-text-muted)] text-center py-2">
                               Nessun rilancio registrato.
                             </div>
                           ) : (
                             historyRows.map((b, idx) => (
                               <div
                                 key={b.id}
-                                className="flex items-center justify-between gap-2 text-xs py-1 border-b border-sky-100/80 last:border-0"
+                                className="flex items-center justify-between gap-2 text-xs py-1 border-b border-[var(--ff-border)]/70 last:border-0"
                               >
                                 <div className="flex items-center gap-2 min-w-0">
                                   <span
                                     className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${
                                       idx === 0
-                                        ? 'bg-[#0B3B8C] text-white'
-                                        : 'bg-white text-[#5574A6] border border-sky-200'
+                                        ? 'bg-[#D9F45B] text-[#19172D]'
+                                        : 'bg-[#6554D9]/20 text-[#9388F0] border border-[#6554D9]/40'
                                     }`}
                                   >
                                     #{historyRows.length - idx}
                                   </span>
-                                  <span className="font-semibold text-[#0B2F6B] truncate">
+                                  <span className="font-semibold text-[var(--ff-text)] truncate">
                                     {b.teamName}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-2.5 shrink-0">
-                                  <span className="font-mono font-bold text-[#0EA5E9] tabular-nums">
+                                  <span
+                                    className={`font-mono font-bold tabular-nums ${
+                                      idx === 0 ? 'text-[#D9F45B]' : 'text-[#9388F0]'
+                                    }`}
+                                  >
                                     {b.amount} cr
                                   </span>
-                                  <span className="text-[10px] text-[#5574A6]">
+                                  <span className="text-[10px] text-[var(--ff-text-muted)]">
                                     {formatTimestamp(b.createdAt)}
                                   </span>
                                 </div>
@@ -1247,39 +1251,39 @@ export function MarketView({
 
           {/* Closed / cancelled auctions */}
           {finishedAuctions.length > 0 && (
-            <div className="rounded-xl bg-white border border-sky-200 overflow-hidden shadow-xs">
+            <div className="rounded-xl bg-white border border-[var(--ff-border)] overflow-hidden shadow-xs">
               <button
                 type="button"
                 onClick={() => setShowClosedAuctions((v) => !v)}
-                className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#F7FBFF] cursor-pointer"
+                className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[var(--ff-surface-2)] cursor-pointer"
               >
-                <span className="font-display font-bold text-sm text-[#0B2F6B]">
+                <span className="font-display font-bold text-sm text-[var(--ff-text)]">
                   Aste concluse e annullate ({finishedAuctions.length})
                 </span>
                 {showClosedAuctions ? (
-                  <ChevronUp className="w-4 h-4 text-[#5574A6]" />
+                  <ChevronUp className="w-4 h-4 text-[var(--ff-text-muted)]" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-[#5574A6]" />
+                  <ChevronDown className="w-4 h-4 text-[var(--ff-text-muted)]" />
                 )}
               </button>
               {showClosedAuctions && (
-                <div className="divide-y divide-sky-100 border-t border-sky-100">
+                <div className="divide-y divide-[var(--ff-border)] border-t border-[var(--ff-border)]">
                   {finishedAuctions.map((a) => (
                     <div
                       key={a.id}
                       className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
                     >
                       <div className="min-w-0">
-                        <span className="font-semibold text-[#0B2F6B]">{a.playerName}</span>
-                        <span className="text-[#5574A6] ml-2">
+                        <span className="font-semibold text-[var(--ff-text)]">{a.playerName}</span>
+                        <span className="text-[var(--ff-text-muted)] ml-2">
                           {a.playerRole} · Base {a.basePrice} cr · {a.bidCount} rilanci
                         </span>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
                         {a.status === 'closed' ? (
                           <>
-                            <span className="text-[#4A6797]">
-                              Vinta da <strong className="text-[#0B2F6B]">{a.highestBidderTeamName}</strong>
+                            <span className="text-[var(--ff-text-muted)]">
+                              Vinta da <strong className="text-[var(--ff-text)]">{a.highestBidderTeamName}</strong>
                             </span>
                             <span className="font-mono font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded tabular-nums">
                               {a.currentBid} cr
@@ -1302,9 +1306,9 @@ export function MarketView({
 
       {/* TAB: FREE AGENTS */}
       {tab === 'free' && (
-        <div className="space-y-2.5 sm:space-y-0 sm:bg-[#0C1A33] sm:border sm:border-sky-400/18 sm:rounded-2xl sm:overflow-hidden sm:divide-y sm:divide-sky-400/10">
+        <div className="space-y-2.5 sm:space-y-0 sm:bg-[#252344] sm:border sm:border-[#6554D9]/18 sm:rounded-2xl sm:overflow-hidden sm:divide-y sm:divide-sky-400/10">
           {freeAgents.length === 0 ? (
-            <div className="p-10 rounded-2xl bg-[#0C1A33] border border-sky-400/18 sm:border-0 text-center text-sm text-[#8EA7C8]">
+            <div className="p-10 rounded-2xl bg-[#252344] border border-[#6554D9]/18 sm:border-0 text-center text-sm text-[var(--ff-text-muted)]">
               Nessun calciatore svincolato trovato.
             </div>
           ) : (
@@ -1313,7 +1317,7 @@ export function MarketView({
               return (
                 <div
                   key={p.id}
-                  className="p-3.5 sm:px-5 sm:py-3.5 rounded-2xl sm:rounded-none bg-[#0C1A33] border border-sky-400/16 sm:border-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors"
+                  className="p-3.5 sm:px-5 sm:py-3.5 rounded-2xl sm:rounded-none bg-[#252344] border border-[#6554D9]/16 sm:border-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <PlayerAvatar
@@ -1329,7 +1333,7 @@ export function MarketView({
                       <div className="font-bold text-sm text-white truncate">
                         {p.firstName} {p.lastName}
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs text-[#8EA7C8] mt-0.5">
+                      <div className="flex items-center gap-1.5 text-xs text-[var(--ff-text-muted)] mt-0.5">
                         <span
                           className="font-mono font-bold px-1.5 py-0.5 rounded-md text-[10px] text-white leading-none"
                           style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
@@ -1354,7 +1358,7 @@ export function MarketView({
                       <button
                         type="button"
                         onClick={() => openNewAuctionModal(p)}
-                        className="flex-1 sm:flex-none min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0EA5E9] hover:bg-[#38BDF8] text-[#04142E] text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
+                        className="flex-1 sm:flex-none min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-xs font-extrabold cursor-pointer active:scale-95 transition-all"
                       >
                         <Gavel className="w-3.5 h-3.5" />
                         Apri asta
@@ -1364,7 +1368,7 @@ export function MarketView({
                       <button
                         type="button"
                         onClick={() => openBuy(p)}
-                        className="min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#081327] hover:bg-[#122D5E] border border-sky-400/22 text-sky-200 text-xs font-semibold cursor-pointer"
+                        className="min-h-[38px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#081327] hover:bg-[#122D5E] border border-[#6554D9]/22 text-[#9388F0] text-xs font-semibold cursor-pointer"
                         title="Assegna direttamente senza asta"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
@@ -1381,9 +1385,9 @@ export function MarketView({
 
       {/* TAB: OWNED PLAYERS */}
       {tab === 'rosters' && (
-        <div className="space-y-2.5 sm:space-y-0 sm:bg-[#0C1A33] sm:border sm:border-sky-400/18 sm:rounded-2xl sm:overflow-hidden sm:divide-y sm:divide-sky-400/10">
+        <div className="space-y-2.5 sm:space-y-0 sm:bg-[#252344] sm:border sm:border-[#6554D9]/18 sm:rounded-2xl sm:overflow-hidden sm:divide-y sm:divide-sky-400/10">
           {ownedPlayers.length === 0 ? (
-            <div className="p-10 rounded-2xl bg-[#0C1A33] border border-sky-400/18 sm:border-0 text-center text-sm text-[#8EA7C8]">
+            <div className="p-10 rounded-2xl bg-[#252344] border border-[#6554D9]/18 sm:border-0 text-center text-sm text-[var(--ff-text-muted)]">
               Nessun calciatore attualmente assegnato a una squadra.
             </div>
           ) : (
@@ -1393,7 +1397,7 @@ export function MarketView({
               return (
                 <div
                   key={p.id}
-                  className="p-3.5 sm:px-5 sm:py-3.5 rounded-2xl sm:rounded-none bg-[#0C1A33] border border-sky-400/16 sm:border-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors"
+                  className="p-3.5 sm:px-5 sm:py-3.5 rounded-2xl sm:rounded-none bg-[#252344] border border-[#6554D9]/16 sm:border-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-white/[0.03] transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <PlayerAvatar
@@ -1409,7 +1413,7 @@ export function MarketView({
                       <div className="font-bold text-sm text-white truncate">
                         {p.firstName} {p.lastName}
                       </div>
-                      <div className="flex items-center gap-1.5 text-xs text-[#8EA7C8] mt-0.5">
+                      <div className="flex items-center gap-1.5 text-xs text-[var(--ff-text-muted)] mt-0.5">
                         <span
                           className="font-mono font-bold px-1.5 py-0.5 rounded-md text-[10px] text-white leading-none"
                           style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
@@ -1425,9 +1429,9 @@ export function MarketView({
                       <button
                         type="button"
                         onClick={() => openTransfer(p)}
-                        className="flex-1 sm:flex-none min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#081327] hover:bg-[#122D5E] border border-sky-400/22 text-sky-200 text-xs font-semibold cursor-pointer"
+                        className="flex-1 sm:flex-none min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#081327] hover:bg-[#122D5E] border border-[#6554D9]/22 text-[#9388F0] text-xs font-semibold cursor-pointer"
                       >
-                        <ArrowLeftRight className="w-3.5 h-3.5 text-[#38BDF8]" />
+                        <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--ff-link)]" />
                         Trasferisci
                       </button>
                     )}
@@ -1451,16 +1455,16 @@ export function MarketView({
 
       {/* TAB: TRANSFER HISTORY */}
       {tab === 'history' && (
-        <div className="bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
+        <div className="bg-white border border-[var(--ff-border)] rounded-xl overflow-hidden shadow-xs">
           {transfers.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[#5574A6]">
+            <div className="p-10 text-center text-sm text-[var(--ff-text-muted)]">
               Nessuna operazione di mercato registrata finora.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-[#F4F9FF] text-[11px] font-semibold text-[#5574A6] border-b border-sky-100">
+                  <tr className="bg-[var(--ff-surface-2)] text-[11px] font-semibold text-[var(--ff-text-muted)] border-b border-[var(--ff-border)]">
                     <th className="py-3 pl-5 pr-2 text-left">Tipo</th>
                     <th className="py-3 px-2 text-left">Calciatore</th>
                     <th className="py-3 px-2 text-left">Da</th>
@@ -1469,9 +1473,9 @@ export function MarketView({
                     <th className="py-3 pl-2 pr-5 text-right">Data</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-sky-100">
+                <tbody className="divide-y divide-[var(--ff-border)]">
                   {transfers.map((tr) => (
-                    <tr key={tr.id} className="hover:bg-[#F7FBFF]">
+                    <tr key={tr.id} className="hover:bg-[var(--ff-surface-2)]">
                       <td className="py-3 pl-5 pr-2 text-xs font-semibold">
                         <span
                           className={
@@ -1479,22 +1483,22 @@ export function MarketView({
                               ? 'text-emerald-700'
                               : tr.type === 'sell'
                               ? 'text-amber-700'
-                              : 'text-[#0EA5E9]'
+                              : 'text-[var(--ff-link)]'
                           }
                         >
                           {tr.type === 'buy' ? 'Acquisto' : tr.type === 'sell' ? 'Cessione' : 'Scambio'}
                         </span>
                       </td>
                       <td className="py-3 px-2">
-                        <div className="font-semibold text-[#0B2F6B]">{tr.playerName}</div>
-                        {tr.note && <div className="text-[11px] text-[#5574A6]">{tr.note}</div>}
+                        <div className="font-semibold text-[var(--ff-text)]">{tr.playerName}</div>
+                        {tr.note && <div className="text-[11px] text-[var(--ff-text-muted)]">{tr.note}</div>}
                       </td>
-                      <td className="py-3 px-2 text-xs text-[#5574A6]">{tr.fromTeamName}</td>
-                      <td className="py-3 px-2 text-xs text-[#2D4A7C]">{tr.toTeamName}</td>
-                      <td className="py-3 px-2 text-right font-mono text-xs font-bold text-[#0B3B8C] tabular-nums">
+                      <td className="py-3 px-2 text-xs text-[var(--ff-text-muted)]">{tr.fromTeamName}</td>
+                      <td className="py-3 px-2 text-xs text-[var(--ff-text-muted)]">{tr.toTeamName}</td>
+                      <td className="py-3 px-2 text-right font-mono text-xs font-bold text-[var(--ff-link)] tabular-nums">
                         {tr.amount} cr
                       </td>
-                      <td className="py-3 pl-2 pr-5 text-right text-xs text-[#5574A6]">
+                      <td className="py-3 pl-2 pr-5 text-right text-xs text-[var(--ff-text-muted)]">
                         {formatTimestamp(tr.createdAt)}
                       </td>
                     </tr>
@@ -1527,7 +1531,7 @@ export function MarketView({
       >
         <form onSubmit={handleCreateAuction} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+            <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
               Cerca svincolato
             </label>
             <input
@@ -1535,7 +1539,7 @@ export function MarketView({
               placeholder="Filtra per nome, ruolo o club..."
               value={auctionSearch}
               onChange={(e) => setAuctionSearch(e.target.value)}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs text-[#0B2A5B] mb-2 focus:outline-none focus:border-[#0EA5E9]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2 text-xs text-[var(--ff-text)] mb-2 focus:outline-none focus:border-[#6554D9]"
             />
             <select
               required
@@ -1544,7 +1548,7 @@ export function MarketView({
                 setAuctionPlayerId(e.target.value);
                 setAuctionBasePrice(1);
               }}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
             >
               {auctionableFreeAgents.length === 0 ? (
                 <option value="">Nessun svincolato disponibile</option>
@@ -1560,7 +1564,7 @@ export function MarketView({
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
                 Prezzo base (cr)
               </label>
               <input
@@ -1571,17 +1575,17 @@ export function MarketView({
                 step="any"
                 value={auctionBasePrice}
                 onChange={(e) => setAuctionBasePrice(Number(e.target.value))}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
               <div className="flex items-center gap-1.5 mt-1.5">
-                <span className="px-2 py-0.5 rounded bg-[#EEF6FF] border border-sky-200 text-[10px] font-semibold text-[#0B3B8C]">
+                <span className="px-2 py-0.5 rounded bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-[10px] font-semibold text-[var(--ff-link)]">
                   Tutte le aste partono da 1 cr
                 </span>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
                 Rilancio minimo (cr)
               </label>
               <input
@@ -1592,7 +1596,7 @@ export function MarketView({
                 step="any"
                 value={auctionMinIncrement}
                 onChange={(e) => setAuctionMinIncrement(Number(e.target.value))}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono font-bold text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
               <div className="flex items-center gap-1.5 mt-1.5">
                 {[1, 2, 5, 10].map((v) => (
@@ -1602,8 +1606,8 @@ export function MarketView({
                     onClick={() => setAuctionMinIncrement(v)}
                     className={`px-2 py-0.5 rounded border text-[10px] font-mono font-semibold cursor-pointer ${
                       auctionMinIncrement === v
-                        ? 'bg-[#1256C9] border-[#1256C9] text-white'
-                        : 'bg-[#EEF6FF] border-sky-200 text-[#0B3B8C]'
+                        ? 'bg-[#6554D9] border-[#6554D9] text-white'
+                        : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)] text-[var(--ff-link)]'
                     }`}
                   >
                     +{v}
@@ -1615,13 +1619,13 @@ export function MarketView({
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
                 Durata asta
               </label>
               <select
                 value={auctionDuration}
                 onChange={(e) => setAuctionDuration(Number(e.target.value))}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               >
                 {DURATION_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -1631,7 +1635,7 @@ export function MarketView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
                 Nota (opzionale)
               </label>
               <input
@@ -1640,23 +1644,23 @@ export function MarketView({
                 placeholder="Es. Asta lampo serale"
                 value={auctionNote}
                 onChange={(e) => setAuctionNote(e.target.value)}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[var(--ff-border)]">
             <button
               type="button"
               onClick={() => setNewAuctionOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={saving || !auctionPlayerId}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
             >
               <Gavel className="w-4 h-4" />
               {saving ? 'Apertura...' : 'Avvia asta'}
@@ -1680,25 +1684,25 @@ export function MarketView({
         {confirmAuction && (
           <div className="space-y-4">
             {confirmAuction.action === 'award' ? (
-              <p className="text-sm text-[#2D4A7C] leading-relaxed">
+              <p className="text-sm text-[var(--ff-text-muted)] leading-relaxed">
                 Confermi di assegnare <strong>{confirmAuction.auction.playerName}</strong> a{' '}
                 <strong>{confirmAuction.auction.highestBidderTeamName}</strong> per{' '}
-                <strong className="font-mono text-[#0B3B8C]">
+                <strong className="font-mono text-[var(--ff-link)]">
                   {confirmAuction.auction.currentBid} cr
                 </strong>
                 ? I crediti verranno scalati automaticamente e l’operazione verrà registrata nello storico.
               </p>
             ) : (
-              <p className="text-sm text-[#2D4A7C] leading-relaxed">
+              <p className="text-sm text-[var(--ff-text-muted)] leading-relaxed">
                 Vuoi interrompere l’asta per <strong>{confirmAuction.auction.playerName}</strong>?
                 Nessun partecipante perderà crediti e il calciatore rimarrà svincolato.
               </p>
             )}
-            <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+            <div className="flex justify-end gap-3 pt-3 border-t border-[var(--ff-border)]">
               <button
                 type="button"
                 onClick={() => setConfirmAuction(null)}
-                className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+                className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
               >
                 Indietro
               </button>
@@ -1742,14 +1746,14 @@ export function MarketView({
         <form onSubmit={handleConfirmLegacy} className="space-y-4">
           {actionMode !== 'sell' && (
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
                 Squadra di destinazione
               </label>
               <select
                 required
                 value={targetTeamId}
                 onChange={(e) => setTargetTeamId(e.target.value)}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               >
                 {(actionMode === 'buy'
                   ? myTeams
@@ -1764,7 +1768,7 @@ export function MarketView({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+            <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
               Prezzo in crediti
             </label>
             <input
@@ -1774,12 +1778,12 @@ export function MarketView({
               max={50000}
               value={price}
               onChange={(e) => setPrice(Number(e.target.value))}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+            <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
               Nota operazione
             </label>
             <input
@@ -1787,22 +1791,22 @@ export function MarketView({
               maxLength={200}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[var(--ff-border)]">
             <button
               type="button"
               onClick={() => setActionMode(null)}
-              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
             >
               {saving ? 'Elaborazione...' : 'Conferma operazione'}
             </button>

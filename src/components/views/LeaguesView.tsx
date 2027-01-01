@@ -50,7 +50,7 @@ export function LeaguesView({
   const [form, setForm] = useState({
     name: '',
     description: '',
-    primaryColor: '#0EA5E9',
+    primaryColor: '#6554D9',
     secondaryColor: '#FFFFFF',
     logoKey: 'shield',
     maxParticipants: 8,
@@ -161,8 +161,8 @@ export function LeaguesView({
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">Le tue leghe private</h2>
-          <p className="text-sm text-[#4A6797] mt-1">
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)]">Le tue leghe private</h2>
+          <p className="text-sm text-[var(--ff-text-muted)] mt-1">
             Crea competizioni di Calcio a 5 personalizzate o unisciti a quelle dei tuoi amici.
           </p>
         </div>
@@ -170,15 +170,15 @@ export function LeaguesView({
           <button
             type="button"
             onClick={onOpenJoinLeague}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 text-[#0B3B8C] text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-[var(--ff-link)] text-sm font-semibold transition-colors cursor-pointer"
           >
-            <KeyRound className="w-4 h-4 text-[#0EA5E9]" />
+            <KeyRound className="w-4 h-4 text-[var(--ff-link)]" />
             Unisciti con codice
           </button>
           <button
             type="button"
             onClick={onOpenNewLeague}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-sm font-semibold transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Crea lega
@@ -198,14 +198,14 @@ export function LeaguesView({
       )}
 
       {leagues.length === 0 ? (
-        <div className="p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs">
-          <p className="text-sm text-[#4A6797] mb-5">
+        <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center shadow-xs">
+          <p className="text-sm text-[var(--ff-text-muted)] mb-5">
             Non fai ancora parte di nessuna lega di Calcio a 5.
           </p>
           <button
             type="button"
             onClick={onOpenNewLeague}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-sm font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Crea la tua prima lega
@@ -221,16 +221,16 @@ export function LeaguesView({
                 key={l.id}
                 type="button"
                 onClick={() => onSelectLeague(l.id)}
-                className={`group text-left p-4 sm:p-5 rounded-2xl border transition-all duration-150 active:scale-[0.99] cursor-pointer ${
+                className={`group text-left p-4 sm:p-5 rounded-xl border transition-colors duration-150 cursor-pointer ${
                   selected
-                    ? 'bg-[#0F2752] border-[#38BDF8] shadow-[0_10px_28px_rgba(14,165,233,0.2)]'
-                    : 'bg-[#0C1A33] border-sky-400/18 hover:border-sky-400/40'
+                    ? 'bg-[#302B68] border-[#D9F45B]/75'
+                    : 'bg-[var(--ff-surface)] border-[var(--ff-border)] hover:border-[#6554D9]'
                 }`}
               >
                 <div className="flex items-center gap-3.5">
                   <div
-                    className={`shrink-0 rounded-2xl p-1 ${
-                      selected ? 'bg-sky-400/20 ring-1 ring-sky-300/40' : 'bg-white/[0.06] ring-1 ring-white/10'
+                    className={`shrink-0 rounded-xl p-1 ${
+                      selected ? 'bg-[#D9F45B]/15 ring-1 ring-[#D9F45B]/45' : 'bg-[var(--ff-surface-2)] ring-1 ring-[var(--ff-border)]'
                     }`}
                   >
                     <TeamCrest
@@ -247,13 +247,13 @@ export function LeaguesView({
                         {l.name}
                       </div>
                       {selected && (
-                        <span className="px-1.5 py-0.5 rounded-md bg-[#0EA5E9] text-[#04142E] text-[9px] font-extrabold uppercase tracking-wider shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-md bg-[#D9F45B] text-[#19172D] text-[10px] font-extrabold uppercase tracking-wider shrink-0">
                           Attiva
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-[#8EA7C8] mt-0.5 flex items-center gap-2">
-                      <span className="font-mono font-semibold text-sky-300">
+                    <div className="text-[11px] text-[var(--ff-text-muted)] mt-0.5 flex items-center gap-2">
+                      <span className="font-mono font-semibold text-[#9388F0]">
                         {custom ? 'CUSTOM' : 'STANDARD'}
                       </span>
                       <span className="text-white/25">·</span>
@@ -262,7 +262,7 @@ export function LeaguesView({
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-sky-400/12 grid grid-cols-3 gap-2 text-center">
+                <div className="mt-4 pt-3 border-t border-[#6554D9]/12 grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-xl bg-[#081327] py-1.5 px-1">
                     <div className="text-[10px] text-[#7B95B8]">Iscritti</div>
                     <div className="font-mono font-bold text-xs text-white tabular-nums mt-0.5">
@@ -277,7 +277,7 @@ export function LeaguesView({
                   </div>
                   <div className="rounded-xl bg-[#081327] py-1.5 px-1">
                     <div className="text-[10px] text-[#7B95B8]">Codice</div>
-                    <div className="font-mono font-bold text-xs text-[#38BDF8] truncate mt-0.5">
+                    <div className="font-mono font-bold text-xs text-[var(--ff-link)] truncate mt-0.5">
                       {l.inviteCode}
                     </div>
                   </div>
@@ -290,7 +290,7 @@ export function LeaguesView({
 
       {activeLeague && (
         <div className="grid xl:grid-cols-12 gap-6">
-          <section className="xl:col-span-7 bg-white border border-sky-200 rounded-xl p-6 space-y-6 shadow-xs">
+          <section className="xl:col-span-7 bg-white border border-[var(--ff-border)] rounded-xl p-6 space-y-6 shadow-xs">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <TeamCrest
@@ -302,18 +302,18 @@ export function LeaguesView({
                 />
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-display font-bold text-xl text-[#0B2F6B]">{activeLeague.name}</h3>
+                    <h3 className="font-display font-bold text-xl text-[var(--ff-text)]">{activeLeague.name}</h3>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                         isCustomLeague(activeLeague)
-                          ? 'bg-sky-100 text-[#0B3B8C] border border-sky-300'
+                          ? 'bg-[var(--ff-surface-2)] text-[var(--ff-link)] border border-[#6554D9]'
                           : 'bg-slate-100 text-slate-600 border border-slate-200'
                       }`}
                     >
                       {isCustomLeague(activeLeague) ? 'CUSTOM' : 'STANDARD'}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5574A6] mt-1">
+                  <p className="text-xs text-[var(--ff-text-muted)] mt-1">
                     {activeLeague.description || 'Nessuna descrizione inserita.'}
                   </p>
                 </div>
@@ -325,7 +325,7 @@ export function LeaguesView({
                       type="button"
                       disabled={saving}
                       onClick={handleEnableCustomMode}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#6554D9] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
                       Attiva modalità CUSTOM
@@ -334,7 +334,7 @@ export function LeaguesView({
                   <button
                     type="button"
                     onClick={openEdit}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#F0F7FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[var(--ff-surface-2)] hover:bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-[var(--ff-link)] text-xs font-semibold cursor-pointer"
                   >
                   <Settings2 className="w-3.5 h-3.5" />
                   Modifica lega
@@ -343,17 +343,17 @@ export function LeaguesView({
               )}
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-sky-100 text-sm">
+            <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-[var(--ff-border)] text-sm">
               <div>
-                <div className="text-xs text-[#5574A6]">Codice invito privato</div>
+                <div className="text-xs text-[var(--ff-text-muted)]">Codice invito privato</div>
                 <div className="mt-1 flex items-center gap-2">
-                  <span className="font-mono font-bold text-lg text-[#0EA5E9] tracking-wide">
+                  <span className="font-mono font-bold text-lg text-[var(--ff-link)] tracking-wide">
                     {activeLeague.inviteCode}
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyInvite}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs text-[#0B3B8C] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[var(--ff-surface-2)] hover:bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs text-[var(--ff-link)] cursor-pointer"
                   >
                     {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     {copiedCode ? 'Copiato' : 'Copia'}
@@ -361,27 +361,27 @@ export function LeaguesView({
                 </div>
               </div>
               <div>
-                <div className="text-xs text-[#5574A6]">Formula campionato</div>
-                <div className="font-semibold text-[#0B2F6B] mt-1">
+                <div className="text-xs text-[var(--ff-text-muted)]">Formula campionato</div>
+                <div className="font-semibold text-[var(--ff-text)] mt-1">
                   {activeLeague.doubleRoundRobin ? 'Andata e ritorno' : 'Solo andata'}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-[#5574A6]">Durata partita Futsal</div>
-                <div className="font-semibold text-[#0B2F6B] mt-1 tabular-nums">
+                <div className="text-xs text-[var(--ff-text-muted)]">Durata partita Futsal</div>
+                <div className="font-semibold text-[var(--ff-text)] mt-1 tabular-nums">
                   Tempo unico da {activeLeague.halfDurationMinutes} min (senza pause)
                 </div>
               </div>
               <div>
-                <div className="text-xs text-[#5574A6]">Budget iniziale e panchina</div>
-                <div className="font-semibold text-[#0B2F6B] mt-1 tabular-nums">
+                <div className="text-xs text-[var(--ff-text-muted)]">Budget iniziale e panchina</div>
+                <div className="font-semibold text-[var(--ff-text)] mt-1 tabular-nums">
                   {activeLeague.initialCredits} crediti · max {activeLeague.benchSize} riserve
                 </div>
               </div>
             </div>
 
             {activeLeague.ownerId === user.uid && (
-              <div className="pt-4 border-t border-sky-100 flex justify-end">
+              <div className="pt-4 border-t border-[var(--ff-border)] flex justify-end">
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteOpen(true)}
@@ -394,24 +394,24 @@ export function LeaguesView({
             )}
           </section>
 
-          <section className="xl:col-span-5 bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
-            <div className="px-5 py-4 border-b border-sky-100 flex items-center justify-between">
+          <section className="xl:col-span-5 bg-white border border-[var(--ff-border)] rounded-xl overflow-hidden shadow-xs">
+            <div className="px-5 py-4 border-b border-[var(--ff-border)] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#0EA5E9]" />
-                <h3 className="font-display font-bold text-[#0B2F6B] text-base">Partecipanti</h3>
+                <Users className="w-4 h-4 text-[var(--ff-link)]" />
+                <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Partecipanti</h3>
               </div>
-              <span className="font-mono text-xs text-[#5574A6] tabular-nums">
+              <span className="font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">
                 {members.length}/{activeLeague.maxParticipants}
               </span>
             </div>
-            <div className="divide-y divide-sky-100">
+            <div className="divide-y divide-[var(--ff-border)]">
               {members.map((m) => (
                 <div key={m.uid} className="px-5 py-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0B2F6B] truncate">
+                    <div className="text-sm font-semibold text-[var(--ff-text)] truncate">
                       {m.displayName} {m.uid === user.uid ? '(Tu)' : ''}
                     </div>
-                    <div className="text-xs text-[#5574A6]">
+                    <div className="text-xs text-[var(--ff-text-muted)]">
                       {m.uid === activeLeague.ownerId
                         ? 'Creatore della lega'
                         : 'Partecipante'}
@@ -428,28 +428,28 @@ export function LeaguesView({
         <form onSubmit={handleSaveEdit} className="space-y-5">
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Nome lega</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Nome lega</label>
               <input
                 type="text"
                 required
                 maxLength={80}
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Descrizione</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Descrizione</label>
               <textarea
                 rows={2}
                 maxLength={400}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">
                 Max partecipanti (2–{Math.max(10, activeLeague?.memberUids.length ?? 2)})
               </label>
               <input
@@ -458,48 +458,48 @@ export function LeaguesView({
                 max={Math.max(10, activeLeague?.memberUids.length ?? 2)}
                 value={form.maxParticipants}
                 onChange={(e) => setForm({ ...form, maxParticipants: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] font-mono tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] font-mono tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Crediti iniziali</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Crediti iniziali</label>
               <input
                 type="number"
                 min={50}
                 max={10000}
                 value={form.initialCredits}
                 onChange={(e) => setForm({ ...form, initialCredits: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] font-mono tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] font-mono tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Dimensione panchina (1–10)</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Dimensione panchina (1–10)</label>
               <input
                 type="number"
                 min={1}
                 max={10}
                 value={form.benchSize}
                 onChange={(e) => setForm({ ...form, benchSize: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] font-mono tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] font-mono tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Durata partita (tempo unico, min)</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Durata partita (tempo unico, min)</label>
               <input
                 type="number"
                 min={10}
                 max={120}
                 value={form.halfDurationMinutes}
                 onChange={(e) => setForm({ ...form, halfDurationMinutes: Number(e.target.value) })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] font-mono tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] font-mono tabular-nums focus:outline-none focus:border-[#6554D9]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Stemma lega o URL immagine</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Stemma lega o URL immagine</label>
               <select
                 value={CREST_PRESETS.some((p) => p.key === form.logoKey) ? form.logoKey : 'custom'}
                 onChange={(e) => setForm({ ...form, logoKey: e.target.value === 'custom' ? '' : e.target.value })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               >
                 {CREST_PRESETS.map((p) => (
                   <option key={p.key} value={p.key}>{p.label}</option>
@@ -512,31 +512,31 @@ export function LeaguesView({
                   placeholder="https://..."
                   value={form.logoKey}
                   onChange={(e) => setForm({ ...form, logoKey: e.target.value })}
-                  className="mt-2 w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2 text-xs text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                  className="mt-2 w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2 text-xs text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
                 />
               )}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Formula torneo</label>
-              <label className="flex items-center gap-2.5 mt-2.5 text-sm text-[#0B2F6B] cursor-pointer">
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Formula torneo</label>
+              <label className="flex items-center gap-2.5 mt-2.5 text-sm text-[var(--ff-text)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.doubleRoundRobin}
                   onChange={(e) => setForm({ ...form, doubleRoundRobin: e.target.checked })}
-                  className="accent-[#0EA5E9]"
+                  className="accent-[#D9F45B]"
                 />
                 Partite di andata e ritorno
               </label>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Colore primario</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Colore primario</label>
               <div className="flex items-center gap-2 flex-wrap">
                 {COLOR_SWATCHES.map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setForm({ ...form, primaryColor: c })}
-                    className={`w-7 h-7 rounded-md border-2 cursor-pointer ${form.primaryColor === c ? 'border-[#0B3B8C] ring-2 ring-sky-400 scale-110' : 'border-sky-200'}`}
+                    className={`w-7 h-7 rounded-md border-2 cursor-pointer ${form.primaryColor === c ? 'border-[#6554D9] ring-2 ring-sky-400 scale-110' : 'border-[var(--ff-border)]'}`}
                     style={{ backgroundColor: c }}
                     aria-label={c}
                   />
@@ -544,14 +544,14 @@ export function LeaguesView({
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Colore secondario</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Colore secondario</label>
               <div className="flex items-center gap-2 flex-wrap">
                 {COLOR_SWATCHES.map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setForm({ ...form, secondaryColor: c })}
-                    className={`w-7 h-7 rounded-md border-2 cursor-pointer ${form.secondaryColor === c ? 'border-[#0B3B8C] ring-2 ring-sky-400 scale-110' : 'border-sky-200'}`}
+                    className={`w-7 h-7 rounded-md border-2 cursor-pointer ${form.secondaryColor === c ? 'border-[#6554D9] ring-2 ring-sky-400 scale-110' : 'border-[var(--ff-border)]'}`}
                     style={{ backgroundColor: c }}
                     aria-label={c}
                   />
@@ -560,18 +560,18 @@ export function LeaguesView({
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-sky-100">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[var(--ff-border)]">
             <button
               type="button"
               onClick={() => setEditOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
             >
               {saving ? 'Salvataggio...' : 'Salva modifiche'}
             </button>
@@ -580,14 +580,14 @@ export function LeaguesView({
       </Modal>
 
       <Modal open={confirmDeleteOpen} onClose={() => setConfirmDeleteOpen(false)} title="Elimina lega" size="sm">
-        <p className="text-sm text-[#2D4A7C] mb-6">
-          Sei sicuro di voler eliminare <strong className="text-[#0B2F6B]">{activeLeague?.name}</strong>? L&apos;operazione rimuoverà l&apos;accesso alla lega e il codice invito.
+        <p className="text-sm text-[var(--ff-text-muted)] mb-6">
+          Sei sicuro di voler eliminare <strong className="text-[var(--ff-text)]">{activeLeague?.name}</strong>? L&apos;operazione rimuoverà l&apos;accesso alla lega e il codice invito.
         </p>
         <div className="flex justify-end gap-3">
           <button
             type="button"
             onClick={() => setConfirmDeleteOpen(false)}
-            className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+            className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
           >
             Annulla
           </button>

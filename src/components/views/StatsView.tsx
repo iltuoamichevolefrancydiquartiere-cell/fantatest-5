@@ -64,14 +64,14 @@ type StatsTab =
   | 'whatif';
 
 const CHART_COLORS = [
-  '#38BDF8',
-  '#2563EB',
-  '#10B981',
-  '#F59E0B',
-  '#EF4444',
-  '#A78BFA',
-  '#EC4899',
-  '#14B8A6',
+  '#6554D9',
+  '#9388F0',
+  '#D9F45B',
+  '#55C78A',
+  '#E9B85B',
+  '#E66B76',
+  '#8299ED',
+  '#AAA5B8',
 ];
 
 export function StatsView({ league, teams, players, matches, currentUserId }: StatsViewProps) {
@@ -244,7 +244,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
 
   if (!league) {
     return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#5574A6]">
+      <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)]">
         Seleziona o crea una lega per consultare le statistiche.
       </div>
     );
@@ -267,14 +267,14 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
     <div className="space-y-5 anim-slide-up">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0284C7] mb-1">
-            <BarChart3 className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#9388F0] mb-1">
+            <BarChart3 className="w-3.5 h-3.5 text-[#D9F45B]" />
             Analisi Reale · {league.name}
           </div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)]">
             Analisi, Statistiche & Power Ranking
           </h2>
-          <p className="text-xs text-[#5574A6] mt-0.5">
+          <p className="text-xs text-[var(--ff-text-muted)] mt-0.5">
             Tutti i numeri derivano esclusivamente dai dati reali salvati in lega.
             {loadingPerfs ? ' Caricamento pagelle...' : ''}
           </p>
@@ -282,7 +282,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
         <button
           type="button"
           onClick={() => exportStatsCsv(league, advPlayers)}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B3B8C] hover:bg-[#1256C9] text-white text-xs font-semibold cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-xs font-bold cursor-pointer transition-colors"
         >
           <Download className="w-3.5 h-3.5" />
           Esporta CSV
@@ -298,8 +298,8 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
             onClick={() => setTab(t.id)}
             className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer border ${
               tab === t.id
-                ? 'bg-[#1256C9] border-sky-400/50 text-white shadow-xs'
-                : 'bg-white border-sky-200 text-[#4A6797] hover:bg-sky-50'
+                ? 'bg-[#6554D9] border-[#9388F0]/50 text-[#F5F4FC] shadow-xs'
+                : 'bg-[var(--ff-surface)] border-[var(--ff-border)] text-[var(--ff-text-muted)] hover:border-[#6554D9]'
             }`}
           >
             {t.label}
@@ -310,35 +310,35 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
       {/* TAB: PANORAMICA */}
       {tab === 'overview' && (
         <div className="space-y-5">
-          <div className="rounded-2xl bg-white border border-sky-200 p-5 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-1">
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 shadow-xs">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-1">
               Confronto squadre
             </h3>
-            <p className="text-xs text-[#5574A6] mb-4">Punti in classifica, gol fatti e subiti</p>
+            <p className="text-xs text-[var(--ff-text-muted)] mb-4">Punti in classifica, gol fatti e subiti</p>
             {chartData.length > 0 ? (
               <div className="h-[290px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-                    <CartesianGrid stroke="#33415533" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fill: '#8EA7C8', fontSize: 11 }} tickLine={false} />
-                    <YAxis tick={{ fill: '#8EA7C8', fontSize: 11 }} tickLine={false} allowDecimals={false} />
+                    <CartesianGrid stroke="var(--ff-border)" strokeDasharray="3 3" vertical={false} strokeOpacity={0.55} />
+                    <XAxis dataKey="name" tick={{ fill: 'var(--ff-text-muted)', fontSize: 11 }} tickLine={false} axisLine={{ stroke: 'var(--ff-border)' }} />
+                    <YAxis tick={{ fill: 'var(--ff-text-muted)', fontSize: 11 }} tickLine={false} axisLine={false} allowDecimals={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0C1A33',
-                        border: '1px solid rgba(56,189,248,0.35)',
+                        backgroundColor: 'var(--ff-surface)',
+                        border: '1px solid #6554D9',
                         borderRadius: '10px',
-                        color: '#EEF4FC',
+                        color: 'var(--ff-text)',
                         fontSize: '12px',
                       }}
                     />
-                    <Bar dataKey="Punti" fill="#2563EB" radius={[5, 5, 0, 0]} />
-                    <Bar dataKey="Gol" fill="#38BDF8" radius={[5, 5, 0, 0]} />
-                    <Bar dataKey="Subiti" fill="#64748B" radius={[5, 5, 0, 0]} />
+                    <Bar dataKey="Punti" fill="#6554D9" radius={[5, 5, 0, 0]} />
+                    <Bar dataKey="Gol" fill="#9388F0" radius={[5, 5, 0, 0]} />
+                    <Bar dataKey="Subiti" fill="#393451" radius={[5, 5, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="py-12 text-center text-sm text-[#5574A6]">
+              <div className="py-12 text-center text-sm text-[var(--ff-text-muted)]">
                 Nessuna squadra o partita registrata.
               </div>
             )}
@@ -352,15 +352,15 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
             ].map((block) => {
               const Icon = block.icon;
               return (
-                <div key={block.title} className="rounded-xl bg-white border border-sky-200 p-4 shadow-xs">
+                <div key={block.title} className="rounded-xl bg-white border border-[var(--ff-border)] p-4 shadow-xs">
                   <div className="flex items-center gap-2 mb-3">
-                    <Icon className="w-4 h-4 text-[#0EA5E9]" />
-                    <h4 className="font-display font-bold text-[#0B2F6B] text-sm">{block.title}</h4>
+                    <Icon className="w-4 h-4 text-[var(--ff-link)]" />
+                    <h4 className="font-display font-bold text-[var(--ff-text)] text-sm">{block.title}</h4>
                   </div>
                   {block.rows.length === 0 ? (
-                    <p className="text-xs text-[#5574A6] py-6 text-center">Dati insufficienti.</p>
+                    <p className="text-xs text-[var(--ff-text-muted)] py-6 text-center">Dati insufficienti.</p>
                   ) : (
-                    <div className="divide-y divide-sky-100">
+                    <div className="divide-y divide-[var(--ff-border)]">
                       {block.rows.map((p) => (
                         <div key={p.playerId} className="py-2 flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
@@ -373,9 +373,9 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                               accentColor={p.avatarAccent}
                               size="xs"
                             />
-                            <span className="text-xs font-semibold text-[#0B2F6B] truncate">{p.lastName}</span>
+                            <span className="text-xs font-semibold text-[var(--ff-text)] truncate">{p.lastName}</span>
                           </div>
-                          <span className="font-mono text-xs font-bold text-[#0284C7] tabular-nums">{block.val(p)}</span>
+                          <span className="font-mono text-xs font-bold text-[var(--ff-link)] tabular-nums">{block.val(p)}</span>
                         </div>
                       ))}
                     </div>
@@ -389,19 +389,19 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
 
       {/* TAB: GIOCATORI COMPLETI (16 metriche) */}
       {tab === 'players' && (
-        <div className="rounded-2xl bg-white border border-sky-200 p-4 space-y-3 shadow-xs">
+        <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 space-y-3 shadow-xs">
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="search"
               placeholder="Cerca giocatore, club o squadra..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="flex-1 min-w-[180px] rounded-xl border border-sky-200 px-3 py-2 text-xs"
+              className="flex-1 min-w-[180px] rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs"
             />
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as 'ALL' | FutsalRole)}
-              className="rounded-xl border border-sky-200 px-3 py-2 text-xs"
+              className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs"
             >
               <option value="ALL">Tutti i ruoli</option>
               {Object.values(FutsalRole).map((r) => (
@@ -411,7 +411,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
             <select
               value={sortKey}
               onChange={(e) => setSortKey(e.target.value as typeof sortKey)}
-              className="rounded-xl border border-sky-200 px-3 py-2 text-xs"
+              className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs"
             >
               <option value="fantamedia">Ordina: Fantamedia</option>
               <option value="goals">Ordina: Gol</option>
@@ -423,7 +423,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs whitespace-nowrap">
               <thead>
-                <tr className="border-b border-sky-200 text-[#5574A6]">
+                <tr className="border-b border-[var(--ff-border)] text-[var(--ff-text-muted)]">
                   <th className="py-2 pr-3">Giocatore</th>
                   <th className="py-2 px-2">Ruolo</th>
                   <th className="py-2 px-2 text-right">Pres</th>
@@ -443,12 +443,12 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                   <th className="py-2 pl-2 text-right">Forma</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sky-100">
+              <tbody className="divide-y divide-[var(--ff-border)]">
                 {filteredPlayers.slice(0, 80).map((p) => (
-                  <tr key={p.playerId} className="hover:bg-sky-50/50">
+                  <tr key={p.playerId} className="hover:bg-[var(--ff-surface-2)]/50">
                     <td className="py-2 pr-3">
-                      <div className="font-semibold text-[#0B2F6B]">{p.name}</div>
-                      <div className="text-[10px] text-[#5574A6]">{p.teamName} · {p.clubName}</div>
+                      <div className="font-semibold text-[var(--ff-text)]">{p.name}</div>
+                      <div className="text-[10px] text-[var(--ff-text-muted)]">{p.teamName} · {p.clubName}</div>
                     </td>
                     <td className="py-2 px-2">
                       <span
@@ -460,7 +460,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                     </td>
                     <td className="py-2 px-2 text-right font-mono tabular-nums">{p.matches}</td>
                     <td className="py-2 px-2 text-right font-mono tabular-nums">{p.minutes}</td>
-                    <td className="py-2 px-2 text-right font-mono font-bold text-[#0284C7] tabular-nums">{p.goals}</td>
+                    <td className="py-2 px-2 text-right font-mono font-bold text-[var(--ff-link)] tabular-nums">{p.goals}</td>
                     <td className="py-2 px-2 text-right font-mono tabular-nums">{p.assists}</td>
                     <td className="py-2 px-2 text-right font-mono tabular-nums">{p.avgVote ?? '—'}</td>
                     <td className="py-2 px-2 text-right font-mono font-bold text-emerald-700 tabular-nums">{p.fantamedia ?? '—'}</td>
@@ -480,7 +480,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                 ))}
                 {filteredPlayers.length === 0 && (
                   <tr>
-                    <td colSpan={17} className="py-8 text-center text-[#5574A6]">
+                    <td colSpan={17} className="py-8 text-center text-[var(--ff-text-muted)]">
                       Nessun giocatore trovato con questi filtri.
                     </td>
                   </tr>
@@ -500,20 +500,20 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
             { title: 'Classifica Portieri', rows: topGk, metric: (r: typeof topGk[0]) => `${r.saves} par · ${r.cleanSheets} CS · ${r.goalsConceded} GS` },
             { title: 'Migliori Giocatori', rows: topBest, metric: (r: typeof topBest[0]) => `${r.totalFantasyPoints} FP (FM ${r.fantamedia ?? '—'})` },
           ].map((list) => (
-            <div key={list.title} className="rounded-2xl bg-white border border-sky-200 p-4 shadow-xs">
-              <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-3">{list.title}</h3>
+            <div key={list.title} className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-xs">
+              <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-3">{list.title}</h3>
               {list.rows.length === 0 ? (
-                <p className="text-xs text-[#5574A6] py-6 text-center">Nessun dato reale ancora disponibile.</p>
+                <p className="text-xs text-[var(--ff-text-muted)] py-6 text-center">Nessun dato reale ancora disponibile.</p>
               ) : (
-                <div className="divide-y divide-sky-100">
+                <div className="divide-y divide-[var(--ff-border)]">
                   {list.rows.map((p, idx) => (
                     <div key={p.playerId} className="py-2 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-5 text-xs font-mono font-bold text-[#5574A6]">{idx + 1}</span>
-                        <span className="text-xs font-semibold text-[#0B2F6B] truncate">{p.name}</span>
-                        <span className="text-[10px] text-[#5574A6] truncate">{p.teamName}</span>
+                        <span className="w-5 text-xs font-mono font-bold text-[var(--ff-text-muted)]">{idx + 1}</span>
+                        <span className="text-xs font-semibold text-[var(--ff-text)] truncate">{p.name}</span>
+                        <span className="text-[10px] text-[var(--ff-text-muted)] truncate">{p.teamName}</span>
                       </div>
-                      <span className="font-mono text-xs font-bold text-[#0284C7] whitespace-nowrap">{list.metric(p)}</span>
+                      <span className="font-mono text-xs font-bold text-[var(--ff-link)] whitespace-nowrap">{list.metric(p)}</span>
                     </div>
                   ))}
                 </div>
@@ -526,15 +526,15 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
       {/* TAB: RUOLI E CLUB */}
       {tab === 'roles_clubs' && (
         <div className="grid lg:grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-3 flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#0EA5E9]" />
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-xs">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-3 flex items-center gap-2">
+              <Users className="w-4 h-4 text-[var(--ff-link)]" />
               Statistiche per ruolo
             </h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-sky-200 text-[#5574A6]">
+                  <tr className="border-b border-[var(--ff-border)] text-[var(--ff-text-muted)]">
                     <th className="py-2">Ruolo</th>
                     <th className="py-2 text-right">Gioc.</th>
                     <th className="py-2 text-right">Gol</th>
@@ -544,7 +544,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                     <th className="py-2 text-right">FP tot</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-sky-100">
+                <tbody className="divide-y divide-[var(--ff-border)]">
                   {roleStats.map((r) => (
                     <tr key={r.role}>
                       <td className="py-2 font-bold">{r.role}</td>
@@ -553,7 +553,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                       <td className="py-2 text-right font-mono">{r.assists}</td>
                       <td className="py-2 text-right font-mono">{r.saves}</td>
                       <td className="py-2 text-right font-mono">{r.avgFantamedia ?? '—'}</td>
-                      <td className="py-2 text-right font-mono font-bold text-[#0284C7]">{r.totalFantasyPoints}</td>
+                      <td className="py-2 text-right font-mono font-bold text-[var(--ff-link)]">{r.totalFantasyPoints}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -561,14 +561,14 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-3">
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-xs">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-3">
               Statistiche per squadra reale
             </h3>
             <div className="overflow-x-auto max-h-[340px]">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-sky-200 text-[#5574A6]">
+                  <tr className="border-b border-[var(--ff-border)] text-[var(--ff-text-muted)]">
                     <th className="py-2">Club</th>
                     <th className="py-2 text-right">G</th>
                     <th className="py-2 text-right">Gol</th>
@@ -577,15 +577,15 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                     <th className="py-2 text-right">FP</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-sky-100">
+                <tbody className="divide-y divide-[var(--ff-border)]">
                   {clubStats.map((c) => (
                     <tr key={c.clubName}>
-                      <td className="py-2 font-semibold text-[#0B2F6B]">{c.clubName}</td>
+                      <td className="py-2 font-semibold text-[var(--ff-text)]">{c.clubName}</td>
                       <td className="py-2 text-right font-mono">{c.players}</td>
                       <td className="py-2 text-right font-mono">{c.goals}</td>
                       <td className="py-2 text-right font-mono">{c.assists}</td>
                       <td className="py-2 text-right font-mono">{c.yellowCards}</td>
-                      <td className="py-2 text-right font-mono font-bold text-[#0284C7]">{c.totalFantasyPoints}</td>
+                      <td className="py-2 text-right font-mono font-bold text-[var(--ff-link)]">{c.totalFantasyPoints}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -597,10 +597,10 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
 
       {/* TAB: CONFRONTO */}
       {tab === 'compare' && (
-        <div className="rounded-2xl bg-white border border-sky-200 p-5 space-y-4 shadow-xs">
+        <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base flex items-center gap-2">
-              <GitCompare className="w-4 h-4 text-[#0EA5E9]" />
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base flex items-center gap-2">
+              <GitCompare className="w-4 h-4 text-[var(--ff-link)]" />
               Confronto diretto
             </h3>
             <div className="flex gap-1.5">
@@ -608,7 +608,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                 type="button"
                 onClick={() => setCmpMode('players')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                  cmpMode === 'players' ? 'bg-[#1256C9] text-white' : 'bg-sky-50 text-[#4A6797]'
+                  cmpMode === 'players' ? 'bg-[#6554D9] text-white' : 'bg-[var(--ff-surface-2)] text-[var(--ff-text-muted)]'
                 }`}
               >
                 2 Giocatori
@@ -617,7 +617,7 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                 type="button"
                 onClick={() => setCmpMode('teams')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                  cmpMode === 'teams' ? 'bg-[#1256C9] text-white' : 'bg-sky-50 text-[#4A6797]'
+                  cmpMode === 'teams' ? 'bg-[#6554D9] text-white' : 'bg-[var(--ff-surface-2)] text-[var(--ff-text-muted)]'
                 }`}
               >
                 2 Squadre
@@ -628,19 +628,19 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
           {cmpMode === 'players' ? (
             <>
               <div className="grid sm:grid-cols-2 gap-3">
-                <select value={pA?.playerId || ''} onChange={(e) => setPAId(e.target.value)} className="rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                <select value={pA?.playerId || ''} onChange={(e) => setPAId(e.target.value)} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                   {advPlayers.map((p) => (
                     <option key={p.playerId} value={p.playerId}>{p.name} ({p.role})</option>
                   ))}
                 </select>
-                <select value={pB?.playerId || ''} onChange={(e) => setPBId(e.target.value)} className="rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                <select value={pB?.playerId || ''} onChange={(e) => setPBId(e.target.value)} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                   {advPlayers.map((p) => (
                     <option key={p.playerId} value={p.playerId}>{p.name} ({p.role})</option>
                   ))}
                 </select>
               </div>
               {pA && pB && (
-                <div className="divide-y divide-sky-100 text-xs">
+                <div className="divide-y divide-[var(--ff-border)] text-xs">
                   {[
                     ['Presenze', pA.matches, pB.matches],
                     ['Gol', pA.goals, pB.goals],
@@ -652,9 +652,9 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                     ['Fantapunti totali', pA.totalFantasyPoints, pB.totalFantasyPoints],
                   ].map(([label, a, b]) => (
                     <div key={String(label)} className="py-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                      <span className={`text-right font-mono font-bold ${Number(a) >= Number(b) ? 'text-emerald-700' : 'text-[#5574A6]'}`}>{a}</span>
-                      <span className="text-[#5574A6] font-semibold text-center min-w-[120px]">{label}</span>
-                      <span className={`text-left font-mono font-bold ${Number(b) >= Number(a) ? 'text-emerald-700' : 'text-[#5574A6]'}`}>{b}</span>
+                      <span className={`text-right font-mono font-bold ${Number(a) >= Number(b) ? 'text-emerald-700' : 'text-[var(--ff-text-muted)]'}`}>{a}</span>
+                      <span className="text-[var(--ff-text-muted)] font-semibold text-center min-w-[120px]">{label}</span>
+                      <span className={`text-left font-mono font-bold ${Number(b) >= Number(a) ? 'text-emerald-700' : 'text-[var(--ff-text-muted)]'}`}>{b}</span>
                     </div>
                   ))}
                 </div>
@@ -663,19 +663,19 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
           ) : (
             <>
               <div className="grid sm:grid-cols-2 gap-3">
-                <select value={tA?.team.id || ''} onChange={(e) => setTAId(e.target.value)} className="rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                <select value={tA?.team.id || ''} onChange={(e) => setTAId(e.target.value)} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                   {standings.map((s) => (
                     <option key={s.team.id} value={s.team.id}>{s.team.name}</option>
                   ))}
                 </select>
-                <select value={tB?.team.id || ''} onChange={(e) => setTBId(e.target.value)} className="rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                <select value={tB?.team.id || ''} onChange={(e) => setTBId(e.target.value)} className="rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                   {standings.map((s) => (
                     <option key={s.team.id} value={s.team.id}>{s.team.name}</option>
                   ))}
                 </select>
               </div>
               {tA && tB && (
-                <div className="divide-y divide-sky-100 text-xs">
+                <div className="divide-y divide-[var(--ff-border)] text-xs">
                   {[
                     ['Punti', tA.points, tB.points],
                     ['Vittorie', tA.wins, tB.wins],
@@ -686,9 +686,9 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                     ['Clean sheet', tA.cleanSheets, tB.cleanSheets],
                   ].map(([label, a, b]) => (
                     <div key={String(label)} className="py-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                      <span className="text-right font-mono font-bold text-[#0284C7]">{a}</span>
-                      <span className="text-[#5574A6] font-semibold text-center min-w-[120px]">{label}</span>
-                      <span className="text-left font-mono font-bold text-[#0284C7]">{b}</span>
+                      <span className="text-right font-mono font-bold text-[var(--ff-link)]">{a}</span>
+                      <span className="text-[var(--ff-text-muted)] font-semibold text-center min-w-[120px]">{label}</span>
+                      <span className="text-left font-mono font-bold text-[var(--ff-link)]">{b}</span>
                     </div>
                   ))}
                 </div>
@@ -701,23 +701,23 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
       {/* TAB: CASA/TRASFERTA & TREND */}
       {tab === 'trends' && (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-white border border-sky-200 p-5 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-3">
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 shadow-xs">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-3">
               Andamento stagionale (punti cumulativi)
             </h3>
             {seasonalTrend.length > 0 ? (
               <div className="h-[280px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={seasonalTrend}>
-                    <CartesianGrid stroke="#33415533" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="giornata" tick={{ fill: '#8EA7C8', fontSize: 11 }} />
-                    <YAxis tick={{ fill: '#8EA7C8', fontSize: 11 }} allowDecimals={false} />
+                    <CartesianGrid stroke="var(--ff-border)" strokeDasharray="3 3" vertical={false} strokeOpacity={0.55} />
+                    <XAxis dataKey="giornata" tick={{ fill: 'var(--ff-text-muted)', fontSize: 11 }} axisLine={{ stroke: 'var(--ff-border)' }} />
+                    <YAxis tick={{ fill: 'var(--ff-text-muted)', fontSize: 11 }} axisLine={false} allowDecimals={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0C1A33',
-                        border: '1px solid rgba(56,189,248,0.35)',
+                        backgroundColor: 'var(--ff-surface)',
+                        border: '1px solid #6554D9',
                         borderRadius: '10px',
-                        color: '#EEF4FC',
+                        color: 'var(--ff-text)',
                         fontSize: '12px',
                       }}
                     />
@@ -735,17 +735,17 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="text-xs text-[#5574A6] py-8 text-center">Registra delle partite per vedere il trend.</p>
+              <p className="text-xs text-[var(--ff-text-muted)] py-8 text-center">Registra delle partite per vedere il trend.</p>
             )}
           </div>
 
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 shadow-xs overflow-x-auto">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-3">
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-xs overflow-x-auto">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-3">
               Rendimento Casa / Trasferta & Punti guadagnati/persi
             </h3>
             <table className="w-full text-xs text-left whitespace-nowrap">
               <thead>
-                <tr className="border-b border-sky-200 text-[#5574A6]">
+                <tr className="border-b border-[var(--ff-border)] text-[var(--ff-text-muted)]">
                   <th className="py-2 pr-3">Squadra</th>
                   <th className="py-2 px-2 text-right">Casa (Pt / GF-GS)</th>
                   <th className="py-2 px-2 text-right">Trasf. (Pt / GF-GS)</th>
@@ -755,10 +755,10 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                   <th className="py-2 pl-2 text-center">Ultime 5</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sky-100">
+              <tbody className="divide-y divide-[var(--ff-border)]">
                 {homeAwayStats.map((s) => (
                   <tr key={s.teamId}>
-                    <td className="py-2 pr-3 font-semibold text-[#0B2F6B]">{s.teamName}</td>
+                    <td className="py-2 pr-3 font-semibold text-[var(--ff-text)]">{s.teamName}</td>
                     <td className="py-2 px-2 text-right font-mono">{s.homePoints}pt ({s.homeGoalsFor}-{s.homeGoalsAgainst})</td>
                     <td className="py-2 px-2 text-right font-mono">{s.awayPoints}pt ({s.awayGoalsFor}-{s.awayGoalsAgainst})</td>
                     <td className="py-2 px-2 text-right font-mono text-emerald-700 font-bold">{s.pointsWon}</td>
@@ -789,17 +789,17 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
       {/* TAB: POWER RANKING */}
       {tab === 'power' && (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-white border border-sky-200 p-4 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-1">
+          <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-xs">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-1">
               Power Ranking (classifica alternativa)
             </h3>
-            <p className="text-xs text-[#5574A6] mb-3">
+            <p className="text-xs text-[var(--ff-text-muted)] mb-3">
               Indice ponderato su punti, fantapunti, differenza reti, forma recente e continuità. Non altera la classifica ufficiale.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left whitespace-nowrap">
                 <thead>
-                  <tr className="border-b border-sky-200 text-[#5574A6]">
+                  <tr className="border-b border-[var(--ff-border)] text-[var(--ff-text-muted)]">
                     <th className="py-2 pr-2">Rank</th>
                     <th className="py-2 px-2">Var</th>
                     <th className="py-2 px-2">Squadra</th>
@@ -810,10 +810,10 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                     <th className="py-2 pl-2 text-right">Continuità</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-sky-100">
+                <tbody className="divide-y divide-[var(--ff-border)]">
                   {powerRankings.map((pr) => (
                     <tr key={pr.teamId}>
-                      <td className="py-2 pr-2 font-mono font-bold text-[#0284C7]">#{pr.rank}</td>
+                      <td className="py-2 pr-2 font-mono font-bold text-[var(--ff-link)]">#{pr.rank}</td>
                       <td className="py-2 px-2">
                         {pr.delta > 0 ? (
                           <span className="inline-flex items-center gap-0.5 text-emerald-700 font-bold">
@@ -824,11 +824,11 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                             <TrendingDown className="w-3.5 h-3.5" />{pr.delta}
                           </span>
                         ) : (
-                          <span className="text-[#5574A6]">=</span>
+                          <span className="text-[var(--ff-text-muted)]">=</span>
                         )}
                       </td>
-                      <td className="py-2 px-2 font-semibold text-[#0B2F6B]">{pr.teamName}</td>
-                      <td className="py-2 px-2 text-right font-mono font-bold text-[#0284C7]">{pr.score}</td>
+                      <td className="py-2 px-2 font-semibold text-[var(--ff-text)]">{pr.teamName}</td>
+                      <td className="py-2 px-2 text-right font-mono font-bold text-[var(--ff-link)]">{pr.score}</td>
                       <td className="py-2 px-2 text-right font-mono">{pr.officialPoints}</td>
                       <td className="py-2 px-2 text-right font-mono">{pr.fantasyPoints}</td>
                       <td className="py-2 px-2 text-right font-mono">{pr.recentFormScore}%</td>
@@ -841,22 +841,22 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
           </div>
 
           {powerHistoryChart.length > 0 && (
-            <div className="rounded-2xl bg-white border border-sky-200 p-5 shadow-xs">
-              <h4 className="font-display font-bold text-[#0B2F6B] text-sm mb-3">
+            <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 shadow-xs">
+              <h4 className="font-display font-bold text-[var(--ff-text)] text-sm mb-3">
                 Storico indice Power Ranking
               </h4>
               <div className="h-[260px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={powerHistoryChart}>
-                    <CartesianGrid stroke="#33415533" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="giornata" tick={{ fill: '#8EA7C8', fontSize: 11 }} />
-                    <YAxis tick={{ fill: '#8EA7C8', fontSize: 11 }} />
+                    <CartesianGrid stroke="var(--ff-border)" strokeDasharray="3 3" vertical={false} strokeOpacity={0.55} />
+                    <XAxis dataKey="giornata" tick={{ fill: 'var(--ff-text-muted)', fontSize: 11 }} axisLine={{ stroke: 'var(--ff-border)' }} />
+                    <YAxis tick={{ fill: 'var(--ff-text-muted)', fontSize: 11 }} axisLine={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#0C1A33',
-                        border: '1px solid rgba(56,189,248,0.35)',
+                        backgroundColor: 'var(--ff-surface)',
+                        border: '1px solid #6554D9',
                         borderRadius: '10px',
-                        color: '#EEF4FC',
+                        color: 'var(--ff-text)',
                         fontSize: '12px',
                       }}
                     />
@@ -879,24 +879,24 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
 
       {/* TAB: WHAT IF SANDBOX */}
       {tab === 'whatif' && (
-        <div className="rounded-2xl bg-white border border-sky-200 p-5 space-y-4 shadow-xs">
+        <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 space-y-4 shadow-xs">
           <div>
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base flex items-center gap-2">
-              <FlaskConical className="w-4 h-4 text-[#0EA5E9]" />
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base flex items-center gap-2">
+              <FlaskConical className="w-4 h-4 text-[var(--ff-link)]" />
               Simulatore What If (sandbox isolato)
             </h3>
-            <p className="text-xs text-[#5574A6] mt-0.5">
+            <p className="text-xs text-[var(--ff-text-muted)] mt-0.5">
               Simula formazioni alternative, capitano e avversario usando le medie reali. Nessuna modifica viene salvata nel database.
             </p>
           </div>
 
           {!myTeam ? (
-            <p className="text-xs text-[#5574A6]">Crea una squadra per utilizzare il simulatore.</p>
+            <p className="text-xs text-[var(--ff-text-muted)]">Crea una squadra per utilizzare il simulatore.</p>
           ) : (
             <div className="grid lg:grid-cols-2 gap-5">
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1">
                     Seleziona fino a 5 titolari virtuali ({simStarters.length}/5)
                   </label>
                   <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
@@ -916,8 +916,8 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                           }}
                           className={`w-full px-3 py-2 rounded-xl border text-xs flex items-center justify-between cursor-pointer ${
                             active
-                              ? 'bg-[#1256C9] border-sky-400/50 text-white'
-                              : 'bg-sky-50 border-sky-200 text-[#0B2F6B]'
+                              ? 'bg-[#6554D9] border-[#6554D9]/50 text-white'
+                              : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)] text-[var(--ff-text)]'
                           }`}
                         >
                           <span>{p.firstName} {p.lastName} ({p.role})</span>
@@ -930,8 +930,8 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
 
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B2F6B] mb-1">Capitano virtuale</label>
-                    <select value={simCaptain} onChange={(e) => setSimCaptain(e.target.value)} className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                    <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1">Capitano virtuale</label>
+                    <select value={simCaptain} onChange={(e) => setSimCaptain(e.target.value)} className="w-full rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                       {simStarters.map((id) => {
                         const p = myRosterPlayers.find((x) => x.id === id);
                         return <option key={id} value={id}>{p ? `${p.firstName} ${p.lastName}` : id}</option>;
@@ -939,8 +939,8 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B2F6B] mb-1">Avversario simulato</label>
-                    <select value={simOppId} onChange={(e) => setSimOppId(e.target.value)} className="w-full rounded-xl border border-sky-200 px-3 py-2 text-xs">
+                    <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1">Avversario simulato</label>
+                    <select value={simOppId} onChange={(e) => setSimOppId(e.target.value)} className="w-full rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs">
                       {teams.filter((t) => t.id !== myTeam.id).map((t) => (
                         <option key={t.id} value={t.id}>{t.name}</option>
                       ))}
@@ -950,28 +950,28 @@ export function StatsView({ league, teams, players, matches, currentUserId }: St
               </div>
 
               {whatIfResult && (
-                <div className="rounded-xl bg-sky-50 border border-sky-200 p-4 space-y-3">
+                <div className="rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] p-4 space-y-3">
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2.5 rounded-lg bg-white border border-sky-200">
-                      <div className="text-[10px] text-[#5574A6]">Attuale</div>
-                      <div className="font-mono font-bold text-base text-[#0B2F6B]">{whatIfResult.currentExpectedFp}</div>
+                    <div className="p-2.5 rounded-lg bg-white border border-[var(--ff-border)]">
+                      <div className="text-[10px] text-[var(--ff-text-muted)]">Attuale</div>
+                      <div className="font-mono font-bold text-base text-[var(--ff-text)]">{whatIfResult.currentExpectedFp}</div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-white border border-sky-200">
-                      <div className="text-[10px] text-[#5574A6]">Simulata</div>
-                      <div className="font-mono font-bold text-base text-[#0284C7]">{whatIfResult.simulatedExpectedFp}</div>
+                    <div className="p-2.5 rounded-lg bg-white border border-[var(--ff-border)]">
+                      <div className="text-[10px] text-[var(--ff-text-muted)]">Simulata</div>
+                      <div className="font-mono font-bold text-base text-[var(--ff-link)]">{whatIfResult.simulatedExpectedFp}</div>
                     </div>
-                    <div className="p-2.5 rounded-lg bg-white border border-sky-200">
-                      <div className="text-[10px] text-[#5574A6]">Differenza</div>
+                    <div className="p-2.5 rounded-lg bg-white border border-[var(--ff-border)]">
+                      <div className="text-[10px] text-[var(--ff-text-muted)]">Differenza</div>
                       <div className={`font-mono font-bold text-base ${whatIfResult.deltaFp >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
                         {whatIfResult.deltaFp >= 0 ? `+${whatIfResult.deltaFp}` : whatIfResult.deltaFp}
                       </div>
                     </div>
                   </div>
-                  <div className="text-xs text-center font-semibold text-[#0B2F6B]">
+                  <div className="text-xs text-center font-semibold text-[var(--ff-text)]">
                     Esito stimato vs media avversario ({oppAvgFp} FP):{' '}
-                    <span className="text-[#0284C7]">{whatIfResult.expectedResult}</span>
+                    <span className="text-[var(--ff-link)]">{whatIfResult.expectedResult}</span>
                   </div>
-                  <div className="divide-y divide-sky-200 text-xs">
+                  <div className="divide-y divide-[var(--ff-border)] text-xs">
                     {whatIfResult.breakdown.map((row) => (
                       <div key={row.playerId} className="py-1.5 flex items-center justify-between">
                         <span>

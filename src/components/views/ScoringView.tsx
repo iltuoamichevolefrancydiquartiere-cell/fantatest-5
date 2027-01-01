@@ -73,7 +73,7 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
 
   if (!league) {
     return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#4A6797] shadow-xs">
+      <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)] shadow-xs">
         Seleziona o crea una lega per configurare il sistema di punteggi.
       </div>
     );
@@ -187,10 +187,10 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">
-            Regolamento e punteggi {customMode && <span className="text-[#0EA5E9] text-base font-mono">· CUSTOM</span>}
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)]">
+            Regolamento e punteggi {customMode && <span className="text-[var(--ff-link)] text-base font-mono">· CUSTOM</span>}
           </h2>
-          <p className="text-sm text-[#4A6797] mt-1">
+          <p className="text-sm text-[var(--ff-text-muted)] mt-1">
             {customMode
               ? 'Configura voto base 6, quota gol progressiva, falli, parate, derby, capitano/vicecapitano, MVP e fonte dati.'
               : 'Personalizza bonus, malus, moltiplicatore capitano e parametri di gara del Calcio a 5.'}
@@ -203,17 +203,17 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
               setRules(customMode ? { ...DEFAULT_CUSTOM_SCORING_RULES } : { ...DEFAULT_SCORING_RULES });
               if (customMode) setCustomSettings({ ...DEFAULT_CUSTOM_SETTINGS });
             }}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-sky-50 border border-sky-200 text-[#0B3B8C] text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white hover:bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-[var(--ff-link)] text-xs font-semibold cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#0EA5E9]" />
+            <RotateCcw className="w-3.5 h-3.5 text-[var(--ff-link)]" />
             Ripristina valori {customMode ? 'custom' : 'standard'}
           </button>
         )}
       </div>
 
       {!isAdmin && (
-        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-[#0B3B8C]">
-          <Lock className="w-4 h-4 text-[#0EA5E9] shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs font-medium text-[var(--ff-link)]">
+          <Lock className="w-4 h-4 text-[var(--ff-link)] shrink-0" />
           <span>
             Modalità sola lettura: tutti possono consultare bonus, malus e calcolatore, ma solo l&apos;amministratore della lega può modificarli.
           </span>
@@ -235,10 +235,10 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
         <form onSubmit={handleSave} className="xl:col-span-8 space-y-6">
           {/* CUSTOM: Toggles & Feature Switches */}
           {customMode && (
-            <div className="bg-white border border-sky-200 rounded-xl p-6 shadow-xs space-y-4">
+            <div className="bg-white border border-[var(--ff-border)] rounded-xl p-6 shadow-xs space-y-4">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#0EA5E9]" />
-                <h3 className="font-display font-bold text-[#0B2F6B] text-base">
+                <ShieldCheck className="w-4 h-4 text-[var(--ff-link)]" />
+                <h3 className="font-display font-bold text-[var(--ff-text)] text-base">
                   Funzionalità modalità CUSTOM
                 </h3>
               </div>
@@ -257,11 +257,11 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                 ] as const).map(([key, label, hint]) => (
                   <label
                     key={key}
-                    className="flex items-start justify-between gap-3 p-3 rounded-lg bg-[#F4F9FF] border border-sky-200 cursor-pointer"
+                    className="flex items-start justify-between gap-3 p-3 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)] cursor-pointer"
                   >
                     <div>
-                      <div className="font-semibold text-[#0B2F6B]">{label}</div>
-                      <div className="text-[11px] text-[#5574A6] mt-0.5">{hint}</div>
+                      <div className="font-semibold text-[var(--ff-text)]">{label}</div>
+                      <div className="text-[11px] text-[var(--ff-text-muted)] mt-0.5">{hint}</div>
                     </div>
                     <input
                       type="checkbox"
@@ -270,7 +270,7 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                       onChange={(e) =>
                         setCustomSettings({ ...customSettings, [key]: e.target.checked })
                       }
-                      className="mt-1 accent-[#0EA5E9] w-4 h-4 shrink-0"
+                      className="mt-1 accent-[#D9F45B] w-4 h-4 shrink-0"
                     />
                   </label>
                 ))}
@@ -280,9 +280,9 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
 
           {/* CUSTOM: Quota Gol Progressiva Preview */}
           {customMode && customSettings.enableProgressiveGoals && (
-            <div className="bg-gradient-to-r from-[#0B3B8C] to-[#0EA5E9] rounded-xl p-5 text-white shadow-xs">
+            <div className="bg-gradient-to-r from-[#302B68] to-[#6554D9] rounded-xl p-5 text-white shadow-xs">
               <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-amber-300 anim-float" />
+                <Sparkles className="w-4 h-4 text-amber-300" />
                 <h3 className="font-display font-bold text-sm">
                   Quota gol progressiva attiva (+6 punti per ogni gol successivo)
                 </h3>
@@ -293,7 +293,7 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                     key={item.goalNumber}
                     className="rounded-lg bg-white/15 border border-white/25 py-2 text-center"
                   >
-                    <div className="text-[10px] font-mono text-sky-100">{item.goalNumber}° gol</div>
+                    <div className="text-[10px] font-mono text-[#AAA5B8]">{item.goalNumber}° gol</div>
                     <div className="font-display font-black text-lg tabular-nums">{item.quota}</div>
                   </div>
                 ))}
@@ -302,14 +302,14 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
           )}
 
           {/* Bonus */}
-          <div className="bg-white border border-sky-200 rounded-xl p-6 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-4">Bonus</h3>
+          <div className="bg-white border border-[var(--ff-border)] rounded-xl p-6 shadow-xs">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-4">Bonus</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {customMode && (
-                <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-sky-50 border border-sky-300">
+                <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[var(--ff-surface-2)] border border-[#6554D9]">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0B2F6B]">Voto base obbligatorio</div>
-                    <div className="text-[11px] text-[#5574A6]">Base di partenza accanto ai bonus/malus</div>
+                    <div className="text-sm font-semibold text-[var(--ff-text)]">Voto base obbligatorio</div>
+                    <div className="text-[11px] text-[var(--ff-text-muted)]">Base di partenza accanto ai bonus/malus</div>
                   </div>
                   <input
                     type="number"
@@ -319,7 +319,7 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                     max={10}
                     value={rules.baseVote ?? 6}
                     onChange={(e) => setRules({ ...rules, baseVote: Number(e.target.value) })}
-                    className="w-20 shrink-0 bg-white border border-sky-300 rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-[#0B3B8C] tabular-nums disabled:opacity-60"
+                    className="w-20 shrink-0 bg-white border border-[#6554D9] rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-[var(--ff-link)] tabular-nums disabled:opacity-60"
                   />
                 </div>
               )}
@@ -329,10 +329,10 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                 if (customMode && key === 'mvpBonus' && !customSettings.enableMvp) return null;
                 if (customMode && key === 'captainMultiplier' && !customSettings.enableCaptain) return null;
                 return (
-                  <div key={key} className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
+                  <div key={key} className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0B2F6B]">{label}</div>
-                      <div className="text-[11px] text-[#5574A6]">{hint}</div>
+                      <div className="text-sm font-semibold text-[var(--ff-text)]">{label}</div>
+                      <div className="text-[11px] text-[var(--ff-text-muted)]">{hint}</div>
                     </div>
                     <input
                       type="number"
@@ -342,17 +342,17 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                       max={key === 'captainMultiplier' ? 3 : 20}
                       value={rules[key] ?? 0}
                       onChange={(e) => setRules({ ...rules, [key]: Number(e.target.value) })}
-                      className="w-20 shrink-0 bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-emerald-700 tabular-nums disabled:opacity-60 focus:outline-none focus:border-[#0EA5E9]"
+                      className="w-20 shrink-0 bg-white border border-[var(--ff-border)] rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-emerald-700 tabular-nums disabled:opacity-60 focus:outline-none focus:border-[#6554D9]"
                     />
                   </div>
                 );
               })}
 
               {customMode && customSettings.enableWinningGoal && (
-                <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
+                <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0B2F6B]">Gol vittoria</div>
-                    <div className="text-[11px] text-[#5574A6]">Bonus rete decisiva per i 3 punti</div>
+                    <div className="text-sm font-semibold text-[var(--ff-text)]">Gol vittoria</div>
+                    <div className="text-[11px] text-[var(--ff-text-muted)]">Bonus rete decisiva per i 3 punti</div>
                   </div>
                   <input
                     type="number"
@@ -362,16 +362,16 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                     max={10}
                     value={rules.winningGoal ?? 1}
                     onChange={(e) => setRules({ ...rules, winningGoal: Number(e.target.value) })}
-                    className="w-20 shrink-0 bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-emerald-700 tabular-nums disabled:opacity-60"
+                    className="w-20 shrink-0 bg-white border border-[var(--ff-border)] rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-emerald-700 tabular-nums disabled:opacity-60"
                   />
                 </div>
               )}
 
               {customMode && customSettings.enableDrawGoal && (
-                <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
+                <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0B2F6B]">Gol pareggio</div>
-                    <div className="text-[11px] text-[#5574A6]">Bonus rete che fissa il pareggio</div>
+                    <div className="text-sm font-semibold text-[var(--ff-text)]">Gol pareggio</div>
+                    <div className="text-[11px] text-[var(--ff-text-muted)]">Bonus rete che fissa il pareggio</div>
                   </div>
                   <input
                     type="number"
@@ -381,7 +381,7 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                     max={10}
                     value={rules.drawGoal ?? 0.5}
                     onChange={(e) => setRules({ ...rules, drawGoal: Number(e.target.value) })}
-                    className="w-20 shrink-0 bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-emerald-700 tabular-nums disabled:opacity-60"
+                    className="w-20 shrink-0 bg-white border border-[var(--ff-border)] rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-emerald-700 tabular-nums disabled:opacity-60"
                   />
                 </div>
               )}
@@ -410,14 +410,14 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
           </div>
 
           {/* Malus */}
-          <div className="bg-white border border-sky-200 rounded-xl p-6 shadow-xs space-y-4">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base">Malus</h3>
+          <div className="bg-white border border-[var(--ff-border)] rounded-xl p-6 shadow-xs space-y-4">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Malus</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {malusFields.map(([key, label, hint]) => (
-                <div key={key} className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
+                <div key={key} className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0B2F6B]">{label}</div>
-                    <div className="text-[11px] text-[#5574A6]">{hint}</div>
+                    <div className="text-sm font-semibold text-[var(--ff-text)]">{label}</div>
+                    <div className="text-[11px] text-[var(--ff-text-muted)]">{hint}</div>
                   </div>
                   <input
                     type="number"
@@ -427,16 +427,16 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                     max={20}
                     value={rules[key] ?? 0}
                     onChange={(e) => setRules({ ...rules, [key]: Number(e.target.value) })}
-                    className="w-20 shrink-0 bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-red-600 tabular-nums disabled:opacity-60 focus:outline-none focus:border-[#0EA5E9]"
+                    className="w-20 shrink-0 bg-white border border-[var(--ff-border)] rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-red-600 tabular-nums disabled:opacity-60 focus:outline-none focus:border-[#6554D9]"
                   />
                 </div>
               ))}
 
               {customMode && (
-                <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[#F4F9FF] border border-sky-200">
+                <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-[#0B2F6B]">Rigore sbagliato</div>
-                    <div className="text-[11px] text-[#5574A6]">Malus per rigore / tiro libero fallito</div>
+                    <div className="text-sm font-semibold text-[var(--ff-text)]">Rigore sbagliato</div>
+                    <div className="text-[11px] text-[var(--ff-text-muted)]">Malus per rigore / tiro libero fallito</div>
                   </div>
                   <input
                     type="number"
@@ -446,7 +446,7 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                     max={0}
                     value={rules.penaltyMissed ?? -3}
                     onChange={(e) => setRules({ ...rules, penaltyMissed: Number(e.target.value) })}
-                    className="w-20 shrink-0 bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-red-600 tabular-nums disabled:opacity-60"
+                    className="w-20 shrink-0 bg-white border border-[var(--ff-border)] rounded-lg px-2.5 py-1.5 text-right font-mono font-bold text-red-600 tabular-nums disabled:opacity-60"
                   />
                 </div>
               )}
@@ -455,8 +455,8 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                 <>
                   <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-rose-50/70 border border-rose-200">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0B2F6B]">Fallo normale</div>
-                      <div className="text-[11px] text-[#5574A6]">Consigliato tra -0,15 e -0,25</div>
+                      <div className="text-sm font-semibold text-[var(--ff-text)]">Fallo normale</div>
+                      <div className="text-[11px] text-[var(--ff-text-muted)]">Consigliato tra -0,15 e -0,25</div>
                     </div>
                     <input
                       type="number"
@@ -471,8 +471,8 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                   </div>
                   <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-rose-50/70 border border-rose-200">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0B2F6B]">Fallo senza cartellino</div>
-                      <div className="text-[11px] text-[#5574A6]">Malus leggero separato</div>
+                      <div className="text-sm font-semibold text-[var(--ff-text)]">Fallo senza cartellino</div>
+                      <div className="text-[11px] text-[var(--ff-text-muted)]">Malus leggero separato</div>
                     </div>
                     <input
                       type="number"
@@ -487,8 +487,8 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                   </div>
                   <div className="flex items-center justify-between gap-4 p-3 rounded-lg bg-rose-50/70 border border-rose-200 sm:col-span-2">
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#0B2F6B]">Fallo che provoca tiro libero</div>
-                      <div className="text-[11px] text-[#5574A6]">Sanzione separata per 6° fallo o tiro libero diretto</div>
+                      <div className="text-sm font-semibold text-[var(--ff-text)]">Fallo che provoca tiro libero</div>
+                      <div className="text-[11px] text-[var(--ff-text-muted)]">Sanzione separata per 6° fallo o tiro libero diretto</div>
                     </div>
                     <input
                       type="number"
@@ -508,12 +508,12 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
 
           {/* CUSTOM: Data Source Selector */}
           {customMode && (
-            <div className="bg-white border border-sky-200 rounded-xl p-6 shadow-xs space-y-3">
+            <div className="bg-white border border-[var(--ff-border)] rounded-xl p-6 shadow-xs space-y-3">
               <div className="flex items-center gap-2">
-                <Database className="w-4 h-4 text-[#0EA5E9]" />
-                <h3 className="font-display font-bold text-[#0B2F6B] text-base">Fonte voti e dati live</h3>
+                <Database className="w-4 h-4 text-[var(--ff-link)]" />
+                <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Fonte voti e dati live</h3>
               </div>
-              <p className="text-xs text-[#5574A6]">
+              <p className="text-xs text-[var(--ff-text-muted)]">
                 Al momento non esiste un feed API pubblico gratuito certificato per i voti live della Serie A Calcio a 5:
                 i punteggi non vengono mai inventati o simulati.
               </p>
@@ -528,12 +528,12 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                       onClick={() => setDataSource(key)}
                       className={`p-3 rounded-xl border text-left transition-all cursor-pointer disabled:opacity-70 ${
                         active
-                          ? 'bg-sky-50 border-[#0EA5E9] ring-2 ring-[#0EA5E9]/30'
-                          : 'bg-[#F4F9FF] border-sky-200 hover:border-sky-400'
+                          ? 'bg-[var(--ff-surface-2)] border-[#6554D9] ring-2 ring-[#6554D9]/30'
+                          : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)] hover:border-[#6554D9]'
                       }`}
                     >
-                      <div className="text-xs font-bold text-[#0B2F6B]">{DATA_SOURCE_LABELS[key].label}</div>
-                      <div className="text-[11px] text-[#5574A6] mt-1 leading-snug">
+                      <div className="text-xs font-bold text-[var(--ff-text)]">{DATA_SOURCE_LABELS[key].label}</div>
+                      <div className="text-[11px] text-[var(--ff-text-muted)] mt-1 leading-snug">
                         {DATA_SOURCE_LABELS[key].description}
                       </div>
                     </button>
@@ -544,11 +544,11 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
           )}
 
           {/* Match Format */}
-          <div className="bg-white border border-sky-200 rounded-xl p-6 shadow-xs">
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-4">Formato gara Calcio a 5</h3>
+          <div className="bg-white border border-[var(--ff-border)] rounded-xl p-6 shadow-xs">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-4">Formato gara Calcio a 5</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-[#5574A6] mb-1.5">Durata partita (min)</label>
+                <label className="block text-xs font-semibold text-[var(--ff-text-muted)] mb-1.5">Durata partita (min)</label>
                 <input
                   type="number"
                   min={10}
@@ -556,11 +556,11 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                   disabled={!isAdmin}
                   value={halfDuration}
                   onChange={(e) => setHalfDuration(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                  className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#5574A6] mb-1.5">Numero massimo riserve in panchina</label>
+                <label className="block text-xs font-semibold text-[var(--ff-text-muted)] mb-1.5">Numero massimo riserve in panchina</label>
                 <input
                   type="number"
                   min={1}
@@ -568,7 +568,7 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                   disabled={!isAdmin}
                   value={benchSize}
                   onChange={(e) => setBenchSize(Number(e.target.value))}
-                  className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+                  className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
                 />
               </div>
             </div>
@@ -578,14 +578,14 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
                 >
                   <Save className="w-4 h-4" />
                   {saving ? 'Salvataggio...' : 'Salva regolamento'}
                 </button>
               </div>
             ) : (
-              <p className="mt-4 text-xs text-[#5574A6]">
+              <p className="mt-4 text-xs text-[var(--ff-text-muted)]">
                 Solo il creatore della lega può modificare il regolamento e la fonte dati.
               </p>
             )}
@@ -593,16 +593,16 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
         </form>
 
         {/* Quick Simulator */}
-        <aside className="xl:col-span-4 bg-white border border-sky-200 rounded-xl p-6 space-y-4 sticky top-24 shadow-xs">
+        <aside className="xl:col-span-4 bg-white border border-[var(--ff-border)] rounded-xl p-6 space-y-4 sticky top-24 shadow-xs">
           <div>
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base">Calcolatore rapido</h3>
-            <p className="text-xs text-[#5574A6] mt-0.5">
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Calcolatore rapido</h3>
+            <p className="text-xs text-[var(--ff-text-muted)] mt-0.5">
               Prova come il tuo regolamento valuta una prestazione Futsal.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-gradient-to-r from-[#0B3B8C] to-[#0EA5E9] text-center">
-            <div className="text-xs text-sky-100">
+          <div className="p-4 rounded-xl bg-gradient-to-r from-[#302B68] to-[#6554D9] text-center">
+            <div className="text-xs text-[#AAA5B8]">
               {customMode ? `Base ${simulatedCustom.baseVote} + Bonus/Malus ${simulatedCustom.bonusTotal >= 0 ? `+${simulatedCustom.bonusTotal}` : simulatedCustom.bonusTotal}` : 'Totale stimato'}
             </div>
             <div className="font-display font-extrabold text-4xl text-white mt-1 tabular-nums">
@@ -616,11 +616,11 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
 
           <div className="space-y-2.5 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[#2D4A7C]">Ruolo</span>
+              <span className="text-[var(--ff-text-muted)]">Ruolo</span>
               <select
                 value={sim.role}
                 onChange={(e) => setSim({ ...sim, role: e.target.value as FutsalRole })}
-                className="bg-[#F4F9FF] border border-sky-200 rounded px-2 py-1 text-[#0B2A5B]"
+                className="bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-2 py-1 text-[var(--ff-text)]"
               >
                 {Object.values(FutsalRole).map((r) => (
                   <option key={r} value={r}>{r}</option>
@@ -644,33 +644,33 @@ export function ScoringView({ league, isAdmin }: ScoringViewProps) {
                 : []),
             ] as const).map(([field, label]) => (
               <div key={field} className="flex items-center justify-between">
-                <span className="text-[#2D4A7C]">{label}</span>
+                <span className="text-[var(--ff-text-muted)]">{label}</span>
                 <input
                   type="number"
                   min={0}
                   max={30}
                   value={sim[field]}
                   onChange={(e) => setSim({ ...sim, [field]: Number(e.target.value) })}
-                  className="w-16 bg-[#F4F9FF] border border-sky-200 rounded px-2 py-1 text-right font-mono text-[#0B2A5B] tabular-nums"
+                  className="w-16 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-2 py-1 text-right font-mono text-[var(--ff-text)] tabular-nums"
                 />
               </div>
             ))}
             <label className="flex items-center justify-between pt-1 cursor-pointer">
-              <span className="text-[#2D4A7C]">Clean sheet (solo POR)</span>
-              <input type="checkbox" checked={sim.cleanSheet} onChange={(e) => setSim({ ...sim, cleanSheet: e.target.checked })} className="accent-[#0EA5E9]" />
+              <span className="text-[var(--ff-text-muted)]">Clean sheet (solo POR)</span>
+              <input type="checkbox" checked={sim.cleanSheet} onChange={(e) => setSim({ ...sim, cleanSheet: e.target.checked })} className="accent-[#D9F45B]" />
             </label>
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-[#2D4A7C]">MVP partita</span>
-              <input type="checkbox" checked={sim.isMvp} onChange={(e) => setSim({ ...sim, isMvp: e.target.checked })} className="accent-[#0EA5E9]" />
+              <span className="text-[var(--ff-text-muted)]">MVP partita</span>
+              <input type="checkbox" checked={sim.isMvp} onChange={(e) => setSim({ ...sim, isMvp: e.target.checked })} className="accent-[#D9F45B]" />
             </label>
             <label className="flex items-center justify-between cursor-pointer">
-              <span className="text-[#2D4A7C]">Capitano ({rules.captainMultiplier}x)</span>
-              <input type="checkbox" checked={sim.isCaptain} onChange={(e) => setSim({ ...sim, isCaptain: e.target.checked })} className="accent-[#0EA5E9]" />
+              <span className="text-[var(--ff-text-muted)]">Capitano ({rules.captainMultiplier}x)</span>
+              <input type="checkbox" checked={sim.isCaptain} onChange={(e) => setSim({ ...sim, isCaptain: e.target.checked })} className="accent-[#D9F45B]" />
             </label>
             {customMode && (
               <label className="flex items-center justify-between cursor-pointer">
-                <span className="text-[#2D4A7C]">Derby in casa (+{rules.derbyHomeBonus ?? 0.5})</span>
-                <input type="checkbox" checked={sim.isDerby} onChange={(e) => setSim({ ...sim, isDerby: e.target.checked })} className="accent-[#0EA5E9]" />
+                <span className="text-[var(--ff-text-muted)]">Derby in casa (+{rules.derbyHomeBonus ?? 0.5})</span>
+                <input type="checkbox" checked={sim.isDerby} onChange={(e) => setSim({ ...sim, isDerby: e.target.checked })} className="accent-[#D9F45B]" />
               </label>
             )}
           </div>

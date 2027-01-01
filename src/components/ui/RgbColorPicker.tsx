@@ -26,7 +26,7 @@ function rgbToHex(r: number, g: number, b: number): string {
 }
 
 export function RgbColorPicker({ label, value, onChange }: RgbColorPickerProps) {
-  const safeHex = isValidHex(value) ? value.toUpperCase() : '#0EA5E9';
+  const safeHex = isValidHex(value) ? value.toUpperCase() : '#6554D9';
   const [hexDraft, setHexDraft] = useState(safeHex);
   const [r, g, b] = hexToRgb(safeHex);
 
@@ -53,16 +53,16 @@ export function RgbColorPicker({ label, value, onChange }: RgbColorPickerProps) 
   };
 
   return (
-    <div className="p-3.5 rounded-xl bg-[#F4F9FF] border border-sky-200 space-y-3">
+    <div className="p-3.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#0B2F6B]">{label}</span>
+        <span className="text-xs font-semibold text-[var(--ff-text)]">{label}</span>
         <div className="flex items-center gap-2">
           <input
             type="color"
             value={safeHex}
             onChange={(e) => onChange(e.target.value.toUpperCase())}
             aria-label={`Selettore colore completo per ${label}`}
-            className="w-8 h-8 rounded-md cursor-pointer bg-white border border-sky-300 p-0.5"
+            className="w-8 h-8 rounded-md cursor-pointer bg-white border border-[#6554D9] p-0.5"
           />
           <input
             type="text"
@@ -70,9 +70,9 @@ export function RgbColorPicker({ label, value, onChange }: RgbColorPickerProps) 
             value={hexDraft}
             onChange={(e) => handleHexChange(e.target.value)}
             onBlur={() => setHexDraft(safeHex)}
-            placeholder="#0EA5E9"
+            placeholder="#6554D9"
             aria-label={`Codice esadecimale per ${label}`}
-            className="w-[82px] bg-white border border-sky-200 rounded-md px-2 py-1 text-xs font-mono text-[#0B2A5B] uppercase focus:outline-none focus:border-[#0EA5E9]"
+            className="w-[82px] bg-white border border-[var(--ff-border)] rounded-md px-2 py-1 text-xs font-mono text-[var(--ff-text)] uppercase focus:outline-none focus:border-[#6554D9]"
           />
         </div>
       </div>
@@ -85,7 +85,7 @@ export function RgbColorPicker({ label, value, onChange }: RgbColorPickerProps) 
           { ch: 'b' as const, label: 'B', val: b, accent: 'accent-sky-500' },
         ]).map(({ ch, label: chLabel, val, accent }) => (
           <div key={ch} className="flex items-center gap-2.5">
-            <span className="w-3 font-mono text-[11px] font-semibold text-[#5574A6]">{chLabel}</span>
+            <span className="w-3 font-mono text-[11px] font-semibold text-[var(--ff-text-muted)]">{chLabel}</span>
             <input
               type="range"
               min={0}
@@ -102,21 +102,21 @@ export function RgbColorPicker({ label, value, onChange }: RgbColorPickerProps) 
               value={val}
               onChange={(e) => handleChannel(ch, Number(e.target.value))}
               aria-label={`${label} valore numerico ${chLabel}`}
-              className="w-12 bg-white border border-sky-200 rounded px-1.5 py-0.5 text-right font-mono text-[11px] text-[#0B2A5B] tabular-nums focus:outline-none focus:border-[#0EA5E9]"
+              className="w-12 bg-white border border-[var(--ff-border)] rounded px-1.5 py-0.5 text-right font-mono text-[11px] text-[var(--ff-text)] tabular-nums focus:outline-none focus:border-[#6554D9]"
             />
           </div>
         ))}
       </div>
 
       {/* Quick preset swatches */}
-      <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-sky-100">
+      <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-[var(--ff-border)]">
         {COLOR_SWATCHES.map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => onChange(c.toUpperCase())}
             className={`w-5 h-5 rounded border cursor-pointer transition-transform ${
-              safeHex === c.toUpperCase() ? 'border-[#0B3B8C] ring-2 ring-sky-400 scale-110' : 'border-sky-200'
+              safeHex === c.toUpperCase() ? 'border-[#6554D9] ring-2 ring-sky-400 scale-110' : 'border-[var(--ff-border)]'
             }`}
             style={{ backgroundColor: c }}
             aria-label={c}

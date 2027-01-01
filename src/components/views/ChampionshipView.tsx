@@ -124,7 +124,7 @@ export function ChampionshipView({
 
   if (!league) {
     return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#4A6797] shadow-xs">
+      <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)] shadow-xs">
         Seleziona o crea una lega per gestire calendario, risultati e classifiche.
       </div>
     );
@@ -304,8 +304,8 @@ export function ChampionshipView({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">Campionato e statistiche</h2>
-          <p className="text-sm text-[#4A6797] mt-1">
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)]">Campionato e statistiche</h2>
+          <p className="text-sm text-[var(--ff-text-muted)] mt-1">
             Calendario automatico andata/ritorno, risultati manuali, sostituzioni e classifiche Futsal.
           </p>
         </div>
@@ -314,7 +314,7 @@ export function ChampionshipView({
             type="button"
             disabled={generating || teams.length < 2}
             onClick={handleGenerate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
           >
             <Calendar className="w-4 h-4" />
             {generating ? 'Generazione...' : 'Genera calendario'}
@@ -333,7 +333,7 @@ export function ChampionshipView({
         </div>
       )}
 
-      <div className="flex items-center gap-1 p-1 bg-white border border-sky-200 rounded-lg overflow-x-auto shadow-xs">
+      <div className="flex items-center gap-1 p-1 bg-white border border-[var(--ff-border)] rounded-lg overflow-x-auto shadow-xs">
         {([
           ['calendar', 'Calendario'],
           ['standings', 'Classifica'],
@@ -347,7 +347,7 @@ export function ChampionshipView({
             type="button"
             onClick={() => setTab(id)}
             className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-              tab === id ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+              tab === id ? 'bg-[#6554D9] text-white' : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
             }`}
           >
             {label}
@@ -364,8 +364,8 @@ export function ChampionshipView({
                 onClick={() => setMatchdayFilter('ALL')}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${
                   matchdayFilter === 'ALL'
-                    ? 'bg-[#0EA5E9] text-white'
-                    : 'bg-white border border-sky-200 text-[#0B3B8C] hover:bg-sky-50'
+                    ? 'bg-[#6554D9] text-white'
+                    : 'bg-white border border-[var(--ff-border)] text-[var(--ff-link)] hover:bg-[var(--ff-surface-2)]'
                 }`}
               >
                 Tutte
@@ -377,8 +377,8 @@ export function ChampionshipView({
                   onClick={() => setMatchdayFilter(d)}
                   className={`px-3 py-1.5 rounded-md text-xs font-mono font-semibold cursor-pointer ${
                     matchdayFilter === d
-                      ? 'bg-[#0EA5E9] text-white'
-                      : 'bg-white border border-sky-200 text-[#0B3B8C] hover:bg-sky-50'
+                      ? 'bg-[#6554D9] text-white'
+                      : 'bg-white border border-[var(--ff-border)] text-[var(--ff-link)] hover:bg-[var(--ff-surface-2)]'
                   }`}
                 >
                   G{d}
@@ -388,38 +388,38 @@ export function ChampionshipView({
           )}
 
           {visibleMatches.length === 0 ? (
-            <div className="p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs">
-              <p className="text-sm text-[#4A6797] mb-4">
+            <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center shadow-xs">
+              <p className="text-sm text-[var(--ff-text-muted)] mb-4">
                 {teams.length < 2
                   ? 'Crea almeno 2 squadre per poter generare automaticamente il calendario.'
                   : 'Nessuna partita ancora in calendario. Clicca "Genera calendario" per creare le giornate di andata e ritorno.'}
               </p>
             </div>
           ) : (
-            <div className="bg-white border border-sky-200 rounded-xl overflow-hidden divide-y divide-sky-100 shadow-xs">
+            <div className="bg-white border border-[var(--ff-border)] rounded-xl overflow-hidden divide-y divide-[var(--ff-border)] shadow-xs">
               {visibleMatches.map((m) => (
                 <div
                   key={m.id}
-                  className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F7FBFF] transition-colors"
+                  className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--ff-surface-2)] transition-colors"
                 >
-                  <div className="text-xs text-[#5574A6] font-mono shrink-0 sm:w-32">
+                  <div className="text-xs text-[var(--ff-text-muted)] font-mono shrink-0 sm:w-32">
                     G{m.matchday} · {m.leg === 'andata' ? 'Andata' : 'Ritorno'}
                   </div>
 
                   <div className="flex items-center justify-center gap-4 flex-1 min-w-0">
-                    <span className="font-semibold text-sm text-[#0B2F6B] truncate flex-1 text-right">
+                    <span className="font-semibold text-sm text-[var(--ff-text)] truncate flex-1 text-right">
                       {m.homeTeamName}
                     </span>
                     <span
                       className={`font-mono font-bold text-sm px-3 py-1 rounded tabular-nums shrink-0 min-w-[70px] text-center ${
                         m.status === 'played'
-                          ? 'bg-[#0B3B8C] text-white'
-                          : 'bg-sky-50 border border-sky-200 text-[#0EA5E9]'
+                          ? 'bg-[#302B68] text-white'
+                          : 'bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-[var(--ff-link)]'
                       }`}
                     >
                       {m.status === 'played' ? `${m.homeGoals} - ${m.awayGoals}` : 'vs'}
                     </span>
-                    <span className="font-semibold text-sm text-[#0B2F6B] truncate flex-1 text-left">
+                    <span className="font-semibold text-sm text-[var(--ff-text)] truncate flex-1 text-left">
                       {m.awayTeamName}
                     </span>
                   </div>
@@ -432,7 +432,7 @@ export function ChampionshipView({
                       </span>
                     )}
                     {m.mvpPlayerName && (
-                      <span className="hidden lg:inline-flex items-center gap-1 text-[11px] font-medium text-[#0EA5E9] truncate max-w-[110px]">
+                      <span className="hidden lg:inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ff-link)] truncate max-w-[110px]">
                         <Award className="w-3 h-3 shrink-0" />
                         {m.mvpPlayerName.split(' ').pop()}
                       </span>
@@ -444,8 +444,8 @@ export function ChampionshipView({
                         title={m.isDerby ? 'Rimuovi Derby' : 'Imposta come Derby (+0.5 casa)'}
                         className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                           m.isDerby
-                            ? 'bg-amber-400 border-amber-500 text-[#0B2A5B]'
-                            : 'bg-white border-sky-200 text-[#5574A6] hover:border-amber-400 hover:text-amber-700'
+                            ? 'bg-amber-400 border-amber-500 text-[var(--ff-text)]'
+                            : 'bg-white border-[var(--ff-border)] text-[var(--ff-text-muted)] hover:border-amber-400 hover:text-amber-700'
                         }`}
                       >
                         <Flame className="w-3.5 h-3.5" />
@@ -455,7 +455,7 @@ export function ChampionshipView({
                       <button
                         type="button"
                         onClick={() => onOpenMatchDetail(m)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B3B8C] hover:bg-[#1256C9] text-white text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#302B68] hover:bg-[#6554D9] text-white text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <Radio className="w-3.5 h-3.5" />
                         Live
@@ -465,7 +465,7 @@ export function ChampionshipView({
                       <button
                         type="button"
                         onClick={() => openMatchSheet(m)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F0F7FF] hover:bg-[#1256C9] border border-sky-200 hover:border-[#1256C9] text-[#0B3B8C] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--ff-surface-2)] hover:bg-[#6554D9] border border-[var(--ff-border)] hover:border-[#6554D9] text-[var(--ff-link)] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <ClipboardEdit className="w-3.5 h-3.5" />
                         {m.status === 'played' ? 'Modifica' : 'Referto'}
@@ -480,11 +480,11 @@ export function ChampionshipView({
       )}
 
       {tab === 'standings' && (
-        <div className="bg-[#0C1A33] border border-sky-400/18 rounded-2xl overflow-hidden">
+        <div className="bg-[#252344] border border-[#6554D9]/18 rounded-2xl overflow-hidden">
           {/* Mobile Vertical Standings List (md:hidden) — Zero horizontal scroll */}
           <div className="md:hidden divide-y divide-sky-400/10">
             {standings.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#8EA7C8]">
+              <div className="p-8 text-center text-xs text-[var(--ff-text-muted)]">
                 Nessuna squadra in classifica.
               </div>
             ) : (
@@ -493,10 +493,10 @@ export function ChampionshipView({
                   idx === 0
                     ? 'bg-amber-400/20 text-amber-300 border-amber-400/40'
                     : idx === 1
-                    ? 'bg-sky-400/16 text-sky-200 border-sky-400/35'
+                    ? 'bg-sky-400/16 text-[#9388F0] border-[#6554D9]/35'
                     : idx === 2
                     ? 'bg-orange-400/16 text-orange-300 border-orange-400/35'
-                    : 'bg-white/[0.05] text-[#8EA7C8] border-white/10';
+                    : 'bg-white/[0.05] text-[var(--ff-text-muted)] border-white/10';
                 return (
                   <div
                     key={row.team.id}
@@ -520,7 +520,7 @@ export function ChampionshipView({
                       <div className="font-display font-bold text-[13px] text-white truncate">
                         {row.team.name}
                       </div>
-                      <div className="mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[10px] font-mono text-[#8EA7C8] tabular-nums">
+                      <div className="mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[10px] font-mono text-[var(--ff-text-muted)] tabular-nums">
                         <span>{row.played} PG</span>
                         <span>
                           <span className="text-emerald-400">{row.wins}V</span>{' '}
@@ -528,14 +528,14 @@ export function ChampionshipView({
                           <span className="text-red-400">{row.losses}P</span>
                         </span>
                         <span>DR {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}</span>
-                        <span className="text-sky-300">FP {row.fantasyPoints}</span>
+                        <span className="text-[#9388F0]">FP {row.fantasyPoints}</span>
                       </div>
                     </div>
                     <div className="shrink-0 text-right">
-                      <div className="min-w-[44px] px-2 py-1.5 rounded-xl bg-[#081327] border border-sky-400/22 font-mono font-extrabold text-[15px] text-[#38BDF8] tabular-nums leading-none text-center">
+                      <div className="min-w-[44px] px-2 py-1.5 rounded-xl bg-[#081327] border border-[#6554D9]/22 font-mono font-extrabold text-[15px] text-[var(--ff-link)] tabular-nums leading-none text-center">
                         {row.points}
                       </div>
-                      <div className="text-[9px] text-[#7B95B8] uppercase tracking-wider mt-0.5 text-center">
+                      <div className="text-[10px] text-[#7B95B8] uppercase tracking-wider mt-0.5 text-center">
                         pt
                       </div>
                     </div>
@@ -549,7 +549,7 @@ export function ChampionshipView({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-[#F4F9FF] text-[11px] font-semibold text-[#5574A6] border-b border-sky-100">
+                <tr className="bg-[var(--ff-surface-2)] text-[11px] font-semibold text-[var(--ff-text-muted)] border-b border-[var(--ff-border)]">
                   <th className="py-3 pl-5 pr-2 text-left">#</th>
                   <th className="py-3 px-2 text-left">Squadra</th>
                   <th className="py-3 px-2 text-right">PG</th>
@@ -560,13 +560,13 @@ export function ChampionshipView({
                   <th className="py-3 px-2 text-right">GS</th>
                   <th className="py-3 px-2 text-right">DR</th>
                   <th className="py-3 px-2 text-right">FP</th>
-                  <th className="py-3 pl-2 pr-5 text-right text-[#0B3B8C]">PT</th>
+                  <th className="py-3 pl-2 pr-5 text-right text-[var(--ff-link)]">PT</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sky-100">
+              <tbody className="divide-y divide-[var(--ff-border)]">
                 {standings.map((row, idx) => (
-                  <tr key={row.team.id} className="hover:bg-[#F7FBFF]">
-                    <td className="py-3 pl-5 pr-2 font-mono text-xs text-[#5574A6] tabular-nums">{idx + 1}</td>
+                  <tr key={row.team.id} className="hover:bg-[var(--ff-surface-2)]">
+                    <td className="py-3 pl-5 pr-2 font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">{idx + 1}</td>
                     <td className="py-3 px-2">
                       <div className="flex items-center gap-2.5">
                         <TeamCrest
@@ -576,22 +576,22 @@ export function ChampionshipView({
                           label={row.team.shortName}
                           size="xs"
                         />
-                        <span className="font-semibold text-[#0B2F6B]">{row.team.name}</span>
+                        <span className="font-semibold text-[var(--ff-text)]">{row.team.name}</span>
                       </div>
                     </td>
-                    <td className="py-3 px-2 text-right font-mono text-xs text-[#2D4A7C] tabular-nums">{row.played}</td>
+                    <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">{row.played}</td>
                     <td className="py-3 px-2 text-right font-mono text-xs text-emerald-700 tabular-nums">{row.wins}</td>
-                    <td className="py-3 px-2 text-right font-mono text-xs text-[#5574A6] tabular-nums">{row.draws}</td>
+                    <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">{row.draws}</td>
                     <td className="py-3 px-2 text-right font-mono text-xs text-red-600 tabular-nums">{row.losses}</td>
-                    <td className="py-3 px-2 text-right font-mono text-xs text-[#2D4A7C] tabular-nums">{row.goalsFor}</td>
-                    <td className="py-3 px-2 text-right font-mono text-xs text-[#5574A6] tabular-nums">{row.goalsAgainst}</td>
-                    <td className="py-3 px-2 text-right font-mono text-xs text-[#2D4A7C] tabular-nums">
+                    <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">{row.goalsFor}</td>
+                    <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">{row.goalsAgainst}</td>
+                    <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">
                       {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
                     </td>
-                    <td className="py-3 px-2 text-right font-mono text-xs text-[#0EA5E9] tabular-nums">
+                    <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-link)] tabular-nums">
                       {row.fantasyPoints}
                     </td>
-                    <td className="py-3 pl-2 pr-5 text-right font-mono font-extrabold text-[#0B3B8C] tabular-nums">
+                    <td className="py-3 pl-2 pr-5 text-right font-mono font-extrabold text-[var(--ff-link)] tabular-nums">
                       {row.points}
                     </td>
                   </tr>
@@ -603,7 +603,7 @@ export function ChampionshipView({
       )}
 
       {(tab === 'scorers' || tab === 'assists' || tab === 'goalkeepers' || tab === 'mvp') && (
-        <div className="bg-[#0C1A33] border border-sky-400/18 rounded-2xl overflow-hidden">
+        <div className="bg-[#252344] border border-[#6554D9]/18 rounded-2xl overflow-hidden">
           {/* Mobile Vertical Player Ranking Cards (md:hidden) */}
           <div className="md:hidden divide-y divide-sky-400/10">
             {(tab === 'scorers'
@@ -640,7 +640,7 @@ export function ChampionshipView({
                   : `${p.stats.matches} PG · ${p.stats.fantasyPoints} FP`;
               return (
                 <div key={p.id} className="px-3.5 py-3 flex items-center gap-3">
-                  <span className="w-6 text-center font-mono text-xs font-bold text-[#8EA7C8] tabular-nums shrink-0">
+                  <span className="w-6 text-center font-mono text-xs font-bold text-[var(--ff-text-muted)] tabular-nums shrink-0">
                     {idx + 1}
                   </span>
                   <PlayerAvatar
@@ -656,9 +656,9 @@ export function ChampionshipView({
                     <div className="text-[13px] font-bold text-white truncate">
                       {p.firstName} {p.lastName}
                     </div>
-                    <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-[#8EA7C8]">
+                    <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-[var(--ff-text-muted)]">
                       <span
-                        className="px-1.5 py-0.5 rounded text-[9px] font-bold text-white leading-none"
+                        className="px-1.5 py-0.5 rounded text-[10px] font-bold text-white leading-none"
                         style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
                       >
                         {p.role}
@@ -666,11 +666,11 @@ export function ChampionshipView({
                       <span className="truncate">{metaText}</span>
                     </div>
                   </div>
-                  <div className="shrink-0 text-center min-w-[44px] px-2 py-1 rounded-xl bg-[#081327] border border-sky-400/20">
-                    <div className="font-mono font-extrabold text-sm text-[#38BDF8] tabular-nums leading-none">
+                  <div className="shrink-0 text-center min-w-[44px] px-2 py-1 rounded-xl bg-[#081327] border border-[#6554D9]/20">
+                    <div className="font-mono font-extrabold text-sm text-[var(--ff-link)] tabular-nums leading-none">
                       {primaryVal}
                     </div>
-                    <div className="text-[9px] text-[#7B95B8] uppercase mt-0.5 leading-none">
+                    <div className="text-[10px] text-[#7B95B8] uppercase mt-0.5 leading-none">
                       {primaryLabel}
                     </div>
                   </div>
@@ -683,7 +683,7 @@ export function ChampionshipView({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-[#F4F9FF] text-[11px] font-semibold text-[#5574A6] border-b border-sky-100">
+                <tr className="bg-[var(--ff-surface-2)] text-[11px] font-semibold text-[var(--ff-text-muted)] border-b border-[var(--ff-border)]">
                   <th className="py-3 pl-5 pr-2 text-left">#</th>
                   <th className="py-3 px-2 text-left">Calciatore</th>
                   <th className="py-3 px-2 text-left">Ruolo</th>
@@ -716,7 +716,7 @@ export function ChampionshipView({
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sky-100">
+              <tbody className="divide-y divide-[var(--ff-border)]">
                 {(tab === 'scorers'
                   ? scorerRanking
                   : tab === 'assists'
@@ -725,8 +725,8 @@ export function ChampionshipView({
                   ? gkRanking
                   : mvpRanking
                 ).map((p, idx) => (
-                  <tr key={p.id} className="hover:bg-[#F7FBFF]">
-                    <td className="py-3 pl-5 pr-2 font-mono text-xs text-[#5574A6] tabular-nums">{idx + 1}</td>
+                  <tr key={p.id} className="hover:bg-[var(--ff-surface-2)]">
+                    <td className="py-3 pl-5 pr-2 font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">{idx + 1}</td>
                     <td className="py-3 px-2">
                       <div className="flex items-center gap-2.5">
                         <PlayerAvatar
@@ -738,7 +738,7 @@ export function ChampionshipView({
                           accentColor={p.avatarAccent}
                           size="xs"
                         />
-                        <span className="font-semibold text-[#0B2F6B]">
+                        <span className="font-semibold text-[var(--ff-text)]">
                           {p.firstName} {p.lastName}
                         </span>
                       </div>
@@ -746,33 +746,33 @@ export function ChampionshipView({
                     <td className="py-3 px-2 font-mono text-xs font-semibold" style={{ color: FUTSAL_ROLE_COLORS[p.role] }}>
                       {p.role}
                     </td>
-                    <td className="py-3 px-2 text-right font-mono text-xs text-[#2D4A7C] tabular-nums">
+                    <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">
                       {p.stats.matches}
                     </td>
                     {tab === 'scorers' && (
                       <>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-[#5574A6] tabular-nums">{p.stats.assists}</td>
-                        <td className="py-3 pl-2 pr-5 text-right font-mono font-bold text-[#0B3B8C] tabular-nums">{p.stats.goals}</td>
+                        <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">{p.stats.assists}</td>
+                        <td className="py-3 pl-2 pr-5 text-right font-mono font-bold text-[var(--ff-link)] tabular-nums">{p.stats.goals}</td>
                       </>
                     )}
                     {tab === 'assists' && (
                       <>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-[#5574A6] tabular-nums">{p.stats.goals}</td>
-                        <td className="py-3 pl-2 pr-5 text-right font-mono font-bold text-[#0EA5E9] tabular-nums">{p.stats.assists}</td>
+                        <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-text-muted)] tabular-nums">{p.stats.goals}</td>
+                        <td className="py-3 pl-2 pr-5 text-right font-mono font-bold text-[var(--ff-link)] tabular-nums">{p.stats.assists}</td>
                       </>
                     )}
                     {tab === 'goalkeepers' && (
                       <>
                         <td className="py-3 px-2 text-right font-mono text-xs text-emerald-700 tabular-nums">{p.stats.cleanSheets}</td>
                         <td className="py-3 px-2 text-right font-mono text-xs text-red-600 tabular-nums">{p.stats.goalsConceded}</td>
-                        <td className="py-3 px-2 text-right font-mono text-xs text-[#0EA5E9] tabular-nums">{p.stats.penaltiesSaved}</td>
+                        <td className="py-3 px-2 text-right font-mono text-xs text-[var(--ff-link)] tabular-nums">{p.stats.penaltiesSaved}</td>
                         <td className="py-3 pl-2 pr-5 text-right font-mono font-bold text-amber-700 tabular-nums">{p.stats.saves}</td>
                       </>
                     )}
                     {tab === 'mvp' && (
                       <>
                         <td className="py-3 px-2 text-right font-mono text-xs text-emerald-700 tabular-nums">{p.stats.fantasyPoints}</td>
-                        <td className="py-3 pl-2 pr-5 text-right font-mono font-bold text-[#0B3B8C] tabular-nums">{p.stats.mvps}</td>
+                        <td className="py-3 pl-2 pr-5 text-right font-mono font-bold text-[var(--ff-link)] tabular-nums">{p.stats.mvps}</td>
                       </>
                     )}
                   </tr>
@@ -792,49 +792,49 @@ export function ChampionshipView({
         size="xl"
       >
         {loadingSheet ? (
-          <div className="p-8 text-center text-sm text-[#5574A6]">Caricamento referto...</div>
+          <div className="p-8 text-center text-sm text-[var(--ff-text-muted)]">Caricamento referto...</div>
         ) : editingMatch ? (
           <form onSubmit={handleSaveSheet} className="space-y-6">
-            <div className="grid sm:grid-cols-4 gap-4 p-4 rounded-xl bg-[#F4F9FF] border border-sky-200">
+            <div className="grid sm:grid-cols-4 gap-4 p-4 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
               <div>
-                <label className="block text-xs font-semibold text-[#5574A6] mb-1">Gol {editingMatch.homeTeamName}</label>
+                <label className="block text-xs font-semibold text-[var(--ff-text-muted)] mb-1">Gol {editingMatch.homeTeamName}</label>
                 <input
                   type="number"
                   min={0}
                   max={100}
                   value={homeGoals}
                   onChange={(e) => setHomeGoals(Number(e.target.value))}
-                  className="w-full bg-white border border-sky-200 rounded-lg px-3 py-2 font-mono font-bold text-lg text-[#0B3B8C] tabular-nums"
+                  className="w-full bg-white border border-[var(--ff-border)] rounded-lg px-3 py-2 font-mono font-bold text-lg text-[var(--ff-link)] tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#5574A6] mb-1">Gol {editingMatch.awayTeamName}</label>
+                <label className="block text-xs font-semibold text-[var(--ff-text-muted)] mb-1">Gol {editingMatch.awayTeamName}</label>
                 <input
                   type="number"
                   min={0}
                   max={100}
                   value={awayGoals}
                   onChange={(e) => setAwayGoals(Number(e.target.value))}
-                  className="w-full bg-white border border-sky-200 rounded-lg px-3 py-2 font-mono font-bold text-lg text-[#0B3B8C] tabular-nums"
+                  className="w-full bg-white border border-[var(--ff-border)] rounded-lg px-3 py-2 font-mono font-bold text-lg text-[var(--ff-link)] tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#5574A6] mb-1">Durata partita (min)</label>
+                <label className="block text-xs font-semibold text-[var(--ff-text-muted)] mb-1">Durata partita (min)</label>
                 <input
                   type="number"
                   min={10}
                   max={120}
                   value={halfDuration}
                   onChange={(e) => setHalfDuration(Number(e.target.value))}
-                  className="w-full bg-white border border-sky-200 rounded-lg px-3 py-2 font-mono text-[#0B2A5B] tabular-nums"
+                  className="w-full bg-white border border-[var(--ff-border)] rounded-lg px-3 py-2 font-mono text-[var(--ff-text)] tabular-nums"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#5574A6] mb-1">MVP della partita</label>
+                <label className="block text-xs font-semibold text-[var(--ff-text-muted)] mb-1">MVP della partita</label>
                 <select
                   value={mvpId}
                   onChange={(e) => setMvpId(e.target.value)}
-                  className="w-full bg-white border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2A5B]"
+                  className="w-full bg-white border border-[var(--ff-border)] rounded-lg px-3 py-2.5 text-sm text-[var(--ff-text)]"
                 >
                   <option value="">Nessuno</option>
                   {perfs.map((p) => (
@@ -846,10 +846,10 @@ export function ChampionshipView({
 
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="font-display font-bold text-sm text-[#0B2F6B]">
+                <h4 className="font-display font-bold text-sm text-[var(--ff-text)]">
                   Statistiche individuali (calcolo automatico FantaPunti)
                 </h4>
-                <span className="text-[11px] text-[#5574A6]">
+                <span className="text-[11px] text-[var(--ff-text-muted)]">
                   Se un titolare ha 0 minuti e nessun evento, subentra automaticamente il primo in panchina dello stesso ruolo.
                 </span>
               </div>
@@ -888,10 +888,10 @@ export function ChampionshipView({
                       { name: editingMatch.homeTeamName, res: hRes },
                       { name: editingMatch.awayTeamName, res: aRes },
                     ].map((side) => (
-                      <div key={side.name} className="p-3 rounded-xl bg-[#F4F9FF] border border-sky-200 space-y-1.5">
+                      <div key={side.name} className="p-3 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-bold text-[#0B2F6B] truncate">{side.name}</span>
-                          <span className="font-mono font-bold text-[#0EA5E9] tabular-nums shrink-0">
+                          <span className="font-bold text-[var(--ff-text)] truncate">{side.name}</span>
+                          <span className="font-mono font-bold text-[var(--ff-link)] tabular-nums shrink-0">
                             Tot {side.res.totalPoints} · Media {side.res.averagePoints}
                           </span>
                         </div>
@@ -904,7 +904,7 @@ export function ChampionshipView({
                             ))}
                           </div>
                         ) : (
-                          <div className="text-[11px] text-[#5574A6]">
+                          <div className="text-[11px] text-[var(--ff-text-muted)]">
                             Attivi nel calcolo: {side.res.countedCount} giocatori
                           </div>
                         )}
@@ -914,13 +914,13 @@ export function ChampionshipView({
                 );
               })()}
               {perfs.length === 0 ? (
-                <p className="text-xs text-[#5574A6]">
+                <p className="text-xs text-[var(--ff-text-muted)]">
                   Nessun calciatore assegnato a queste due squadre: puoi comunque salvare il risultato finale.
                 </p>
               ) : (
-                <div className="overflow-x-auto border border-sky-200 rounded-xl">
+                <div className="overflow-x-auto border border-[var(--ff-border)] rounded-xl">
                   <table className="w-full text-xs">
-                    <thead className="bg-[#F4F9FF] text-[#5574A6] border-b border-sky-200">
+                    <thead className="bg-[var(--ff-surface-2)] text-[var(--ff-text-muted)] border-b border-[var(--ff-border)]">
                       <tr>
                         <th className="py-2.5 px-3 text-left">Giocatore</th>
                         <th className="py-2.5 px-1.5 text-center">Tit.</th>
@@ -935,7 +935,7 @@ export function ChampionshipView({
                         <th className="py-2.5 px-3 text-right">FP</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-sky-100 bg-white">
+                    <tbody className="divide-y divide-[var(--ff-border)] bg-white">
                       {perfs.map((p) => {
                         const teamZero =
                           (p.teamId === editingMatch.homeTeamId && awayGoals === 0) ||
@@ -958,37 +958,37 @@ export function ChampionshipView({
                         return (
                           <tr key={p.playerId}>
                             <td className="py-2 px-3">
-                              <div className="font-semibold text-[#0B2F6B] whitespace-nowrap">{p.playerName}</div>
-                              <div className="text-[10px] text-[#5574A6]">{p.role} {p.isCaptain ? '· CAP' : ''}</div>
+                              <div className="font-semibold text-[var(--ff-text)] whitespace-nowrap">{p.playerName}</div>
+                              <div className="text-[10px] text-[var(--ff-text-muted)]">{p.role} {p.isCaptain ? '· CAP' : ''}</div>
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="checkbox" checked={p.started} onChange={(e) => updatePerf(p.playerId, { started: e.target.checked })} className="accent-[#0EA5E9]" />
+                              <input type="checkbox" checked={p.started} onChange={(e) => updatePerf(p.playerId, { started: e.target.checked })} className="accent-[#D9F45B]" />
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="checkbox" checked={p.subbedIn} onChange={(e) => updatePerf(p.playerId, { subbedIn: e.target.checked })} className="accent-[#0EA5E9]" />
+                              <input type="checkbox" checked={p.subbedIn} onChange={(e) => updatePerf(p.playerId, { subbedIn: e.target.checked })} className="accent-[#D9F45B]" />
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="number" min={0} max={30} value={p.goals} onChange={(e) => updatePerf(p.playerId, { goals: Number(e.target.value) })} className="w-11 bg-[#F4F9FF] border border-sky-200 rounded px-1 py-0.5 text-center font-mono text-[#0B2A5B]" />
+                              <input type="number" min={0} max={30} value={p.goals} onChange={(e) => updatePerf(p.playerId, { goals: Number(e.target.value) })} className="w-11 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-1 py-0.5 text-center font-mono text-[var(--ff-text)]" />
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="number" min={0} max={30} value={p.assists} onChange={(e) => updatePerf(p.playerId, { assists: Number(e.target.value) })} className="w-11 bg-[#F4F9FF] border border-sky-200 rounded px-1 py-0.5 text-center font-mono text-[#0B2A5B]" />
+                              <input type="number" min={0} max={30} value={p.assists} onChange={(e) => updatePerf(p.playerId, { assists: Number(e.target.value) })} className="w-11 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-1 py-0.5 text-center font-mono text-[var(--ff-text)]" />
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="number" min={0} max={80} value={p.saves} onChange={(e) => updatePerf(p.playerId, { saves: Number(e.target.value) })} className="w-11 bg-[#F4F9FF] border border-sky-200 rounded px-1 py-0.5 text-center font-mono text-amber-700" />
+                              <input type="number" min={0} max={80} value={p.saves} onChange={(e) => updatePerf(p.playerId, { saves: Number(e.target.value) })} className="w-11 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-1 py-0.5 text-center font-mono text-amber-700" />
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="number" min={0} max={30} value={p.goalsConceded} onChange={(e) => updatePerf(p.playerId, { goalsConceded: Number(e.target.value) })} className="w-11 bg-[#F4F9FF] border border-sky-200 rounded px-1 py-0.5 text-center font-mono text-[#2D4A7C]" />
+                              <input type="number" min={0} max={30} value={p.goalsConceded} onChange={(e) => updatePerf(p.playerId, { goalsConceded: Number(e.target.value) })} className="w-11 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-1 py-0.5 text-center font-mono text-[var(--ff-text-muted)]" />
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="number" min={0} max={2} value={p.yellowCards} onChange={(e) => updatePerf(p.playerId, { yellowCards: Number(e.target.value) })} className="w-10 bg-[#F4F9FF] border border-sky-200 rounded px-1 py-0.5 text-center font-mono text-amber-700" />
+                              <input type="number" min={0} max={2} value={p.yellowCards} onChange={(e) => updatePerf(p.playerId, { yellowCards: Number(e.target.value) })} className="w-10 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-1 py-0.5 text-center font-mono text-amber-700" />
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="number" min={0} max={1} value={p.redCards} onChange={(e) => updatePerf(p.playerId, { redCards: Number(e.target.value) })} className="w-10 bg-[#F4F9FF] border border-sky-200 rounded px-1 py-0.5 text-center font-mono text-red-600" />
+                              <input type="number" min={0} max={1} value={p.redCards} onChange={(e) => updatePerf(p.playerId, { redCards: Number(e.target.value) })} className="w-10 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-1 py-0.5 text-center font-mono text-red-600" />
                             </td>
                             <td className="py-2 px-1.5 text-center">
-                              <input type="number" min={0} max={10} value={p.ownGoals} onChange={(e) => updatePerf(p.playerId, { ownGoals: Number(e.target.value) })} className="w-10 bg-[#F4F9FF] border border-sky-200 rounded px-1 py-0.5 text-center font-mono text-red-600" />
+                              <input type="number" min={0} max={10} value={p.ownGoals} onChange={(e) => updatePerf(p.playerId, { ownGoals: Number(e.target.value) })} className="w-10 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-1 py-0.5 text-center font-mono text-red-600" />
                             </td>
-                            <td className="py-2 px-3 text-right font-mono font-bold text-[#0EA5E9] tabular-nums">
+                            <td className="py-2 px-3 text-right font-mono font-bold text-[var(--ff-link)] tabular-nums">
                               {previewPts}
                             </td>
                           </tr>
@@ -1001,12 +1001,12 @@ export function ChampionshipView({
             </div>
 
             {perfs.length > 0 && (
-              <div className="space-y-3 pt-4 border-t border-sky-100">
-                <h4 className="font-display font-bold text-sm text-[#0B2F6B]">Eventi e sostituzioni</h4>
+              <div className="space-y-3 pt-4 border-t border-[var(--ff-border)]">
+                <h4 className="font-display font-bold text-sm text-[var(--ff-text)]">Eventi e sostituzioni</h4>
                 <div className="grid sm:grid-cols-5 gap-2 items-end">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#5574A6] mb-1">Evento</label>
-                    <select value={newEvtType} onChange={(e) => setNewEvtType(e.target.value as MatchEvent['type'])} className="w-full bg-[#F4F9FF] border border-sky-200 rounded px-2 py-1.5 text-xs text-[#0B2A5B]">
+                    <label className="block text-[10px] font-semibold text-[var(--ff-text-muted)] mb-1">Evento</label>
+                    <select value={newEvtType} onChange={(e) => setNewEvtType(e.target.value as MatchEvent['type'])} className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-2 py-1.5 text-xs text-[var(--ff-text)]">
                       <option value="sub">Sostituzione</option>
                       <option value="goal">Gol</option>
                       <option value="save">Parata decisiva</option>
@@ -1018,12 +1018,12 @@ export function ChampionshipView({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#5574A6] mb-1">Minuto (1–{Math.min(100, Math.max(60, halfDuration))})</label>
-                    <input type="number" min={1} max={100} value={newEvtMinute} onChange={(e) => setNewEvtMinute(Number(e.target.value))} className="w-full bg-[#F4F9FF] border border-sky-200 rounded px-2 py-1.5 text-xs font-mono text-[#0B2A5B]" />
+                    <label className="block text-[10px] font-semibold text-[var(--ff-text-muted)] mb-1">Minuto (1–{Math.min(100, Math.max(60, halfDuration))})</label>
+                    <input type="number" min={1} max={100} value={newEvtMinute} onChange={(e) => setNewEvtMinute(Number(e.target.value))} className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-2 py-1.5 text-xs font-mono text-[var(--ff-text)]" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#5574A6] mb-1">{newEvtType === 'sub' ? 'Esce' : 'Giocatore'}</label>
-                    <select value={newEvtPlayerId} onChange={(e) => setNewEvtPlayerId(e.target.value)} className="w-full bg-[#F4F9FF] border border-sky-200 rounded px-2 py-1.5 text-xs text-[#0B2A5B]">
+                    <label className="block text-[10px] font-semibold text-[var(--ff-text-muted)] mb-1">{newEvtType === 'sub' ? 'Esce' : 'Giocatore'}</label>
+                    <select value={newEvtPlayerId} onChange={(e) => setNewEvtPlayerId(e.target.value)} className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-2 py-1.5 text-xs text-[var(--ff-text)]">
                       {perfs.map((p) => (
                         <option key={p.playerId} value={p.playerId}>{p.playerName}</option>
                       ))}
@@ -1032,8 +1032,8 @@ export function ChampionshipView({
                   <div>
                     {(newEvtType === 'sub' || newEvtType === 'goal') && (
                       <>
-                        <label className="block text-[10px] font-semibold text-[#5574A6] mb-1">{newEvtType === 'sub' ? 'Entra' : 'Assist (opz.)'}</label>
-                        <select value={newEvtSecondaryId} onChange={(e) => setNewEvtSecondaryId(e.target.value)} className="w-full bg-[#F4F9FF] border border-sky-200 rounded px-2 py-1.5 text-xs text-[#0B2A5B]">
+                        <label className="block text-[10px] font-semibold text-[var(--ff-text-muted)] mb-1">{newEvtType === 'sub' ? 'Entra' : 'Assist (opz.)'}</label>
+                        <select value={newEvtSecondaryId} onChange={(e) => setNewEvtSecondaryId(e.target.value)} className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded px-2 py-1.5 text-xs text-[var(--ff-text)]">
                           <option value="">Nessuno</option>
                           {perfs.map((p) => (
                             <option key={p.playerId} value={p.playerId}>{p.playerName}</option>
@@ -1045,7 +1045,7 @@ export function ChampionshipView({
                   <button
                     type="button"
                     onClick={handleAddEvent}
-                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded bg-[#0EA5E9] hover:bg-[#0B3B8C] text-xs font-semibold text-white cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded bg-[#6554D9] hover:bg-[#302B68] text-xs font-semibold text-white cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Aggiungi
@@ -1053,15 +1053,15 @@ export function ChampionshipView({
                 </div>
 
                 {events.length > 0 && (
-                  <div className="divide-y divide-sky-100 bg-[#F4F9FF] border border-sky-200 rounded-lg">
+                  <div className="divide-y divide-[var(--ff-border)] bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg">
                     {events.map((ev) => (
                       <div key={ev.id} className="px-3 py-2 flex items-center justify-between text-xs">
                         <div className="flex items-center gap-3">
-                          <span className="font-mono text-[#5574A6]">{ev.minute}&apos;</span>
-                          <span className="font-semibold text-[#0EA5E9]">
+                          <span className="font-mono text-[var(--ff-text-muted)]">{ev.minute}&apos;</span>
+                          <span className="font-semibold text-[var(--ff-link)]">
                             {ev.type === 'sub' ? 'Cambio' : ev.type === 'goal' ? 'Gol' : ev.type === 'save' ? 'Parata' : ev.type === 'penalty_saved' ? 'Rigore parato' : ev.type === 'yellow' ? 'Giallo' : ev.type === 'red' ? 'Rosso' : 'Autogol'}
                           </span>
-                          <span className="text-[#0B2F6B] font-medium">
+                          <span className="text-[var(--ff-text)] font-medium">
                             {ev.playerName}
                             {ev.secondaryPlayerName ? ` → ${ev.secondaryPlayerName}` : ''}
                           </span>
@@ -1082,29 +1082,29 @@ export function ChampionshipView({
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-[#5574A6] mb-1">Note partita</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text-muted)] mb-1">Note partita</label>
               <input
                 type="text"
                 maxLength={300}
                 value={matchNotes}
                 onChange={(e) => setMatchNotes(e.target.value)}
                 placeholder="Arbitraggio, palazzetto, episodi salienti..."
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-sm text-[#0B2A5B]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2 text-sm text-[var(--ff-text)]"
               />
             </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+            <div className="flex justify-end gap-3 pt-3 border-t border-[var(--ff-border)]">
               <button
                 type="button"
                 onClick={() => setEditingMatch(null)}
-                className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+                className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
               >
                 Annulla
               </button>
               <button
                 type="submit"
                 disabled={savingSheet}
-                className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+                className="px-5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
               >
                 {savingSheet ? 'Salvataggio...' : 'Salva referto e aggiorna classifica'}
               </button>

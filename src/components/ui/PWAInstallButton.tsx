@@ -32,9 +32,9 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
         <button
           type="button"
           onClick={handleClick}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-300/45 text-xs font-semibold text-white transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-[var(--ff-surface-2)]0/20 hover:bg-[var(--ff-surface-2)]0/30 border border-[#6554D9]/45 text-xs font-semibold text-white transition-colors cursor-pointer"
         >
-          <Download className="w-3.5 h-3.5 text-sky-200" />
+          <Download className="w-3.5 h-3.5 text-[#9388F0]" />
           Installa app
         </button>
       ) : variant === 'mobile-icon' ? (
@@ -51,9 +51,9 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
         <button
           type="button"
           onClick={handleClick}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EEF6FF] hover:bg-sky-100 border border-sky-300 text-[#0B3B8C] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--ff-surface-2)] hover:bg-[var(--ff-surface-2)] border border-[#6554D9] text-[var(--ff-link)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Smartphone className="w-3.5 h-3.5 text-[#0EA5E9]" />
+          <Smartphone className="w-3.5 h-3.5 text-[var(--ff-link)]" />
           <span className="hidden sm:inline">Installa app</span>
           <span className="sm:hidden">App</span>
         </button>
@@ -61,22 +61,22 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
 
       {showGuide && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[95] flex items-center justify-center bg-[#082452]/65 backdrop-blur-sm p-4 overflow-y-auto"
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-[#19172D]/65 backdrop-blur-sm p-4 overflow-y-auto"
           onClick={() => setShowGuide(false)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-sky-200 text-[#0B2A5B] space-y-4"
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-md border border-[var(--ff-border)] text-[var(--ff-text)] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#EEF6FF] border border-sky-200 flex items-center justify-center text-[#0B3B8C]">
+              <div className="w-10 h-10 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] flex items-center justify-center text-[var(--ff-link)]">
                 <Smartphone className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-display font-bold text-base text-[#0B2F6B]">
+                <h3 className="font-display font-bold text-base text-[var(--ff-text)]">
                   Installa dal browser
                 </h3>
-                <p className="text-[11px] text-[#5574A6]">
+                <p className="text-[11px] text-[var(--ff-text-muted)]">
                   Puoi aggiungerla alla schermata Home o installarla tramite il browser.
                 </p>
               </div>
@@ -86,18 +86,18 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
               <button
                 type="button"
                 onClick={() => void handleBrowserInstall()}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] text-white text-xs font-semibold transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#6554D9] hover:bg-[#6554D9] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Installa ora dal browser
               </button>
             )}
 
-            <div className="space-y-3 text-xs text-[#2D4A7C] leading-relaxed">
+            <div className="space-y-3 text-xs text-[var(--ff-text-muted)] leading-relaxed">
               {isIOS ? (
                 <>
-                  <div className="rounded-xl bg-[#F4F9FF] border border-sky-100 p-3 space-y-1.5">
-                    <div className="font-semibold text-[#0B2F6B]">iPhone / iPad (Safari)</div>
+                  <div className="rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] p-3 space-y-1.5">
+                    <div className="font-semibold text-[var(--ff-text)]">iPhone / iPad (Safari)</div>
                     <ol className="space-y-1 list-decimal pl-4">
                       <li>Apri questa pagina in <strong>Safari</strong>.</li>
                       <li>Tocca <strong>Condividi</strong> nella barra in basso.</li>
@@ -105,7 +105,7 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
                     </ol>
                   </div>
                   <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
-                    <div className="font-semibold text-[#0B2F6B]">Android (Chrome)</div>
+                    <div className="font-semibold text-[var(--ff-text)]">Android (Chrome)</div>
                     <ol className="space-y-1 list-decimal pl-4">
                       <li>Tocca il menu <strong>⋮</strong> in alto a destra.</li>
                       <li>Premi <strong>Installa app</strong> o <strong>Aggiungi a schermata Home</strong>.</li>
@@ -114,8 +114,8 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
                 </>
               ) : (
                 <>
-                  <div className="rounded-xl bg-[#F4F9FF] border border-sky-100 p-3 space-y-1.5">
-                    <div className="font-semibold text-[#0B2F6B]">Android (Chrome)</div>
+                  <div className="rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] p-3 space-y-1.5">
+                    <div className="font-semibold text-[var(--ff-text)]">Android (Chrome)</div>
                     <ol className="space-y-1 list-decimal pl-4">
                       <li>Apri il sito in <strong>Google Chrome</strong>.</li>
                       <li>Tocca il menu <strong>⋮</strong> in alto a destra.</li>
@@ -123,7 +123,7 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
                     </ol>
                   </div>
                   <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
-                    <div className="font-semibold text-[#0B2F6B]">iPhone / iPad (Safari)</div>
+                    <div className="font-semibold text-[var(--ff-text)]">iPhone / iPad (Safari)</div>
                     <ol className="space-y-1 list-decimal pl-4">
                       <li>Apri questa pagina in <strong>Safari</strong>.</li>
                       <li>Tocca <strong>Condividi</strong> nella barra in basso.</li>
@@ -131,7 +131,7 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
                     </ol>
                   </div>
                   <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 space-y-1.5">
-                    <div className="font-semibold text-[#0B2F6B]">Computer (Chrome / Edge)</div>
+                    <div className="font-semibold text-[var(--ff-text)]">Computer (Chrome / Edge)</div>
                     <ol className="space-y-1 list-decimal pl-4">
                       <li>Clicca l’icona di installazione nella barra degli indirizzi oppure apri il menu del browser.</li>
                       <li>Seleziona <strong>Installa app</strong>.</li>
@@ -144,7 +144,7 @@ export function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) 
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="w-full py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-2.5 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
             >
               Ho capito
             </button>

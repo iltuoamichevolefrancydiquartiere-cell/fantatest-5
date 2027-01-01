@@ -136,7 +136,7 @@ export function LiveCenterView({
 
   if (!league) {
     return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#5574A6]">
+      <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)]">
         Seleziona una lega per aprire il Live Center.
       </div>
     );
@@ -209,12 +209,12 @@ export function LiveCenterView({
     <div className="space-y-5 anim-slide-up">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0284C7] mb-1">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[var(--ff-link)] mb-1">
             <Radio className="w-3.5 h-3.5 anim-live-pulse" />
             Live Center & Match Report
           </div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">Centro Partite Live</h2>
-          <p className="text-xs text-[#5574A6]">
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)]">Centro Partite Live</h2>
+          <p className="text-xs text-[var(--ff-text-muted)]">
             Risultati, eventi in tempo reale, tabellini, classifica live e report automatici di giornata.
           </p>
         </div>
@@ -223,7 +223,7 @@ export function LiveCenterView({
           <select
             value={selectedMd}
             onChange={(e) => setSelectedMd(Number(e.target.value))}
-            className="rounded-xl border border-sky-200 px-3.5 py-2 text-xs font-semibold"
+            className="rounded-xl border border-[var(--ff-border)] px-3.5 py-2 text-xs font-semibold"
           >
             {matchdays.map((md) => (
               <option key={md} value={md}>Giornata {md}</option>
@@ -239,10 +239,10 @@ export function LiveCenterView({
       )}
 
       {/* Report Automatico di Giornata */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0B2D6E] to-[#081A3B] border border-sky-400/25 p-5 text-white">
+      <div className="rounded-2xl bg-gradient-to-br from-[#0B2D6E] to-[#081A3B] border border-[#6554D9]/25 p-5 text-white">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-sky-300 uppercase">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#9388F0] uppercase">
               <FileText className="w-3.5 h-3.5" />
               Matchday Report automatico
             </div>
@@ -250,15 +250,15 @@ export function LiveCenterView({
           </div>
           <div className="flex flex-wrap gap-3 text-xs">
             <div className="px-3 py-1.5 rounded-lg bg-white/10">
-              <span className="text-sky-200 block text-[10px]">Top FP</span>
+              <span className="text-[#9388F0] block text-[10px]">Top FP</span>
               <span className="font-bold">{mdReport.bestTeam ? `${mdReport.bestTeam.name} (${mdReport.bestTeam.fp})` : '—'}</span>
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-white/10">
-              <span className="text-sky-200 block text-[10px]">Peggior FP</span>
+              <span className="text-[#9388F0] block text-[10px]">Peggior FP</span>
               <span className="font-bold">{mdReport.worstTeam ? `${mdReport.worstTeam.name} (${mdReport.worstTeam.fp})` : '—'}</span>
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-white/10">
-              <span className="text-sky-200 block text-[10px]">Scarto max</span>
+              <span className="text-[#9388F0] block text-[10px]">Scarto max</span>
               <span className="font-bold">{mdReport.biggestWin}</span>
             </div>
           </div>
@@ -267,7 +267,7 @@ export function LiveCenterView({
 
       {/* Partite della giornata */}
       {mdMatches.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-white border border-sky-200 text-center text-sm text-[#5574A6]">
+        <div className="p-8 rounded-2xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)]">
           Nessuna partita presente per questa giornata. Genera il calendario nella sezione Campionato.
         </div>
       ) : (
@@ -279,8 +279,8 @@ export function LiveCenterView({
               onClick={() => setSelectedMatchId(m.id)}
               className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
                 activeMatch?.id === m.id
-                  ? 'bg-[#123D8A] border-sky-400 text-white shadow-md'
-                  : 'bg-white border-sky-200 hover:border-sky-400 text-[#0B2F6B]'
+                  ? 'bg-[#123D8A] border-[#6554D9] text-white shadow-md'
+                  : 'bg-white border-[var(--ff-border)] hover:border-[#6554D9] text-[var(--ff-text)]'
               }`}
             >
               <div className="flex items-center justify-between text-[10px] font-mono opacity-80 mb-2">
@@ -305,40 +305,40 @@ export function LiveCenterView({
         <div className="grid lg:grid-cols-[1.5fr_1fr] gap-4">
           {/* Dettaglio Match Center */}
           <div className="space-y-4">
-            <div className="rounded-2xl bg-white border border-sky-200 p-5 space-y-4 shadow-xs">
+            <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 space-y-4 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-display font-bold text-lg text-[#0B2F6B]">
+                  <h3 className="font-display font-bold text-lg text-[var(--ff-text)]">
                     {activeMatch.homeTeamName} vs {activeMatch.awayTeamName}
                   </h3>
-                  <p className="text-xs text-[#5574A6]">
+                  <p className="text-xs text-[var(--ff-text-muted)]">
                     {matchReport?.summary || 'Anteprima sfida e statistiche live.'}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onOpenMatchPitch(activeMatch.id)}
-                  className="px-3 py-1.5 rounded-xl bg-[#0B3B8C] hover:bg-[#1256C9] text-white text-xs font-semibold cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-[#302B68] hover:bg-[#6554D9] text-white text-xs font-semibold cursor-pointer"
                 >
                   Apri campo 5vs5
                 </button>
               </div>
 
               {loadingDetail ? (
-                <p className="text-xs text-[#5574A6] py-6 text-center">Caricamento dettagli gara...</p>
+                <p className="text-xs text-[var(--ff-text-muted)] py-6 text-center">Caricamento dettagli gara...</p>
               ) : (
                 <>
                   {/* Giocatori decisivi & Report */}
                   {matchReport && matchReport.decisivePlayers.length > 0 && (
                     <div className="grid sm:grid-cols-3 gap-2">
                       {matchReport.decisivePlayers.map((dp, i) => (
-                        <div key={i} className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs">
-                          <div className="flex items-center gap-1 text-[#0284C7] font-bold">
+                        <div key={i} className="p-3 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs">
+                          <div className="flex items-center gap-1 text-[var(--ff-link)] font-bold">
                             <Award className="w-3.5 h-3.5" />
                             <span>{dp.name}</span>
                           </div>
-                          <div className="text-[11px] text-[#5574A6]">{dp.reason}</div>
-                          <div className="font-mono font-bold text-[#0B2F6B] mt-0.5">{dp.fp} FP</div>
+                          <div className="text-[11px] text-[var(--ff-text-muted)]">{dp.reason}</div>
+                          <div className="font-mono font-bold text-[var(--ff-text)] mt-0.5">{dp.fp} FP</div>
                         </div>
                       ))}
                     </div>
@@ -346,24 +346,24 @@ export function LiveCenterView({
 
                   {/* Cronologia Eventi */}
                   <div>
-                    <h4 className="font-display font-bold text-sm text-[#0B2F6B] mb-2 flex items-center gap-1.5">
-                      <Activity className="w-4 h-4 text-[#0EA5E9]" />
+                    <h4 className="font-display font-bold text-sm text-[var(--ff-text)] mb-2 flex items-center gap-1.5">
+                      <Activity className="w-4 h-4 text-[var(--ff-link)]" />
                       Cronologia eventi ({events.length})
                     </h4>
                     {events.length === 0 ? (
-                      <p className="text-xs text-[#5574A6] py-3">Nessun evento live registrato per questa partita.</p>
+                      <p className="text-xs text-[var(--ff-text-muted)] py-3">Nessun evento live registrato per questa partita.</p>
                     ) : (
-                      <div className="divide-y divide-sky-100 text-xs">
+                      <div className="divide-y divide-[var(--ff-border)] text-xs">
                         {events.map((ev) => (
                           <div key={ev.id} className="py-2 flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="font-mono text-[11px] text-[#0284C7] w-9">{ev.minute}&apos;</span>
-                              <span className="font-semibold text-[#0B2F6B]">{ev.playerName}</span>
-                              <span className="text-[10px] px-2 py-0.5 rounded bg-sky-50 border border-sky-200">
+                              <span className="font-mono text-[11px] text-[var(--ff-link)] w-9">{ev.minute}&apos;</span>
+                              <span className="font-semibold text-[var(--ff-text)]">{ev.playerName}</span>
+                              <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
                                 {LIVE_EVENT_OPTIONS.find((x) => x.type === ev.type)?.label || ev.type}
                               </span>
                             </div>
-                            <span className="text-[10px] text-[#5574A6]">{ev.half}°T</span>
+                            <span className="text-[10px] text-[var(--ff-text-muted)]">{ev.half}°T</span>
                           </div>
                         ))}
                       </div>
@@ -372,30 +372,30 @@ export function LiveCenterView({
 
                   {/* Form aggiunta evento admin */}
                   {isAdmin && matchPlayers.length > 0 && (
-                    <form onSubmit={handleAddEvent} className="pt-3 border-t border-sky-100 space-y-2">
-                      <div className="text-xs font-bold text-[#0B2F6B] flex items-center gap-1.5">
-                        <Plus className="w-3.5 h-3.5 text-[#0EA5E9]" />
+                    <form onSubmit={handleAddEvent} className="pt-3 border-t border-[var(--ff-border)] space-y-2">
+                      <div className="text-xs font-bold text-[var(--ff-text)] flex items-center gap-1.5">
+                        <Plus className="w-3.5 h-3.5 text-[var(--ff-link)]" />
                         Registra evento in tempo reale
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <select value={evType} onChange={(e) => setEvType(e.target.value as MatchEvent['type'])} className="rounded-lg border border-sky-200 px-2 py-1.5 text-xs">
+                        <select value={evType} onChange={(e) => setEvType(e.target.value as MatchEvent['type'])} className="rounded-lg border border-[var(--ff-border)] px-2 py-1.5 text-xs">
                           {LIVE_EVENT_OPTIONS.map((o) => (
                             <option key={o.type} value={o.type}>{o.label}</option>
                           ))}
                         </select>
-                        <select value={evPlayerId || matchPlayers[0]?.id || ''} onChange={(e) => setEvPlayerId(e.target.value)} className="rounded-lg border border-sky-200 px-2 py-1.5 text-xs">
+                        <select value={evPlayerId || matchPlayers[0]?.id || ''} onChange={(e) => setEvPlayerId(e.target.value)} className="rounded-lg border border-[var(--ff-border)] px-2 py-1.5 text-xs">
                           {matchPlayers.map((p) => (
                             <option key={p.id} value={p.id}>{p.firstName} {p.lastName}</option>
                           ))}
                         </select>
                         <div className="flex gap-1">
-                          <input type="number" min={0} max={100} value={evMinute} onChange={(e) => setEvMinute(Number(e.target.value))} className="w-16 rounded-lg border border-sky-200 px-2 py-1.5 text-xs font-mono" />
-                          <select value={evHalf} onChange={(e) => setEvHalf(Number(e.target.value) as 1 | 2)} className="rounded-lg border border-sky-200 px-1.5 py-1.5 text-xs">
+                          <input type="number" min={0} max={100} value={evMinute} onChange={(e) => setEvMinute(Number(e.target.value))} className="w-16 rounded-lg border border-[var(--ff-border)] px-2 py-1.5 text-xs font-mono" />
+                          <select value={evHalf} onChange={(e) => setEvHalf(Number(e.target.value) as 1 | 2)} className="rounded-lg border border-[var(--ff-border)] px-1.5 py-1.5 text-xs">
                             <option value={1}>1°T</option>
                             <option value={2}>2°T</option>
                           </select>
                         </div>
-                        <button type="submit" disabled={evBusy} className="rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold px-3 py-1.5 cursor-pointer">
+                        <button type="submit" disabled={evBusy} className="rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold px-3 py-1.5 cursor-pointer">
                           {evBusy ? 'Salvo...' : 'Aggiungi'}
                         </button>
                       </div>
@@ -403,13 +403,13 @@ export function LiveCenterView({
                   )}
 
                   {/* Commenti partita */}
-                  <div className="pt-3 border-t border-sky-100 space-y-2">
-                    <div className="text-xs font-bold text-[#0B2F6B]">Commenti alla partita ({comments.length})</div>
+                  <div className="pt-3 border-t border-[var(--ff-border)] space-y-2">
+                    <div className="text-xs font-bold text-[var(--ff-text)]">Commenti alla partita ({comments.length})</div>
                     <div className="space-y-1.5 max-h-[160px] overflow-y-auto">
                       {comments.map((c) => (
-                        <div key={c.id} className="p-2 rounded-lg bg-sky-50 text-xs">
-                          <span className="font-bold text-[#0B2F6B]">{c.authorName}: </span>
-                          <span className="text-[#4A6797]">{c.text}</span>
+                        <div key={c.id} className="p-2 rounded-lg bg-[var(--ff-surface-2)] text-xs">
+                          <span className="font-bold text-[var(--ff-text)]">{c.authorName}: </span>
+                          <span className="text-[var(--ff-text-muted)]">{c.text}</span>
                         </div>
                       ))}
                     </div>
@@ -419,9 +419,9 @@ export function LiveCenterView({
                         placeholder="Commenta questa sfida..."
                         value={commentText}
                         onChange={(e) => setCommentText(e.target.value)}
-                        className="flex-1 rounded-xl border border-sky-200 px-3 py-2 text-xs"
+                        className="flex-1 rounded-xl border border-[var(--ff-border)] px-3 py-2 text-xs"
                       />
-                      <button type="submit" className="px-3.5 py-2 rounded-xl bg-[#1256C9] text-white text-xs font-semibold cursor-pointer">
+                      <button type="submit" className="px-3.5 py-2 rounded-xl bg-[#6554D9] text-white text-xs font-semibold cursor-pointer">
                         Invia
                       </button>
                     </form>
@@ -433,38 +433,38 @@ export function LiveCenterView({
 
           {/* Classifica live laterale */}
           <div className="space-y-4">
-            <div className="rounded-2xl bg-white border border-sky-200 p-4 shadow-xs">
-              <h4 className="font-display font-bold text-sm text-[#0B2F6B] mb-3 flex items-center gap-1.5">
-                <ClipboardList className="w-4 h-4 text-[#0EA5E9]" />
+            <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-xs">
+              <h4 className="font-display font-bold text-sm text-[var(--ff-text)] mb-3 flex items-center gap-1.5">
+                <ClipboardList className="w-4 h-4 text-[var(--ff-link)]" />
                 Classifica Live
               </h4>
-              <div className="divide-y divide-sky-100 text-xs">
+              <div className="divide-y divide-[var(--ff-border)] text-xs">
                 {liveStandings.map((row, idx) => (
                   <div key={row.team.id} className="py-2 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-mono font-bold text-[#5574A6] w-4">{idx + 1}</span>
-                      <span className="font-semibold text-[#0B2F6B] truncate">{row.team.name}</span>
+                      <span className="font-mono font-bold text-[var(--ff-text-muted)] w-4">{idx + 1}</span>
+                      <span className="font-semibold text-[var(--ff-text)] truncate">{row.team.name}</span>
                     </div>
                     <div className="flex items-center gap-2 font-mono shrink-0">
-                      <span className="font-bold text-[#0284C7]">{row.points} pt</span>
-                      <span className="text-[10px] text-[#5574A6]">{row.fantasyPoints} FP</span>
+                      <span className="font-bold text-[var(--ff-link)]">{row.points} pt</span>
+                      <span className="text-[10px] text-[var(--ff-text-muted)]">{row.fantasyPoints} FP</span>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white border border-sky-200 p-4 shadow-xs text-xs space-y-2">
-              <div className="flex items-center gap-1.5 font-display font-bold text-sm text-[#0B2F6B]">
+            <div className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-xs text-xs space-y-2">
+              <div className="flex items-center gap-1.5 font-display font-bold text-sm text-[var(--ff-text)]">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 Stato partita
               </div>
-              <div className="flex items-center gap-2 text-[#5574A6]">
+              <div className="flex items-center gap-2 text-[var(--ff-text-muted)]">
                 <Clock className="w-3.5 h-3.5" />
                 <span>{activeMatch.status === 'played' ? 'Risultato omologato' : activeMatch.postponed ? `Rinviata: ${activeMatch.postponedReason || 'da definire'}` : 'In attesa di esito finale'}</span>
               </div>
               {matchReport?.highlights.map((h, i) => (
-                <div key={i} className="p-2 rounded-lg bg-sky-50 text-[#0B2F6B]">{h}</div>
+                <div key={i} className="p-2 rounded-lg bg-[var(--ff-surface-2)] text-[var(--ff-text)]">{h}</div>
               ))}
             </div>
           </div>

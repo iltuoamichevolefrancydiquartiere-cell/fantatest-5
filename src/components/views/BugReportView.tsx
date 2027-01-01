@@ -37,7 +37,7 @@ const SEVERITIES: BugSeverity[] = ['bassa', 'media', 'alta', 'critica'];
 const STATUSES: BugStatus[] = ['aperto', 'in_corso', 'risolto', 'chiuso'];
 
 const SEVERITY_STYLES: Record<BugSeverity, string> = {
-  bassa: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+  bassa: 'bg-[var(--ff-surface-2)]0/15 text-[#9388F0] border-[#6554D9]/30',
   media: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
   alta: 'bg-orange-500/15 text-orange-300 border-orange-400/35',
   critica: 'bg-red-500/18 text-red-300 border-red-400/40',
@@ -199,14 +199,14 @@ export function BugReportView({ user, league }: BugReportViewProps) {
             <h2 className="font-display font-bold text-2xl text-white leading-tight">
               Segnala un Bug
             </h2>
-            <p className="text-sm text-[#9FB4D1] mt-1">
+            <p className="text-sm text-[var(--ff-text-muted)] mt-1">
               Hai notato un errore grafico, un problema nella formazione o un comportamento strano? Segnalalo qui.
             </p>
           </div>
         </div>
         {isCreator && (
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/30 text-xs font-semibold text-sky-200">
-            <ShieldCheck className="w-4 h-4 text-[#38BDF8]" />
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--ff-surface-2)]0/15 border border-[#6554D9]/30 text-xs font-semibold text-[#9388F0]">
+            <ShieldCheck className="w-4 h-4 text-[var(--ff-link)]" />
             <span>Gestione Creatore · {counts.open} aperti</span>
           </div>
         )}
@@ -233,17 +233,17 @@ export function BugReportView({ user, league }: BugReportViewProps) {
       {/* Report Submission Form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl bg-[#0C1A33] border border-sky-400/18 p-5 sm:p-6 space-y-4 shadow-sm"
+        className="rounded-2xl bg-[#252344] border border-[#6554D9]/18 p-5 sm:p-6 space-y-4 shadow-sm"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-display font-bold text-base text-white">Nuova segnalazione</h3>
-          <span className="text-[11px] font-mono text-[#8EA7C8]">
+          <span className="text-[11px] font-mono text-[var(--ff-text-muted)]">
             {pageContext} · {deviceSummary}
           </span>
         </div>
 
         <div>
-          <label htmlFor="bug-title" className="block text-xs font-semibold text-sky-100 mb-1.5">
+          <label htmlFor="bug-title" className="block text-xs font-semibold text-[#AAA5B8] mb-1.5">
             Titolo del problema *
           </label>
           <input
@@ -255,20 +255,20 @@ export function BugReportView({ user, league }: BugReportViewProps) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Es. Il campo della formazione è tagliato su smartphone"
-            className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#081327] border border-sky-400/22 text-white placeholder:text-[#6D88AD] focus:outline-none focus:border-[#38BDF8]"
+            className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#081327] border border-[#6554D9]/22 text-white placeholder:text-[#6D88AD] focus:outline-none focus:border-[#9388F0]"
           />
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="bug-category" className="block text-xs font-semibold text-sky-100 mb-1.5">
+            <label htmlFor="bug-category" className="block text-xs font-semibold text-[#AAA5B8] mb-1.5">
               Area interessata
             </label>
             <select
               id="bug-category"
               value={category}
               onChange={(e) => setCategory(e.target.value as BugCategory)}
-              className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#081327] border border-sky-400/22 text-white focus:outline-none focus:border-[#38BDF8]"
+              className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#081327] border border-[#6554D9]/22 text-white focus:outline-none focus:border-[#9388F0]"
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -278,14 +278,14 @@ export function BugReportView({ user, league }: BugReportViewProps) {
             </select>
           </div>
           <div>
-            <label htmlFor="bug-severity" className="block text-xs font-semibold text-sky-100 mb-1.5">
+            <label htmlFor="bug-severity" className="block text-xs font-semibold text-[#AAA5B8] mb-1.5">
               Gravità
             </label>
             <select
               id="bug-severity"
               value={severity}
               onChange={(e) => setSeverity(e.target.value as BugSeverity)}
-              className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#081327] border border-sky-400/22 text-white focus:outline-none focus:border-[#38BDF8]"
+              className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#081327] border border-[#6554D9]/22 text-white focus:outline-none focus:border-[#9388F0]"
             >
               {SEVERITIES.map((s) => (
                 <option key={s} value={s}>
@@ -297,7 +297,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
         </div>
 
         <div>
-          <label htmlFor="bug-description" className="block text-xs font-semibold text-sky-100 mb-1.5">
+          <label htmlFor="bug-description" className="block text-xs font-semibold text-[#AAA5B8] mb-1.5">
             Descrizione dettagliata *
           </label>
           <textarea
@@ -309,7 +309,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Spiega cosa stavi facendo, cosa ti aspettavi succedesse e cosa è successo invece..."
-            className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#081327] border border-sky-400/22 text-white placeholder:text-[#6D88AD] focus:outline-none focus:border-[#38BDF8] resize-y"
+            className="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#081327] border border-[#6554D9]/22 text-white placeholder:text-[#6D88AD] focus:outline-none focus:border-[#9388F0] resize-y"
           />
           <div className="mt-1 text-right text-[11px] font-mono text-[#7B95B8] tabular-nums">
             {description.length}/{BUG_REPORT_LIMITS.descriptionMax}
@@ -320,7 +320,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0EA5E9] hover:bg-[#38BDF8] disabled:opacity-60 text-[#04142E] font-display font-bold text-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D9F45B] hover:bg-[#c8e448] disabled:opacity-60 text-[#19172D] font-display font-bold text-sm transition-colors cursor-pointer"
           >
             <Send className="w-4 h-4" />
             <span>{submitting ? 'Invio in corso...' : 'Invia segnalazione'}</span>
@@ -329,13 +329,13 @@ export function BugReportView({ user, league }: BugReportViewProps) {
       </form>
 
       {/* Reports List */}
-      <section className="rounded-2xl bg-[#0C1A33] border border-sky-400/18 overflow-hidden shadow-sm">
-        <div className="px-5 py-4 border-b border-sky-400/12 flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-2xl bg-[#252344] border border-[#6554D9]/18 overflow-hidden shadow-sm">
+        <div className="px-5 py-4 border-b border-[#6554D9]/12 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-display font-bold text-base text-white">
               {isCreator ? 'Tutte le segnalazioni ricevute' : 'Le tue segnalazioni'}
             </h3>
-            <p className="text-xs text-[#8EA7C8] mt-0.5 tabular-nums">
+            <p className="text-xs text-[var(--ff-text-muted)] mt-0.5 tabular-nums">
               {counts.total} totali · {counts.open} aperti · {counts.inProgress} in corso · {counts.resolved} risolti
             </p>
           </div>
@@ -347,8 +347,8 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                 onClick={() => setStatusFilter(st)}
                 className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   statusFilter === st
-                    ? 'bg-[#1256C9] text-white'
-                    : 'bg-[#081327] text-[#9FB4D1] hover:text-white border border-sky-400/15'
+                    ? 'bg-[#6554D9] text-white'
+                    : 'bg-[#081327] text-[var(--ff-text-muted)] hover:text-white border border-[#6554D9]/15'
                 }`}
               >
                 {st === 'all' ? 'Tutte' : BUG_STATUS_LABELS[st]}
@@ -362,11 +362,11 @@ export function BugReportView({ user, league }: BugReportViewProps) {
         )}
 
         {loading ? (
-          <div className="p-8 text-center text-sm text-[#8EA7C8]">Caricamento segnalazioni...</div>
+          <div className="p-8 text-center text-sm text-[var(--ff-text-muted)]">Caricamento segnalazioni...</div>
         ) : filteredReports.length === 0 ? (
           <div className="p-10 text-center space-y-2">
-            <Bug className="w-8 h-8 text-[#5574A6] mx-auto" />
-            <p className="text-sm text-[#9FB4D1]">
+            <Bug className="w-8 h-8 text-[var(--ff-text-muted)] mx-auto" />
+            <p className="text-sm text-[var(--ff-text-muted)]">
               {statusFilter === 'all'
                 ? 'Nessun bug segnalato al momento.'
                 : 'Nessuna segnalazione con questo stato.'}
@@ -396,11 +396,11 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                         >
                           {BUG_SEVERITY_LABELS[report.severity]}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-medium text-sky-200">
+                        <span className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-medium text-[#9388F0]">
                           {BUG_CATEGORY_LABELS[report.category]}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#8EA7C8]">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[var(--ff-text-muted)]">
                         <span>{report.reporterName}</span>
                         <span>·</span>
                         <span className="inline-flex items-center gap-1">
@@ -428,7 +428,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                           type="button"
                           disabled={isBusy}
                           onClick={() => (isEditing ? setEditingNoteId(null) : openCreatorEditor(report))}
-                          className="px-3 py-1.5 rounded-lg bg-[#1256C9]/25 hover:bg-[#1256C9]/45 border border-sky-400/25 text-xs font-semibold text-sky-200 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-[#6554D9]/25 hover:bg-[#6554D9]/45 border border-[#6554D9]/25 text-xs font-semibold text-[#9388F0] cursor-pointer"
                         >
                           {isEditing ? 'Chiudi' : 'Gestisci'}
                         </button>
@@ -439,7 +439,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                           disabled={isBusy}
                           onClick={() => void handleDelete(report.id)}
                           aria-label="Elimina segnalazione"
-                          className="w-8 h-8 flex items-center justify-center rounded-lg text-[#8EA7C8] hover:text-red-300 hover:bg-red-500/15 transition-colors cursor-pointer"
+                          className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--ff-text-muted)] hover:text-red-300 hover:bg-red-500/15 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -452,23 +452,23 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                   </p>
 
                   {report.creatorNote && !isEditing && (
-                    <div className="rounded-xl bg-[#081327] border border-sky-400/20 px-3.5 py-2.5 text-xs text-sky-100">
-                      <div className="font-bold text-[#38BDF8] mb-0.5">Risposta del creatore</div>
+                    <div className="rounded-xl bg-[#081327] border border-[#6554D9]/20 px-3.5 py-2.5 text-xs text-[#AAA5B8]">
+                      <div className="font-bold text-[var(--ff-link)] mb-0.5">Risposta del creatore</div>
                       <p className="whitespace-pre-wrap leading-relaxed">{report.creatorNote}</p>
                     </div>
                   )}
 
                   {isCreator && isEditing && (
-                    <div className="rounded-xl bg-[#081327] border border-sky-400/25 p-3.5 space-y-3">
+                    <div className="rounded-xl bg-[#081327] border border-[#6554D9]/25 p-3.5 space-y-3">
                       <div className="grid sm:grid-cols-3 gap-3 items-end">
                         <div>
-                          <label className="block text-[11px] font-semibold text-sky-200 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#9388F0] mb-1">
                             Stato
                           </label>
                           <select
                             value={draftStatus}
                             onChange={(e) => setDraftStatus(e.target.value as BugStatus)}
-                            className="w-full rounded-lg px-3 py-2 text-xs bg-[#0C1A33] border border-sky-400/22 text-white focus:outline-none focus:border-[#38BDF8]"
+                            className="w-full rounded-lg px-3 py-2 text-xs bg-[#252344] border border-[#6554D9]/22 text-white focus:outline-none focus:border-[#9388F0]"
                           >
                             {STATUSES.map((st) => (
                               <option key={st} value={st}>
@@ -478,7 +478,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                           </select>
                         </div>
                         <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-sky-200 mb-1">
+                          <label className="block text-[11px] font-semibold text-[#9388F0] mb-1">
                             Nota di risoluzione (visibile al segnalante)
                           </label>
                           <input
@@ -487,7 +487,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                             value={draftNote}
                             onChange={(e) => setDraftNote(e.target.value)}
                             placeholder="Es. Risolto nell’ultimo aggiornamento."
-                            className="w-full rounded-lg px-3 py-2 text-xs bg-[#0C1A33] border border-sky-400/22 text-white placeholder:text-[#6D88AD] focus:outline-none focus:border-[#38BDF8]"
+                            className="w-full rounded-lg px-3 py-2 text-xs bg-[#252344] border border-[#6554D9]/22 text-white placeholder:text-[#6D88AD] focus:outline-none focus:border-[#9388F0]"
                           />
                         </div>
                       </div>
@@ -495,7 +495,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                         <button
                           type="button"
                           onClick={() => setEditingNoteId(null)}
-                          className="px-3 py-1.5 rounded-lg text-xs text-[#9FB4D1] hover:text-white cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs text-[var(--ff-text-muted)] hover:text-white cursor-pointer"
                         >
                           Annulla
                         </button>
@@ -503,7 +503,7 @@ export function BugReportView({ user, league }: BugReportViewProps) {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleSaveCreatorUpdate(report.id)}
-                          className="px-4 py-1.5 rounded-lg bg-[#0EA5E9] hover:bg-[#38BDF8] disabled:opacity-60 text-[#04142E] text-xs font-bold cursor-pointer"
+                          className="px-4 py-1.5 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] disabled:opacity-60 text-[#19172D] text-xs font-bold cursor-pointer"
                         >
                           {isBusy ? 'Salvataggio...' : 'Salva aggiornamento'}
                         </button>

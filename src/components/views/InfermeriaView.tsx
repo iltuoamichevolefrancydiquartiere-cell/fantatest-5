@@ -43,7 +43,7 @@ interface InfermeriaViewProps {
 const STATUS_BADGE_CLASSES: Record<InjuryStatus, string> = {
   infortunato: 'bg-red-100 text-red-700 border-red-200',
   in_dubbio: 'bg-amber-100 text-amber-800 border-amber-200',
-  recupero: 'bg-sky-100 text-[#0B3B8C] border-sky-200',
+  recupero: 'bg-[var(--ff-surface-2)] text-[var(--ff-link)] border-[var(--ff-border)]',
 };
 
 const SEVERITY_DOT_CLASSES: Record<InjurySeverity, string> = {
@@ -167,7 +167,7 @@ export function InfermeriaView({
 
   if (!league) {
     return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#5574A6] shadow-xs">
+      <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)] shadow-xs">
         Seleziona o crea una lega per monitorare l’infermeria della squadra.
       </div>
     );
@@ -251,17 +251,17 @@ export function InfermeriaView({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0284C7] mb-1">
-            <HeartPulse className="w-3.5 h-3.5 text-red-500 anim-heartbeat" />
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[var(--ff-link)] mb-1">
+            <HeartPulse className="w-3.5 h-3.5 text-red-500" />
             Centro Medico Futsal
           </div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B] flex items-center gap-2.5">
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)] flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
-              <HeartPulse className="w-5 h-5 text-red-500 anim-heartbeat" />
+              <HeartPulse className="w-5 h-5 text-red-500" />
             </span>
             Infermeria
           </h2>
-          <p className="text-sm text-[#5574A6] mt-0.5">
+          <p className="text-sm text-[var(--ff-text-muted)] mt-0.5">
             {customMode
               ? 'Visualizza esclusivamente i giocatori della tua rosa con stato medico e rientro previsto.'
               : 'Tieni sotto controllo gli infortuni, i giocatori in dubbio e i tempi di rientro di tutta la lega.'}
@@ -272,13 +272,13 @@ export function InfermeriaView({
             type="button"
             disabled={editablePlayers.length === 0}
             onClick={() => openReportModal()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-50 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Segnala infortunio
           </button>
         ) : (
-          <span className="px-3 py-1.5 rounded-lg bg-[#EEF6FF] border border-sky-200 text-xs font-medium text-[#4A6797]">
+          <span className="px-3 py-1.5 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs font-medium text-[var(--ff-text-muted)]">
             Sola lettura · Gestita dal creatore
           </span>
         )}
@@ -347,8 +347,8 @@ export function InfermeriaView({
             label: 'In recupero',
             value: counts.recupero,
             icon: Activity,
-            tone: 'text-[#0284C7]',
-            bg: 'bg-sky-50 border-sky-200',
+            tone: 'text-[var(--ff-link)]',
+            bg: 'bg-[var(--ff-surface-2)] border-[var(--ff-border)]',
           },
           {
             label: 'Disponibili',
@@ -362,7 +362,7 @@ export function InfermeriaView({
           return (
             <div key={kpi.label} className={`rounded-xl border p-4 bg-white shadow-xs`}>
               <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-semibold text-[#5574A6]">{kpi.label}</span>
+                <span className="text-xs font-semibold text-[var(--ff-text-muted)]">{kpi.label}</span>
                 <span className={`w-7 h-7 rounded-lg border flex items-center justify-center ${kpi.bg}`}>
                   <Icon className={`w-4 h-4 ${kpi.tone}`} />
                 </span>
@@ -376,19 +376,19 @@ export function InfermeriaView({
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 bg-white border border-sky-200 rounded-xl p-4 shadow-xs">
+      <div className="flex flex-wrap items-center gap-3 bg-white border border-[var(--ff-border)] rounded-xl p-4 shadow-xs">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-[#5574A6] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--ff-text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cerca giocatore, squadra o tipo infortunio..."
-            className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg pl-9 pr-3 py-2 text-sm text-[#0B2F6B] placeholder:text-[#7894BF] focus:outline-none focus:border-[#0EA5E9] focus:bg-white"
+            className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg pl-9 pr-3 py-2 text-sm text-[var(--ff-text)] placeholder:text-[#7894BF] focus:outline-none focus:border-[#6554D9] focus:bg-white"
           />
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#F4F9FF] border border-sky-200 rounded-lg overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg overflow-x-auto">
           {([
             ['ALL', 'Tutti'],
             ['infortunato', 'Infortunati'],
@@ -400,7 +400,7 @@ export function InfermeriaView({
               type="button"
               onClick={() => setStatusFilter(key)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap cursor-pointer ${
-                statusFilter === key ? 'bg-[#0EA5E9] text-white shadow-xs' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                statusFilter === key ? 'bg-[#6554D9] text-white shadow-xs' : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
               }`}
             >
               {label}
@@ -409,12 +409,12 @@ export function InfermeriaView({
         </div>
 
         {!customMode && myTeamIds.size > 0 && (
-          <div className="flex items-center gap-1 p-1 bg-[#F4F9FF] border border-sky-200 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg">
             <button
               type="button"
               onClick={() => setScopeFilter('ALL')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-                scopeFilter === 'ALL' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                scopeFilter === 'ALL' ? 'bg-[#6554D9] text-white' : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
               }`}
             >
               Tutta la lega
@@ -423,7 +423,7 @@ export function InfermeriaView({
               type="button"
               onClick={() => setScopeFilter('MINE')}
               className={`px-3 py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-                scopeFilter === 'MINE' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                scopeFilter === 'MINE' ? 'bg-[#6554D9] text-white' : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
               }`}
             >
               La mia rosa
@@ -434,14 +434,14 @@ export function InfermeriaView({
 
       {/* Injured Players List */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-sky-200 rounded-xl p-10 text-center shadow-xs">
+        <div className="bg-white border border-[var(--ff-border)] rounded-xl p-10 text-center shadow-xs">
           <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
             <Stethoscope className="w-7 h-7 text-emerald-600" />
           </div>
-          <h3 className="font-display font-bold text-[#0B2F6B] text-base mb-1">
+          <h3 className="font-display font-bold text-[var(--ff-text)] text-base mb-1">
             {injuredPlayers.length === 0 ? 'Infermeria vuota' : 'Nessun risultato'}
           </h3>
-          <p className="text-sm text-[#5574A6] max-w-md mx-auto mb-5">
+          <p className="text-sm text-[var(--ff-text-muted)] max-w-md mx-auto mb-5">
             {injuredPlayers.length === 0
               ? 'Ottime notizie! Tutti i calciatori della lega risultano al momento abili e disponibili per scendere in campo.'
               : 'Nessun giocatore infortunato corrisponde ai filtri selezionati.'}
@@ -450,7 +450,7 @@ export function InfermeriaView({
             <button
               type="button"
               onClick={() => openReportModal()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Registra un infortunio
@@ -467,7 +467,7 @@ export function InfermeriaView({
             return (
               <div
                 key={p.id}
-                className="bg-white border border-sky-200 rounded-xl p-4 shadow-xs flex flex-col gap-3.5"
+                className="bg-white border border-[var(--ff-border)] rounded-xl p-4 shadow-xs flex flex-col gap-3.5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
@@ -482,7 +482,7 @@ export function InfermeriaView({
                     />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-display font-bold text-[#0B2F6B] text-base truncate">
+                        <h3 className="font-display font-bold text-[var(--ff-text)] text-base truncate">
                           {p.firstName} {p.lastName}
                         </h3>
                         <span
@@ -492,7 +492,7 @@ export function InfermeriaView({
                           {p.role}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 mt-1 text-xs text-[#5574A6]">
+                      <div className="flex items-center gap-1.5 mt-1 text-xs text-[var(--ff-text-muted)]">
                         {team ? (
                           <>
                             <TeamCrest
@@ -502,7 +502,7 @@ export function InfermeriaView({
                               label={team.shortName}
                               size="xs"
                             />
-                            <span className="truncate font-medium text-[#2D4A7C]">{team.name}</span>
+                            <span className="truncate font-medium text-[var(--ff-text-muted)]">{team.name}</span>
                             {isStarter && (
                               <span className="px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-[10px] font-semibold text-red-700">
                                 Titolare
@@ -522,27 +522,27 @@ export function InfermeriaView({
                   </span>
                 </div>
 
-                <div className="rounded-lg bg-[#F4F9FF] border border-sky-100 p-3 space-y-2">
+                <div className="rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)] p-3 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#0B2F6B] flex items-center gap-1.5">
+                    <span className="font-semibold text-[var(--ff-text)] flex items-center gap-1.5">
                       <span className={`w-2 h-2 rounded-full ${SEVERITY_DOT_CLASSES[injury.severity]}`} />
                       {injury.type}
                     </span>
-                    <span className="text-[11px] font-medium text-[#5574A6]">
-                      Gravità: <strong className="text-[#0B2F6B]">{INJURY_SEVERITY_LABELS[injury.severity]}</strong>
+                    <span className="text-[11px] font-medium text-[var(--ff-text-muted)]">
+                      Gravità: <strong className="text-[var(--ff-text)]">{INJURY_SEVERITY_LABELS[injury.severity]}</strong>
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#5574A6]">
+                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-[var(--ff-text-muted)]">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#0EA5E9]" />
-                      Rientro previsto: <strong className="text-[#0B2F6B]">{injury.expectedReturn}</strong>
+                      <Clock className="w-3.5 h-3.5 text-[var(--ff-link)]" />
+                      Rientro previsto: <strong className="text-[var(--ff-text)]">{injury.expectedReturn}</strong>
                     </span>
                     {injury.reportedAt && (
                       <span>Segnalato: {injury.reportedAt}</span>
                     )}
                   </div>
                   {injury.notes && (
-                    <p className="text-xs text-[#2D4A7C] leading-relaxed pt-1 border-t border-sky-200/70">
+                    <p className="text-xs text-[var(--ff-text-muted)] leading-relaxed pt-1 border-t border-[var(--ff-border)]/70">
                       {injury.notes}
                     </p>
                   )}
@@ -553,7 +553,7 @@ export function InfermeriaView({
                     <button
                       type="button"
                       onClick={() => openReportModal(p)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F4F9FF] hover:bg-sky-100 border border-sky-200 text-xs font-semibold text-[#0B3B8C] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--ff-surface-2)] hover:bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs font-semibold text-[var(--ff-link)] cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       Aggiorna
@@ -591,13 +591,13 @@ export function InfermeriaView({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Calciatore *</label>
+            <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Calciatore *</label>
             <select
               required
               disabled={Boolean(editingPlayer?.injury)}
               value={form.playerId}
               onChange={(e) => setForm({ ...form, playerId: e.target.value })}
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2F6B] disabled:opacity-70 focus:outline-none focus:border-[#0EA5E9]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] disabled:opacity-70 focus:outline-none focus:border-[#6554D9]"
             >
               {editablePlayers.map((p) => {
                 const t = teams.find((tm) => tm.id === p.teamId);
@@ -612,11 +612,11 @@ export function InfermeriaView({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Stato *</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Stato *</label>
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value as InjuryStatus })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               >
                 <option value="infortunato">Infortunato (out)</option>
                 <option value="in_dubbio">In dubbio</option>
@@ -624,11 +624,11 @@ export function InfermeriaView({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Gravità *</label>
+              <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Gravità *</label>
               <select
                 value={form.severity}
                 onChange={(e) => setForm({ ...form, severity: e.target.value as InjurySeverity })}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2.5 text-sm text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               >
                 <option value="lieve">Lieve</option>
                 <option value="media">Media</option>
@@ -638,7 +638,7 @@ export function InfermeriaView({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Tipo di infortunio *</label>
+            <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Tipo di infortunio *</label>
             <input
               type="text"
               required
@@ -646,7 +646,7 @@ export function InfermeriaView({
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value })}
               placeholder="Es. Distorsione caviglia"
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
             />
             <div className="flex flex-wrap gap-1.5 mt-2">
               {COMMON_INJURY_TYPES.map((preset) => (
@@ -656,8 +656,8 @@ export function InfermeriaView({
                   onClick={() => setForm({ ...form, type: preset })}
                   className={`px-2 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
                     form.type === preset
-                      ? 'bg-[#0EA5E9] border-[#0EA5E9] text-white'
-                      : 'bg-white border-sky-200 text-[#5574A6] hover:border-sky-400 hover:text-[#0B2F6B]'
+                      ? 'bg-[#6554D9] border-[#6554D9] text-white'
+                      : 'bg-white border-[var(--ff-border)] text-[var(--ff-text-muted)] hover:border-[#6554D9] hover:text-[var(--ff-text)]'
                   }`}
                 >
                   {preset}
@@ -667,14 +667,14 @@ export function InfermeriaView({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Rientro previsto</label>
+            <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Rientro previsto</label>
             <input
               type="text"
               maxLength={40}
               value={form.expectedReturn}
               onChange={(e) => setForm({ ...form, expectedReturn: e.target.value })}
               placeholder="Es. 2 giornate o 15 gen"
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
             />
             <div className="flex flex-wrap gap-1.5 mt-2">
               {COMMON_RETURN_WINDOWS.map((win) => (
@@ -684,8 +684,8 @@ export function InfermeriaView({
                   onClick={() => setForm({ ...form, expectedReturn: win })}
                   className={`px-2 py-1 rounded-md text-[11px] font-medium border cursor-pointer transition-colors ${
                     form.expectedReturn === win
-                      ? 'bg-[#1256C9] border-[#1256C9] text-white'
-                      : 'bg-white border-sky-200 text-[#5574A6] hover:border-sky-400 hover:text-[#0B2F6B]'
+                      ? 'bg-[#6554D9] border-[#6554D9] text-white'
+                      : 'bg-white border-[var(--ff-border)] text-[var(--ff-text-muted)] hover:border-[#6554D9] hover:text-[var(--ff-text)]'
                   }`}
                 >
                   {win}
@@ -695,29 +695,29 @@ export function InfermeriaView({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Note mediche (opzionale)</label>
+            <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Note mediche (opzionale)</label>
             <textarea
               rows={2}
               maxLength={200}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Dettagli sul recupero o allenamenti differenziati..."
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2 text-sm text-[#0B2F6B] focus:outline-none focus:border-[#0EA5E9] resize-none"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9] resize-none"
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-sky-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[var(--ff-border)]">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+              className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
             >
               {saving ? 'Salvataggio...' : editingPlayer?.injury ? 'Aggiorna' : 'Salva in infermeria'}
             </button>

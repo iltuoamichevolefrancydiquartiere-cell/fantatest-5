@@ -59,7 +59,7 @@ type MatchViewTab = 'pitch' | 'votes' | 'events';
 
 const EVENT_META: Record<MatchEvent['type'], { label: string; color: string }> = {
   goal: { label: 'Gol', color: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-  save: { label: 'Parata', color: 'bg-sky-100 text-sky-800 border-sky-200' },
+  save: { label: 'Parata', color: 'bg-[var(--ff-surface-2)] text-[var(--ff-link)] border-[var(--ff-border)]' },
   yellow: { label: 'Ammonizione', color: 'bg-amber-100 text-amber-800 border-amber-200' },
   red: { label: 'Espulsione', color: 'bg-red-100 text-red-800 border-red-200' },
   sub: { label: 'Cambio', color: 'bg-slate-100 text-slate-700 border-slate-200' },
@@ -101,7 +101,7 @@ function formatScoreNum(n: number | null): string {
 function MiniBallBadge({ variant }: { variant: 'goal' | 'conceded' }) {
   return (
     <span className="relative inline-flex items-center justify-center w-[18px] h-[18px] anim-badge-pop">
-      <svg viewBox="0 0 24 24" className="w-[17px] h-[17px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+      <svg viewBox="0 0 24 24" className="w-[17px] h-[17px]">
         <circle cx="12" cy="12" r="10.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.6" />
         <polygon points="12,6.8 15.8,9.6 14.3,14.1 9.7,14.1 8.2,9.6" fill="#0F172A" />
         <line x1="12" y1="6.8" x2="12" y2="2" stroke="#0F172A" strokeWidth="1.3" />
@@ -193,7 +193,7 @@ export function MatchLiveView({
   const confettiPieces = useMemo(
     () =>
       Array.from({ length: 42 }, (_, idx) => {
-        const colors = ['#FACC15', '#38BDF8', '#34D399', '#F472B6', '#A78BFA', '#FFFFFF', '#FB923C'];
+        const colors = ['#D9F45B', '#6554D9', '#9388F0', '#55C78A', '#E9B85B', '#F5F4FC', '#E66B76'];
         const seed = (idx * 73 + 17) % 100;
         const drift = ((idx * 37) % 90) - 45;
         return {
@@ -555,7 +555,7 @@ export function MatchLiveView({
         {/* Portrait + Floating Event Badges */}
         <div className="relative mx-auto">
           <div
-            className={`rounded-full p-[2px] shadow-[0_6px_14px_rgba(0,0,0,0.38)] transition-shadow group-hover:shadow-[0_8px_18px_rgba(255,255,255,0.28)] ${
+            className={`rounded-full p-[2px] shadow-sm transition-shadow group-hover:shadow-sm ${
               slot.isMvp
                 ? 'bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500'
                 : 'bg-white/85'
@@ -606,7 +606,7 @@ export function MatchLiveView({
             )}
             {assists > 0 && (
               <span
-                className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-sky-100 border border-sky-400 text-[#0B3B8C] shadow-sm anim-badge-pop"
+                className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-[var(--ff-surface-2)] border border-[#6554D9] text-[var(--ff-link)] shadow-sm anim-badge-pop"
                 title={`${assists} Assist`}
               >
                 <Footprints className="w-2.5 h-2.5" />
@@ -614,7 +614,7 @@ export function MatchLiveView({
             )}
             {slot.isInjured && (
               <span
-                className="inline-flex items-center justify-center w-[17px] h-[17px] rounded-full bg-red-500 border border-white text-white shadow-sm anim-heartbeat"
+                className="inline-flex items-center justify-center w-[17px] h-[17px] rounded-full bg-red-500 border border-white text-white shadow-sm"
                 title="Infortunato"
               >
                 <HeartPulse className="w-2.5 h-2.5" />
@@ -623,18 +623,18 @@ export function MatchLiveView({
           </div>
         </div>
 
-        {/* Dual Split Score Pill (White Base Vote | Light-Blue FantaVote) */}
-        <div className="-mt-2 flex items-center rounded-full overflow-hidden shadow-[0_3px_8px_rgba(0,0,0,0.35)] border border-white/80 text-[10px] sm:text-[11px] font-mono font-extrabold tabular-nums leading-none">
-          <span className="min-w-[26px] sm:min-w-[30px] px-1.5 py-[3px] bg-white text-[#0B2A5B] text-center">
+        {/* Dual Split Score Pill (White Base Vote | Electric Lime FantaVote) */}
+        <div className="-mt-2 flex items-center rounded-full overflow-hidden shadow-sm border border-[#19172D]/40 text-[10px] sm:text-[11px] font-mono font-extrabold tabular-nums leading-none">
+          <span className="min-w-[26px] sm:min-w-[30px] px-1.5 py-[3px] bg-[#19172D] text-[#F5F4FC] text-center">
             {formatScoreNum(slot.baseVote)}
           </span>
-          <span className="min-w-[28px] sm:min-w-[32px] px-1.5 py-[3px] bg-[#CBEAFF] text-[#0B3B8C] text-center border-l border-sky-200/80">
+          <span className="min-w-[28px] sm:min-w-[32px] px-1.5 py-[3px] bg-[#D9F45B] text-[#19172D] text-center border-l border-[#19172D]/30">
             {formatScoreNum(slot.totalVote)}
           </span>
         </div>
 
         {/* Player Name */}
-        <span className="mt-1 px-1.5 py-[1px] rounded text-[10px] sm:text-[11px] font-display font-bold text-white whitespace-nowrap max-w-[92px] truncate drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+        <span className="mt-1 px-1.5 py-[1px] rounded text-[10px] sm:text-[11px] font-display font-bold text-white whitespace-nowrap max-w-[92px] truncate">
           {slot.shortName}
         </span>
         {match.status === 'played' && (() => {
@@ -642,7 +642,7 @@ export function MatchLiveView({
           const replacedBy = autoMap.replacedByMap[slot.playerId];
           if (replacedBy) {
             return (
-              <span className="mt-0.5 px-1.5 py-[1px] rounded-full bg-amber-500/90 text-[#082452] text-[8px] font-extrabold leading-none shadow-sm whitespace-nowrap">
+              <span className="mt-0.5 px-1.5 py-[1px] rounded-full bg-amber-500/90 text-[var(--ff-text)] text-[8px] font-extrabold leading-none shadow-sm whitespace-nowrap">
                 ↓ {shortPlayerName(replacedBy.inPlayerName)}
               </span>
             );
@@ -664,7 +664,7 @@ export function MatchLiveView({
   const benchRowsCount = Math.max(homeData.bench.length, awayData.bench.length);
 
   return (
-    <div className="relative max-w-[540px] mx-auto rounded-[28px] overflow-hidden shadow-[0_24px_60px_rgba(8,36,82,0.32)] bg-[#0A1830] border border-sky-300/30 anim-slide-up">
+    <div className="relative max-w-[540px] mx-auto rounded-2xl overflow-hidden shadow-lg bg-[#252344] border border-[#393451] anim-slide-up">
       {/* === CONFETTI CELEBRATION OVERLAY WHEN USER WINS === */}
       {userWon && showConfetti && (
         <div
@@ -692,21 +692,8 @@ export function MatchLiveView({
         </div>
       )}
 
-      {/* === HEADER HERO SCOREBOARD (Animated Blue -> Royal Indigo Aurora) === */}
-      <div className="relative jersey-aura-bg text-white pt-4 pb-0 overflow-hidden">
-        {/* Soft moving radial glow orbs behind jerseys & score */}
-        <div
-          className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[380px] h-[220px] rounded-full bg-sky-300/28 blur-3xl anim-float"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute bottom-10 -left-10 w-[180px] h-[180px] rounded-full bg-cyan-300/35 blur-3xl anim-orb-a"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute bottom-8 -right-10 w-[190px] h-[190px] rounded-full bg-indigo-400/40 blur-3xl anim-orb-b"
-          aria-hidden="true"
-        />
+      {/* === HEADER HERO SCOREBOARD === */}
+      <div className="relative jersey-aura-bg text-[#F5F4FC] pt-4 pb-0 overflow-hidden">
 
         {/* Top navigation row */}
         <div className="relative z-10 px-4 flex items-center justify-between gap-2">
@@ -731,9 +718,9 @@ export function MatchLiveView({
             <div className="min-w-0 leading-tight">
               <div className="text-xs font-display font-bold text-white truncate flex items-center gap-1">
                 <span className="truncate">{league.name}</span>
-                <ChevronDown className="w-3 h-3 text-sky-200 shrink-0" />
+                <ChevronDown className="w-3 h-3 text-[#9388F0] shrink-0" />
               </div>
-              <div className="text-[10px] text-sky-100/90 truncate">
+              <div className="text-[10px] text-[#AAA5B8]/90 truncate">
                 G{match.matchday} · {match.leg === 'andata' ? 'Andata' : 'Ritorno'}
               </div>
             </div>
@@ -748,11 +735,11 @@ export function MatchLiveView({
               title={match.isDerby ? 'Derby attivo (+0.5 casa)' : 'Segna come Derby (+0.5 casa)'}
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                 match.isDerby
-                  ? 'bg-amber-400 text-[#082452] shadow-md'
+                  ? 'bg-amber-400 text-[var(--ff-text)] shadow-md'
                   : 'bg-white/15 hover:bg-white/25 text-white'
               }`}
             >
-              <Flame className={`w-4 h-4 ${match.isDerby ? 'anim-wiggle' : ''}`} />
+              <Flame className={`w-4 h-4 ${match.isDerby ? '' : ''}`} />
             </button>
           ) : (
             <div className="w-9 h-9 shrink-0" />
@@ -766,11 +753,10 @@ export function MatchLiveView({
               type="button"
               onClick={() => setConfettiRound((r) => r + 1)}
               title="Clicca per lanciare di nuovo i confetti!"
-              className="anim-win-banner inline-flex items-center gap-2 px-6 py-2 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-300 text-[#082452] font-display font-black text-lg sm:text-xl tracking-wide shadow-[0_8px_24px_rgba(250,204,21,0.5)] border-2 border-white/80 cursor-pointer hover:scale-105 transition-transform"
+              className="anim-win-banner inline-flex items-center gap-2 px-5 py-1.5 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] font-display font-extrabold text-base sm:text-lg tracking-wide cursor-pointer transition-colors"
             >
-              <Trophy className="w-5 h-5 text-[#082452] anim-wiggle" />
+              <Trophy className="w-4 h-4 text-[#19172D]" />
               <span>HAI VINTO</span>
-              <Sparkles className="w-4 h-4 text-[#082452]" />
             </button>
           </div>
         )}
@@ -781,20 +767,20 @@ export function MatchLiveView({
             <h2 className="font-display font-extrabold text-[15px] sm:text-lg leading-tight truncate drop-shadow-sm">
               {match.homeTeamName}
             </h2>
-            <div className="text-[11px] font-mono text-sky-200/95 mt-0.5">
+            <div className="text-[11px] font-mono text-[#9388F0]/95 mt-0.5">
               {homeTeam?.formation === 'custom' ? 'Custom' : (homeTeam?.formation || '1-2-1')}
             </div>
           </div>
 
           <div className="text-center px-2 anim-score-pop">
-            <div className="font-display font-black text-[34px] sm:text-[42px] leading-none tracking-tight tabular-nums drop-shadow-[0_3px_10px_rgba(0,0,0,0.3)]">
-              {match.homeGoals} <span className="text-sky-200/80 font-bold">-</span> {match.awayGoals}
+            <div className="font-display font-black text-[34px] sm:text-[42px] leading-none tracking-tight tabular-nums">
+              {match.homeGoals} <span className="text-[#9388F0]/80 font-bold">-</span> {match.awayGoals}
             </div>
-            <div className="text-[12px] font-mono font-semibold text-sky-100/95 mt-1 tabular-nums">
+            <div className="text-[12px] font-mono font-semibold text-[#AAA5B8]/95 mt-1 tabular-nums">
               {formatScoreNum(computedHomePts)} - {formatScoreNum(computedAwayPts)}
             </div>
             {(homeAutoSub.countedCount > 0 || awayAutoSub.countedCount > 0) && (
-              <div className="text-[10px] font-mono text-sky-200/85 mt-0.5 tabular-nums">
+              <div className="text-[10px] font-mono text-[#9388F0]/85 mt-0.5 tabular-nums">
                 Media {formatScoreNum(computedHomeAvg)} - {formatScoreNum(computedAwayAvg)}
               </div>
             )}
@@ -804,7 +790,7 @@ export function MatchLiveView({
             <h2 className="font-display font-extrabold text-[15px] sm:text-lg leading-tight truncate drop-shadow-sm">
               {match.awayTeamName}
             </h2>
-            <div className="text-[11px] font-mono text-sky-200/95 mt-0.5">
+            <div className="text-[11px] font-mono text-[#9388F0]/95 mt-0.5">
               {awayTeam?.formation === 'custom' ? 'Custom' : (awayTeam?.formation || '1-2-1')}
             </div>
           </div>
@@ -817,13 +803,13 @@ export function MatchLiveView({
             <div className="absolute left-0 bottom-2 opacity-30 scale-[1.45] pointer-events-none">
               <TeamCrest
                 crestKey={homeTeam?.crestKey || 'shield'}
-                primaryColor={homeTeam?.primaryColor || '#0EA5E9'}
+                primaryColor={homeTeam?.primaryColor || '#6554D9'}
                 secondaryColor={homeTeam?.secondaryColor || '#FFFFFF'}
                 label={homeTeam?.shortName || match.homeTeamName}
                 size="md"
               />
             </div>
-            <div className="relative z-10 anim-jersey-left drop-shadow-[0_12px_18px_rgba(0,0,0,0.42)]">
+            <div className="relative z-10">
               <TeamJersey
                 kit={resolveTeamKit(homeTeam)}
                 size="md"
@@ -839,13 +825,13 @@ export function MatchLiveView({
             <div className="absolute right-0 bottom-2 opacity-30 scale-[1.45] pointer-events-none">
               <TeamCrest
                 crestKey={awayTeam?.crestKey || 'shield'}
-                primaryColor={awayTeam?.primaryColor || '#1256C9'}
+                primaryColor={awayTeam?.primaryColor || '#6554D9'}
                 secondaryColor={awayTeam?.secondaryColor || '#FFFFFF'}
                 label={awayTeam?.shortName || match.awayTeamName}
                 size="md"
               />
             </div>
-            <div className="relative z-10 anim-jersey-right drop-shadow-[0_12px_18px_rgba(0,0,0,0.42)]">
+            <div className="relative z-10">
               <TeamJersey
                 kit={resolveTeamKit(awayTeam)}
                 size="md"
@@ -861,7 +847,7 @@ export function MatchLiveView({
         <svg
           viewBox="0 0 540 28"
           preserveAspectRatio="none"
-          className="relative z-20 block w-full h-7 -mb-px text-[#0A1830]"
+          className="relative z-20 block w-full h-7 -mb-px text-[#19172D]"
           aria-hidden="true"
         >
           <path d="M 0 0 Q 270 30 540 0 L 540 28 L 0 28 Z" fill="currentColor" />
@@ -878,7 +864,7 @@ export function MatchLiveView({
       {activeTab === 'pitch' && (
         <div className="px-3 pt-1 pb-5 space-y-5">
           {/* Vertical Split Green Futsal Pitch */}
-          <div className="relative w-full max-w-[488px] mx-auto aspect-[10/16] rounded-[24px] overflow-hidden bg-gradient-to-b from-[#1F9B52] via-[#27AE60] to-[#1D8D4D] border-[3px] border-[#5BE08C]/60 shadow-[0_14px_34px_rgba(0,0,0,0.45)]">
+          <div className="relative w-full max-w-[488px] mx-auto aspect-[10/16] rounded-xl overflow-hidden bg-gradient-to-b from-[#1F9B52] via-[#27AE60] to-[#1D8D4D] border-2 border-[#393451] shadow-md">
             {/* Alternating grass bands for classic stadium pitch texture */}
             <div
               className="absolute inset-0 pointer-events-none opacity-15"
@@ -921,13 +907,13 @@ export function MatchLiveView({
 
             {loading ? (
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="px-4 py-2 rounded-full bg-[#082452]/80 text-white text-xs font-semibold animate-pulse">
+                <div className="px-4 py-2 rounded-full bg-[#19172D]/80 text-white text-xs font-semibold animate-pulse">
                   Caricamento formazioni...
                 </div>
               </div>
             ) : homeData.starters.length === 0 && awayData.starters.length === 0 ? (
               <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
-                <div className="px-5 py-4 rounded-2xl bg-[#082452]/80 border border-white/20 text-xs text-sky-100 max-w-xs">
+                <div className="px-5 py-4 rounded-2xl bg-[#19172D]/80 border border-white/20 text-xs text-[#AAA5B8] max-w-xs">
                   Formazioni non ancora schierate per questa gara. Appena i mister salvano i 5 titolari li vedrai qui sul campo!
                 </div>
               </div>
@@ -944,17 +930,17 @@ export function MatchLiveView({
           {/* === PANCHINE SECTION (Exact replica dark pill header + 2 columns) === */}
           <section className="space-y-3 pt-1">
             <div className="flex justify-center">
-              <span className="inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full bg-[#16294A] border border-sky-300/25 text-xs font-display font-bold text-white shadow-sm">
+              <span className="inline-flex items-center gap-1.5 px-5 py-1.5 rounded-full bg-[#252344] border border-[#6554D9]/25 text-xs font-display font-bold text-white shadow-sm">
                 Panchine
               </span>
             </div>
 
             {benchRowsCount === 0 ? (
-              <div className="py-4 text-center text-xs text-sky-200/70">
+              <div className="py-4 text-center text-xs text-[#9388F0]/70">
                 Nessuna riserva registrata in panchina.
               </div>
             ) : (
-              <div className="divide-y divide-white/10 rounded-2xl bg-[#102242]/90 border border-white/10 overflow-hidden">
+              <div className="divide-y divide-white/10 rounded-2xl bg-[#252344]/90 border border-white/10 overflow-hidden">
                 {Array.from({ length: benchRowsCount }).map((_, idx) => {
                   const hb = homeData.bench[idx];
                   const ab = awayData.bench[idx];
@@ -973,7 +959,7 @@ export function MatchLiveView({
                           }`}
                         >
                           <span
-                            className="w-5 h-5 rounded-full flex items-center justify-center font-mono text-[9px] font-black text-white shrink-0"
+                            className="w-5 h-5 rounded-full flex items-center justify-center font-mono text-[10px] font-black text-white shrink-0"
                             style={{ backgroundColor: FUTSAL_ROLE_COLORS[hb.role] }}
                           >
                             {ROLE_BADGE_LETTER[hb.role]}
@@ -990,16 +976,16 @@ export function MatchLiveView({
                           <span className="text-[11px] font-semibold text-white truncate flex-1">
                             {hb.shortName}
                             {match.status === 'played' && homeAutoSub.replacedForMap[hb.playerId] && (
-                              <span className="block text-[9px] font-medium text-emerald-300 truncate">
+                              <span className="block text-[10px] font-medium text-emerald-300 truncate">
                                 ↑ per {shortPlayerName(homeAutoSub.replacedForMap[hb.playerId].outPlayerName)}
                               </span>
                             )}
                           </span>
-                          <div className="flex items-center rounded-md overflow-hidden text-[9px] font-mono font-bold tabular-nums shrink-0 border border-white/20">
-                            <span className="px-1.5 py-0.5 bg-white text-[#0B2A5B]">
+                          <div className="flex items-center rounded-md overflow-hidden text-[10px] font-mono font-bold tabular-nums shrink-0 border border-white/20">
+                            <span className="px-1.5 py-0.5 bg-white text-[var(--ff-text)]">
                               {formatScoreNum(hb.baseVote)}
                             </span>
-                            <span className="px-1.5 py-0.5 bg-[#CBEAFF] text-[#0B3B8C]">
+                            <span className="px-1.5 py-0.5 bg-[#D9F45B] text-[#19172D]">
                               {formatScoreNum(hb.totalVote)}
                             </span>
                           </div>
@@ -1017,18 +1003,18 @@ export function MatchLiveView({
                             !ab.perf && match.status === 'played' ? 'opacity-55' : ''
                           }`}
                         >
-                          <div className="flex items-center rounded-md overflow-hidden text-[9px] font-mono font-bold tabular-nums shrink-0 border border-white/20">
-                            <span className="px-1.5 py-0.5 bg-white text-[#0B2A5B]">
+                          <div className="flex items-center rounded-md overflow-hidden text-[10px] font-mono font-bold tabular-nums shrink-0 border border-white/20">
+                            <span className="px-1.5 py-0.5 bg-white text-[var(--ff-text)]">
                               {formatScoreNum(ab.baseVote)}
                             </span>
-                            <span className="px-1.5 py-0.5 bg-[#CBEAFF] text-[#0B3B8C]">
+                            <span className="px-1.5 py-0.5 bg-[#D9F45B] text-[#19172D]">
                               {formatScoreNum(ab.totalVote)}
                             </span>
                           </div>
                           <span className="text-[11px] font-semibold text-white truncate flex-1">
                             {ab.shortName}
                             {match.status === 'played' && awayAutoSub.replacedForMap[ab.playerId] && (
-                              <span className="block text-[9px] font-medium text-emerald-300 truncate">
+                              <span className="block text-[10px] font-medium text-emerald-300 truncate">
                                 ↑ per {shortPlayerName(awayAutoSub.replacedForMap[ab.playerId].outPlayerName)}
                               </span>
                             )}
@@ -1043,7 +1029,7 @@ export function MatchLiveView({
                             size="xs"
                           />
                           <span
-                            className="w-5 h-5 rounded-full flex items-center justify-center font-mono text-[9px] font-black text-white shrink-0"
+                            className="w-5 h-5 rounded-full flex items-center justify-center font-mono text-[10px] font-black text-white shrink-0"
                             style={{ backgroundColor: FUTSAL_ROLE_COLORS[ab.role] }}
                           >
                             {ROLE_BADGE_LETTER[ab.role]}
@@ -1070,12 +1056,12 @@ export function MatchLiveView({
           ].map((side) => (
             <section
               key={side.title}
-              className="rounded-2xl bg-white border border-sky-200 p-4 shadow-sm space-y-2.5"
+              className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-sm space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <Shield className="w-4 h-4 text-[#1256C9] shrink-0" />
-                  <h3 className="font-display font-bold text-[#0B2F6B] text-sm truncate">
+                  <Shield className="w-4 h-4 text-[var(--ff-link)] shrink-0" />
+                  <h3 className="font-display font-bold text-[var(--ff-text)] text-sm truncate">
                     {side.title}
                   </h3>
                 </div>
@@ -1087,11 +1073,11 @@ export function MatchLiveView({
               </div>
 
               {side.rows.length === 0 ? (
-                <div className="py-5 text-center text-xs text-[#5574A6]">
+                <div className="py-5 text-center text-xs text-[var(--ff-text-muted)]">
                   Pagelle non ancora inserite per questa squadra.
                 </div>
               ) : (
-                <div className="divide-y divide-sky-100">
+                <div className="divide-y divide-[var(--ff-border)]">
                   {side.rows.map((p) => {
                     const breakdown = calculateCustomPerformancePoints(
                       p,
@@ -1104,31 +1090,31 @@ export function MatchLiveView({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span
-                              className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold text-white"
+                              className="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold text-white"
                               style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
                             >
                               {p.role}
                             </span>
-                            <span className="text-xs font-bold text-[#0B2F6B] truncate">
+                            <span className="text-xs font-bold text-[var(--ff-text)] truncate">
                               {p.playerName}
                             </span>
                             {p.isCaptain && (
-                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
                                 C
                               </span>
                             )}
                             {p.isViceCaptain && (
-                              <span className="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[9px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[var(--ff-surface-2)] text-[var(--ff-link)] text-[10px] font-bold">
                                 V
                               </span>
                             )}
                             {p.isMvp && (
-                              <span className="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[9px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">
                                 MVP
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#5574A6] mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                          <div className="text-[11px] text-[var(--ff-text-muted)] mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
                             <span>Base: <strong>{breakdown.baseVote}</strong></span>
                             <span>
                               Bonus/Malus:{' '}
@@ -1151,11 +1137,11 @@ export function MatchLiveView({
                             )}
                           </div>
                         </div>
-                        <div className="flex items-center rounded-full overflow-hidden border border-sky-200 text-xs font-mono font-extrabold tabular-nums shrink-0">
-                          <span className="px-2 py-1 bg-[#F4F9FF] text-[#0B2A5B]">
+                        <div className="flex items-center rounded-full overflow-hidden border border-[var(--ff-border)] text-xs font-mono font-extrabold tabular-nums shrink-0">
+                          <span className="px-2 py-1 bg-[var(--ff-surface-2)] text-[var(--ff-text)]">
                             {formatScoreNum(breakdown.baseVote)}
                           </span>
-                          <span className="px-2.5 py-1 bg-[#CBEAFF] text-[#0B3B8C]">
+                          <span className="px-2.5 py-1 bg-[#D9F45B] text-[#19172D]">
                             {formatScoreNum(p.fantasyPoints)}
                           </span>
                         </div>
@@ -1175,17 +1161,17 @@ export function MatchLiveView({
           {isAdmin && (
             <form
               onSubmit={handleSendPush}
-              className="rounded-2xl bg-white border border-sky-200 p-4 shadow-sm space-y-3"
+              className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-sm space-y-3"
             >
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0B2F6B]">
-                <Bell className="w-4 h-4 text-[#0EA5E9] anim-wiggle" />
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--ff-text)]">
+                <Bell className="w-4 h-4 text-[var(--ff-link)]" />
                 Invia notifica push live (solo creatore)
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={notifType}
                   onChange={(e) => setNotifType(e.target.value as LeagueNotificationType)}
-                  className="bg-[#F4F9FF] border border-sky-200 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#0B2F6B]"
+                  className="bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-2.5 py-2 text-xs font-semibold text-[var(--ff-text)]"
                 >
                   <option value="goal">Gol</option>
                   <option value="assist">Assist</option>
@@ -1201,7 +1187,7 @@ export function MatchLiveView({
                   value={notifMinute}
                   onChange={(e) => setNotifMinute(Number(e.target.value))}
                   placeholder="Minuto"
-                  className="bg-[#F4F9FF] border border-sky-200 rounded-lg px-2.5 py-2 text-xs font-mono text-[#0B2F6B]"
+                  className="bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-2.5 py-2 text-xs font-mono text-[var(--ff-text)]"
                 />
                 <input
                   type="text"
@@ -1209,12 +1195,12 @@ export function MatchLiveView({
                   value={notifPlayer}
                   onChange={(e) => setNotifPlayer(e.target.value)}
                   placeholder="Nome giocatore..."
-                  className="col-span-2 bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-2 text-xs text-[#0B2F6B]"
+                  className="col-span-2 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-2 text-xs text-[var(--ff-text)]"
                 />
                 <select
                   value={notifTeamId}
                   onChange={(e) => setNotifTeamId(e.target.value)}
-                  className="bg-[#F4F9FF] border border-sky-200 rounded-lg px-2.5 py-2 text-xs text-[#0B2F6B]"
+                  className="bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-2.5 py-2 text-xs text-[var(--ff-text)]"
                 >
                   <option value={match.homeTeamId}>{match.homeTeamName}</option>
                   <option value={match.awayTeamId}>{match.awayTeamName}</option>
@@ -1222,7 +1208,7 @@ export function MatchLiveView({
                 <button
                   type="submit"
                   disabled={busy}
-                  className="px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-bold cursor-pointer"
                 >
                   Invia Push
                 </button>
@@ -1230,15 +1216,15 @@ export function MatchLiveView({
             </form>
           )}
 
-          <section className="rounded-2xl bg-white border border-sky-200 p-4 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white border border-[var(--ff-border)] p-4 shadow-sm space-y-3">
             <div className="flex items-center gap-2">
-              <Target className="w-4 h-4 text-[#0EA5E9]" />
-              <h3 className="font-display font-bold text-[#0B2F6B] text-sm">Cronaca & eventi</h3>
+              <Target className="w-4 h-4 text-[var(--ff-link)]" />
+              <h3 className="font-display font-bold text-[var(--ff-text)] text-sm">Cronaca & eventi</h3>
             </div>
             {loading ? (
-              <div className="py-6 text-center text-xs text-[#5574A6]">Caricamento tabellino...</div>
+              <div className="py-6 text-center text-xs text-[var(--ff-text-muted)]">Caricamento tabellino...</div>
             ) : events.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#5574A6]">
+              <div className="py-6 text-center text-xs text-[var(--ff-text-muted)]">
                 Nessun evento cronologico registrato per questa partita.
               </div>
             ) : (
@@ -1290,8 +1276,8 @@ export function MatchLiveView({
               onClick={() => setActiveTab(tab.id)}
               className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-all cursor-pointer ${
                 active
-                  ? 'bg-sky-500/20 text-[#38BDF8] scale-[1.03]'
-                  : 'text-sky-100/60 hover:text-white hover:bg-white/5'
+                  ? 'bg-[var(--ff-surface-2)]0/20 text-[var(--ff-link)] scale-[1.03]'
+                  : 'text-[#AAA5B8]/60 hover:text-white hover:bg-white/5'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -1308,7 +1294,7 @@ export function MatchLiveView({
           onClick={() => setInspected(null)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-white border border-sky-200 p-5 shadow-2xl space-y-4 anim-pop-in"
+            className="w-full max-w-sm rounded-2xl bg-white border border-[var(--ff-border)] p-5 shadow-md space-y-4 anim-pop-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -1323,7 +1309,7 @@ export function MatchLiveView({
                   size="md"
                 />
                 <div className="min-w-0">
-                  <div className="font-display font-bold text-base text-[#0B2F6B] truncate">
+                  <div className="font-display font-bold text-base text-[var(--ff-text)] truncate">
                     {inspected.name}
                   </div>
                   <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
@@ -1333,7 +1319,7 @@ export function MatchLiveView({
                     >
                       {inspected.role}
                     </span>
-                    <span className="text-xs text-[#5574A6]">
+                    <span className="text-xs text-[var(--ff-text-muted)]">
                       {inspected.isHome ? match.homeTeamName : match.awayTeamName}
                     </span>
                   </div>
@@ -1343,27 +1329,27 @@ export function MatchLiveView({
                 type="button"
                 onClick={() => setInspected(null)}
                 aria-label="Chiudi"
-                className="w-8 h-8 rounded-full bg-sky-50 hover:bg-sky-100 flex items-center justify-center text-[#0B3B8C] cursor-pointer"
+                className="w-8 h-8 rounded-full bg-[var(--ff-surface-2)] hover:bg-[var(--ff-surface-2)] flex items-center justify-center text-[var(--ff-link)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {!inspected.perf ? (
-              <div className="py-4 rounded-xl bg-[#F4F9FF] border border-sky-200 text-center text-xs text-[#5574A6]">
+              <div className="py-4 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-center text-xs text-[var(--ff-text-muted)]">
                 Nessun voto ancora inserito per questo calciatore in questa gara.
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="p-2.5 rounded-xl bg-[#F4F9FF] border border-sky-200">
-                    <div className="text-[10px] text-[#5574A6]">Voto base</div>
-                    <div className="font-mono font-extrabold text-lg text-[#0B2A5B] tabular-nums">
+                  <div className="p-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
+                    <div className="text-[10px] text-[var(--ff-text-muted)]">Voto base</div>
+                    <div className="font-mono font-extrabold text-lg text-[var(--ff-text)] tabular-nums">
                       {formatScoreNum(inspected.baseVote)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#F4F9FF] border border-sky-200">
-                    <div className="text-[10px] text-[#5574A6]">Bonus/Malus</div>
+                  <div className="p-2.5 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
+                    <div className="text-[10px] text-[var(--ff-text-muted)]">Bonus/Malus</div>
                     <div
                       className={`font-mono font-extrabold text-lg tabular-nums ${
                         inspected.bonusTotal >= 0 ? 'text-emerald-600' : 'text-red-600'
@@ -1372,9 +1358,9 @@ export function MatchLiveView({
                       {inspected.bonusTotal >= 0 ? `+${formatScoreNum(inspected.bonusTotal)}` : formatScoreNum(inspected.bonusTotal)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#CBEAFF] border border-sky-300">
-                    <div className="text-[10px] text-[#0B3B8C] font-semibold">FantaVoto</div>
-                    <div className="font-mono font-black text-lg text-[#0B3B8C] tabular-nums">
+                  <div className="p-2.5 rounded-xl bg-[#D9F45B] border border-[#19172D]/20">
+                    <div className="text-[10px] text-[#19172D]/75 font-semibold">FantaVoto</div>
+                    <div className="font-mono font-black text-lg text-[#19172D] tabular-nums">
                       {formatScoreNum(inspected.totalVote)}
                     </div>
                   </div>
@@ -1387,7 +1373,7 @@ export function MatchLiveView({
                     </span>
                   )}
                   {inspected.perf.assists > 0 && (
-                    <span className="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+                    <span className="px-2.5 py-1 rounded-full bg-[var(--ff-surface-2)] text-[var(--ff-link)]">
                       👟 {inspected.perf.assists} Assist
                     </span>
                   )}

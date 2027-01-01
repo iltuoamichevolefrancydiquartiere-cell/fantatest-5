@@ -74,12 +74,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
     name: '',
     shortName: '',
     crestKey: 'shield',
-    primaryColor: '#0EA5E9',
+    primaryColor: '#6554D9',
     secondaryColor: '#FFFFFF',
     credits: 500,
     formation: '1-2-1' as FutsalFormation,
   });
-  const [kitForm, setKitForm] = useState<TeamKit>(() => createDefaultTeamKit('#0EA5E9', '#FFFFFF'));
+  const [kitForm, setKitForm] = useState<TeamKit>(() => createDefaultTeamKit('#6554D9', '#FFFFFF'));
 
   const userEmailLower = (user.email || '').trim().toLowerCase();
   const isCustomLeagueActive = isCustomLeague(league);
@@ -134,7 +134,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
 
   if (!league) {
     return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#4A6797] shadow-xs">
+      <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)] shadow-xs">
         Seleziona o crea una lega per gestire squadre e formazioni 5 vs 5.
       </div>
     );
@@ -169,12 +169,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       name: '',
       shortName: '',
       crestKey: 'shield',
-      primaryColor: '#0EA5E9',
+      primaryColor: '#6554D9',
       secondaryColor: '#FFFFFF',
       credits: league.initialCredits,
       formation: '1-2-1',
     });
-    setKitForm(createDefaultTeamKit('#0EA5E9', '#FFFFFF'));
+    setKitForm(createDefaultTeamKit('#6554D9', '#FFFFFF'));
     setError('');
     setModalOpen(true);
   };
@@ -532,8 +532,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">Squadre e tattica 5 vs 5</h2>
-          <p className="text-sm text-[#4A6797] mt-1">
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)]">Squadre e tattica 5 vs 5</h2>
+          <p className="text-sm text-[var(--ff-text-muted)] mt-1">
             Personalizza nome, stemma, colori RGB, modulo Futsal, 5 titolari, panchina e capitano.
           </p>
         </div>
@@ -541,14 +541,14 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer card-interactive"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-sm font-semibold cursor-pointer card-interactive"
           >
             <Plus className="w-4 h-4" />
             Nuova squadra
           </button>
         ) : (
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 border border-sky-200 text-xs font-medium text-[#0B3B8C]">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0EA5E9]" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-xs font-medium text-[var(--ff-link)]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[var(--ff-link)]" />
             Max 1 squadra per utente
           </span>
         )}
@@ -566,13 +566,13 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       )}
 
       {teams.length === 0 ? (
-        <div className="p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs">
-          <p className="text-sm text-[#4A6797] mb-4">Nessuna squadra creata in questa lega.</p>
+        <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center shadow-xs">
+          <p className="text-sm text-[var(--ff-text-muted)] mb-4">Nessuna squadra creata in questa lega.</p>
           {canCreateTeam && (
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-sm font-semibold cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Crea la tua squadra
@@ -597,10 +597,10 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                   onClick={() => setSelectedTeamId(t.id)}
                   className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer flex items-center gap-3 shadow-xs ${
                     selected
-                      ? 'bg-sky-50 border-[#0EA5E9] ring-1 ring-[#0EA5E9]'
+                      ? 'bg-[var(--ff-surface-2)] border-[#6554D9] ring-1 ring-[#6554D9]'
                       : isMine
-                      ? 'bg-white border-sky-300 hover:border-[#0EA5E9]'
-                      : 'bg-white/85 border-slate-200 hover:border-sky-300'
+                      ? 'bg-white border-[#6554D9] hover:border-[#6554D9]'
+                      : 'bg-white/85 border-slate-200 hover:border-[#6554D9]'
                   }`}
                 >
                   <TeamCrest
@@ -611,8 +611,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                     size="sm"
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold text-sm text-[#0B2F6B] truncate">{t.name}</div>
-                    <div className="text-xs text-[#5574A6] tabular-nums">
+                    <div className="font-semibold text-sm text-[var(--ff-text)] truncate">{t.name}</div>
+                    <div className="text-xs text-[var(--ff-text-muted)] tabular-nums">
                       {count} gioc. · {t.credits} cr · {isMine ? 'La tua' : 'Sola lettura'}
                     </div>
                   </div>
@@ -629,15 +629,15 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
           </div>
 
           {!activeTeam && (
-            <div className="xl:col-span-9 p-10 rounded-xl bg-white border border-sky-200 text-center shadow-xs space-y-4">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#EEF6FF] border border-sky-200 flex items-center justify-center text-[#0B3B8C]">
+            <div className="xl:col-span-9 p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center shadow-xs space-y-4">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] flex items-center justify-center text-[var(--ff-link)]">
                 <Shirt className="w-7 h-7" />
               </div>
               <div>
-                <h3 className="font-display font-bold text-lg text-[#0B2F6B]">
+                <h3 className="font-display font-bold text-lg text-[var(--ff-text)]">
                   Non hai ancora creato la tua squadra
                 </h3>
-                <p className="text-sm text-[#4A6797] mt-1 max-w-md mx-auto">
+                <p className="text-sm text-[var(--ff-text-muted)] mt-1 max-w-md mx-auto">
                   Crea la tua squadra personale per gestire maglia, formazione e rosa. Puoi selezionare una squadra a sinistra solo in visualizzazione.
                 </p>
               </div>
@@ -645,7 +645,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 <button
                   type="button"
                   onClick={openCreate}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-sm font-semibold cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-sm font-semibold cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   Crea la tua squadra
@@ -656,7 +656,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
 
           {/* Interactive Futsal Court */}
           {activeTeam && (
-            <div className="xl:col-span-5 bg-white border border-sky-200 rounded-xl p-5 space-y-4 shadow-xs">
+            <div className="xl:col-span-5 bg-white border border-[var(--ff-border)] rounded-xl p-5 space-y-4 shadow-xs">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <TeamCrest
@@ -667,9 +667,9 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                     size="md"
                   />
                   <div className="min-w-0">
-                    <h3 className="font-display font-bold text-lg text-[#0B2F6B] truncate">{activeTeam.name}</h3>
-                    <p className="text-xs text-[#5574A6] tabular-nums">
-                      Budget: <strong className="text-[#0EA5E9]">{activeTeam.credits} cr</strong> · Titolari: {draftStarters.filter(Boolean).length}/5 · Panchina: {draftBench.length}/{league.benchSize}
+                    <h3 className="font-display font-bold text-lg text-[var(--ff-text)] truncate">{activeTeam.name}</h3>
+                    <p className="text-xs text-[var(--ff-text-muted)] tabular-nums">
+                      Budget: <strong className="text-[var(--ff-link)]">{activeTeam.credits} cr</strong> · Titolari: {draftStarters.filter(Boolean).length}/5 · Panchina: {draftBench.length}/{league.benchSize}
                     </p>
                   </div>
                 </div>
@@ -679,7 +679,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                       type="button"
                       onClick={() => openEdit(activeTeam, 'kit')}
                       title="Personalizza maglia"
-                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#F4F9FF] hover:bg-sky-100 border border-sky-200 text-[#0B3B8C] text-[11px] font-semibold cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[var(--ff-surface-2)] hover:bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-[var(--ff-link)] text-[11px] font-semibold cursor-pointer transition-colors"
                     >
                       <TeamJersey
                         kit={resolveTeamKit(activeTeam)}
@@ -705,7 +705,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                         type="button"
                         onClick={() => openEdit(activeTeam, 'identity')}
                         aria-label="Modifica squadra"
-                        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#5574A6] hover:text-[#0B2F6B] hover:bg-sky-50 cursor-pointer"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] hover:bg-[var(--ff-surface-2)] cursor-pointer"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -713,7 +713,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                         type="button"
                         onClick={() => handleDeleteTeam(activeTeam)}
                         aria-label="Elimina squadra"
-                        className="w-8 h-8 flex items-center justify-center rounded-lg text-[#5574A6] hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg text-[var(--ff-text-muted)] hover:text-red-600 hover:bg-red-50 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -731,8 +731,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                     onClick={() => handleFormationChange(f)}
                     className={`shrink-0 min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all active:scale-95 cursor-pointer disabled:opacity-50 ${
                       draftFormation === f
-                        ? 'bg-[#0EA5E9] text-[#04142E] shadow-xs'
-                        : 'bg-[#081327] border border-sky-400/18 text-sky-200 hover:border-sky-400/40'
+                        ? 'bg-[#D9F45B] text-[#19172D] shadow-xs'
+                        : 'bg-[#081327] border border-[#6554D9]/18 text-[#9388F0] hover:border-[#6554D9]/40'
                     }`}
                   >
                     {f === 'custom' ? 'Custom' : f}
@@ -756,7 +756,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
               )}
 
               {selectedSlot !== null && canEditLineup && (
-                <div className="px-3 py-2 rounded-lg bg-sky-50 border border-sky-300 text-xs text-[#0B3B8C]">
+                <div className="px-3 py-2 rounded-lg bg-[var(--ff-surface-2)] border border-[#6554D9] text-xs text-[var(--ff-link)]">
                   Slot {selectedSlot + 1} selezionato
                   {customMode && draftFormation !== 'custom' && (
                     <> ({FORMATION_TEMPLATES[draftFormation].slotLabels[selectedSlot]})</>
@@ -788,7 +788,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                     type="button"
                     disabled={saving || !tacticsDirty}
                     onClick={handleSaveTactics}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:bg-sky-100 disabled:text-[#5574A6] text-white text-sm font-semibold transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:bg-[var(--ff-surface-2)] disabled:text-[var(--ff-text-muted)] text-white text-sm font-semibold transition-colors cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
                     {saving ? 'Salvataggio...' : tacticsDirty ? 'Salva formazione 5 vs 5' : 'Formazione salvata'}
@@ -797,9 +797,9 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
               )}
 
               {customMode && (
-                <div className="pt-3 border-t border-sky-100 space-y-2.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#0B2F6B]">
-                    <UserPlus className="w-3.5 h-3.5 text-[#0EA5E9]" />
+                <div className="pt-3 border-t border-[var(--ff-border)] space-y-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--ff-text)]">
+                    <UserPlus className="w-3.5 h-3.5 text-[var(--ff-link)]" />
                     <span>Secondo allenatore (Co-allenatore)</span>
                   </div>
                   {(activeTeam.coCoachEmails ?? []).length > 0 ? (
@@ -807,7 +807,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                       {(activeTeam.coCoachEmails ?? []).map((email) => (
                         <span
                           key={email}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[11px] font-medium text-[#0B3B8C]"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] text-[11px] font-medium text-[var(--ff-link)]"
                         >
                           <span>{email}</span>
                           {canManageTeam && (
@@ -816,7 +816,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                               disabled={savingCoCoach}
                               onClick={() => handleRemoveCoCoach(email)}
                               aria-label={`Rimuovi ${email}`}
-                              className="text-[#5574A6] hover:text-red-600 cursor-pointer"
+                              className="text-[var(--ff-text-muted)] hover:text-red-600 cursor-pointer"
                             >
                               <X className="w-3 h-3" />
                             </button>
@@ -825,7 +825,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[11px] text-[#5574A6]">
+                    <p className="text-[11px] text-[var(--ff-text-muted)]">
                       Nessun secondo allenatore invitato. Puoi aggiungerne fino a 3 tramite e-mail.
                     </p>
                   )}
@@ -837,12 +837,12 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                         value={coCoachEmailInput}
                         onChange={(e) => setCoCoachEmailInput(e.target.value)}
                         placeholder="email.allenatore@esempio.it"
-                        className="flex-1 min-w-0 bg-[#F4F9FF] border border-sky-200 rounded-lg px-3 py-1.5 text-xs text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                        className="flex-1 min-w-0 bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
                       />
                       <button
                         type="submit"
                         disabled={savingCoCoach}
-                        className="px-3 py-1.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284C7] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer shrink-0"
+                        className="px-3 py-1.5 rounded-lg bg-[#6554D9] hover:bg-[#6554D9] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer shrink-0"
                       >
                         Invita
                       </button>
@@ -855,11 +855,11 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
 
           {/* Roster Management Column */}
           {activeTeam && (
-            <div className="xl:col-span-4 bg-white border border-sky-200 rounded-xl overflow-hidden shadow-xs">
-              <div className="px-5 py-4 border-b border-sky-100 space-y-2.5">
+            <div className="xl:col-span-4 bg-white border border-[var(--ff-border)] rounded-xl overflow-hidden shadow-xs">
+              <div className="px-5 py-4 border-b border-[var(--ff-border)] space-y-2.5">
                 <div>
-                  <h3 className="font-display font-bold text-[#0B2F6B] text-base">Rosa ({rosterPlayers.length}/12)</h3>
-                  <p className="text-xs text-[#5574A6] mt-0.5">
+                  <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Rosa ({rosterPlayers.length}/12)</h3>
+                  <p className="text-xs text-[var(--ff-text-muted)] mt-0.5">
                     Assegna i 5 titolari, la panchina (ordine per cambio automatico di ruolo) e il capitano.
                   </p>
                 </div>
@@ -878,7 +878,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border font-mono text-[10px] font-bold tabular-nums ${
                               full
                                 ? 'bg-amber-50 border-amber-300 text-amber-800'
-                                : 'bg-[#F4F9FF] border-sky-200 text-[#0B3B8C]'
+                                : 'bg-[var(--ff-surface-2)] border-[var(--ff-border)] text-[var(--ff-link)]'
                             }`}
                           >
                             <span>{cfg.shortLabel}</span>
@@ -891,8 +891,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 })()}
               </div>
               {rosterPlayers.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#5574A6] leading-relaxed">
-                  Questa squadra non ha ancora calciatori. Vai nella sezione <strong className="text-[#0B2F6B]">Mercato</strong> per acquistare giocatori svincolati o trasferirli qui.
+                <div className="p-8 text-center text-xs text-[var(--ff-text-muted)] leading-relaxed">
+                  Questa squadra non ha ancora calciatori. Vai nella sezione <strong className="text-[var(--ff-text)]">Mercato</strong> per acquistare giocatori svincolati o trasferirli qui.
                 </div>
               ) : (
                 <div className="p-2.5 sm:p-0 sm:divide-y sm:divide-sky-400/10 space-y-2 sm:space-y-0 max-h-[580px] overflow-y-auto">
@@ -907,10 +907,10 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                         key={p.id}
                         className={`rounded-xl sm:rounded-none border sm:border-0 px-3 py-2.5 sm:px-4 sm:py-3 flex items-center gap-3 transition-colors ${
                           isStarter
-                            ? 'bg-[#102850]/80 border-sky-400/35 sm:bg-sky-500/[0.08]'
+                            ? 'bg-[#102850]/80 border-[#6554D9]/35 sm:bg-[var(--ff-surface-2)]0/[0.08]'
                             : isBench
                             ? 'bg-[#092230]/70 border-emerald-400/25 sm:bg-emerald-500/[0.05]'
-                            : 'bg-[#081327]/70 border-sky-400/12 sm:bg-transparent'
+                            : 'bg-[#081327]/70 border-[#6554D9]/12 sm:bg-transparent'
                         }`}
                       >
                         <PlayerAvatar
@@ -934,11 +934,11 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                               {p.role}
                               {p.secondaryRole ? `/${p.secondaryRole}` : ''}
                             </span>
-                            <span className="text-[11px] text-[#8EA7C8] leading-none">
+                            <span className="text-[11px] text-[var(--ff-text-muted)] leading-none">
                               {isStarter ? 'Titolare' : isBench ? 'Panchina' : 'Fuori lista'}
                             </span>
                             {(p.stats.goals > 0 || p.stats.assists > 0) && (
-                              <span className="text-[10px] font-mono text-sky-300 tabular-nums leading-none">
+                              <span className="text-[10px] font-mono text-[#9388F0] tabular-nums leading-none">
                                 · {p.stats.goals}G {p.stats.assists}A
                               </span>
                             )}
@@ -952,8 +952,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                               title="Titolare (5v5)"
                               className={`min-w-[34px] h-[34px] sm:min-w-[28px] sm:h-[28px] px-2 rounded-lg text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
                                 isStarter
-                                  ? 'bg-[#0EA5E9] text-[#04142E] shadow-xs'
-                                  : 'bg-[#0D2144] text-sky-200 border border-sky-400/20 hover:border-sky-400/45'
+                                  ? 'bg-[#D9F45B] text-[#19172D] shadow-xs'
+                                  : 'bg-[#0D2144] text-[#9388F0] border border-[#6554D9]/20 hover:border-[#6554D9]/45'
                               }`}
                             >
                               5
@@ -964,8 +964,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                               title="Panchina"
                               className={`min-w-[34px] h-[34px] sm:min-w-[28px] sm:h-[28px] px-2 rounded-lg text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
                                 isBench
-                                  ? 'bg-emerald-500 text-[#04142E]'
-                                  : 'bg-[#0D2144] text-sky-200 border border-sky-400/20 hover:border-emerald-400/45'
+                                  ? 'bg-emerald-500 text-[#19172D]'
+                                  : 'bg-[#0D2144] text-[#9388F0] border border-[#6554D9]/20 hover:border-emerald-400/45'
                               }`}
                             >
                               P
@@ -986,8 +986,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                                 }}
                                 className={`w-[34px] h-[34px] sm:w-7 sm:h-7 flex items-center justify-center rounded-lg transition-all active:scale-95 cursor-pointer ${
                                   isCap
-                                    ? 'bg-amber-400 text-[#04142E]'
-                                    : 'bg-[#0D2144] border border-sky-400/20 text-[#8EA7C8] hover:text-amber-300'
+                                    ? 'bg-amber-400 text-[#19172D]'
+                                    : 'bg-[#0D2144] border border-[#6554D9]/20 text-[var(--ff-text-muted)] hover:text-amber-300'
                                 }`}
                               >
                                 <Crown className="w-3.5 h-3.5" />
@@ -1013,8 +1013,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                                 }}
                                 className={`w-[34px] h-[34px] sm:w-7 sm:h-7 flex items-center justify-center rounded-lg font-mono text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
                                   isVice
-                                    ? 'bg-sky-500 text-white'
-                                    : 'bg-[#0D2144] border border-sky-400/20 text-[#8EA7C8] hover:text-sky-200'
+                                    ? 'bg-[var(--ff-surface-2)]0 text-white'
+                                    : 'bg-[#0D2144] border border-[#6554D9]/20 text-[var(--ff-text-muted)] hover:text-[#9388F0]'
                                 }`}
                               >
                                 V
@@ -1042,7 +1042,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
       >
         <form onSubmit={handleSaveTeamForm} className="space-y-5">
           {/* Live Club Identity + Jersey Header Preview */}
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#F4F9FF] border border-sky-200">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
             <div className="flex items-center gap-4 min-w-0">
               <TeamCrest
                 crestKey={crestMode === 'preset' ? form.crestKey : crestMode === 'url' ? form.crestKey : 'shield'}
@@ -1053,13 +1053,13 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 previewDataUrl={crestMode === 'upload' ? uploadedPreview : undefined}
               />
               <div className="min-w-0">
-                <div className="text-base font-display font-bold text-[#0B2F6B] truncate">
+                <div className="text-base font-display font-bold text-[var(--ff-text)] truncate">
                   {form.name || 'Anteprima club'}
                 </div>
-                <div className="text-xs text-[#5574A6] font-mono mt-0.5">
+                <div className="text-xs text-[var(--ff-text-muted)] font-mono mt-0.5">
                   Club: {form.primaryColor} · {form.secondaryColor}
                 </div>
-                <div className="text-[11px] text-[#0284C7] font-semibold mt-1">
+                <div className="text-[11px] text-[var(--ff-link)] font-semibold mt-1">
                   Maglia: {kitForm.templateId === 'custom' ? 'Personalizzata RGB' : kitForm.templateId.toUpperCase()}
                 </div>
               </div>
@@ -1068,7 +1068,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
               type="button"
               onClick={() => setModalTab(modalTab === 'identity' ? 'kit' : 'identity')}
               title="Passa alla modifica della maglietta"
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border border-sky-200 hover:border-[#0EA5E9] shadow-xs cursor-pointer transition-colors"
+              className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white border border-[var(--ff-border)] hover:border-[#6554D9] shadow-xs cursor-pointer transition-colors"
             >
               <TeamJersey
                 kit={kitForm}
@@ -1078,10 +1078,10 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 crestDataUrl={crestMode === 'upload' ? uploadedPreview : undefined}
               />
               <div className="text-left hidden sm:block">
-                <div className="text-[11px] font-bold text-[#0B2F6B]">
+                <div className="text-[11px] font-bold text-[var(--ff-text)]">
                   {modalTab === 'kit' ? 'Modifica stemma' : 'Modifica maglia'}
                 </div>
-                <div className="text-[10px] text-[#5574A6]">
+                <div className="text-[10px] text-[var(--ff-text-muted)]">
                   Template storici & RGB
                 </div>
               </div>
@@ -1089,14 +1089,14 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
           </div>
 
           {/* Modal Section Switcher */}
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F4F9FF] border border-sky-200">
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
             <button
               type="button"
               onClick={() => setModalTab('identity')}
               className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 modalTab === 'identity'
-                  ? 'bg-[#1256C9] text-white shadow-xs'
-                  : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                  ? 'bg-[#6554D9] text-white shadow-xs'
+                  : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
               }`}
             >
               <Pencil className="w-3.5 h-3.5" />
@@ -1107,8 +1107,8 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
               onClick={() => setModalTab('kit')}
               className={`inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 modalTab === 'kit'
-                  ? 'bg-[#1256C9] text-white shadow-xs'
-                  : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                  ? 'bg-[#6554D9] text-white shadow-xs'
+                  : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
               }`}
             >
               <Shirt className="w-3.5 h-3.5" />
@@ -1120,7 +1120,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
             <div className="space-y-5">
               <div className="grid sm:grid-cols-3 gap-4">
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Nome squadra *</label>
+                  <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Nome squadra *</label>
                   <input
                     type="text"
                     required
@@ -1128,26 +1128,26 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Es. Blue Sharks C5"
-                    className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                    className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Sigla (2–5)</label>
+                  <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Sigla (2–5)</label>
                   <input
                     type="text"
                     maxLength={5}
                     value={form.shortName}
                     onChange={(e) => setForm({ ...form, shortName: e.target.value.toUpperCase() })}
                     placeholder="BSH"
-                    className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm font-mono text-[#0B2A5B] uppercase focus:outline-none focus:border-[#0EA5E9]"
+                    className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm font-mono text-[var(--ff-text)] uppercase focus:outline-none focus:border-[#6554D9]"
                   />
                 </div>
               </div>
 
-              <div className="space-y-3 p-4 rounded-xl bg-[#F4F9FF] border border-sky-200">
+              <div className="space-y-3 p-4 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold text-[#0B2F6B]">Stemma o immagine squadra</label>
-                  <div className="flex items-center gap-1 p-1 bg-white border border-sky-200 rounded-lg">
+                  <label className="text-xs font-semibold text-[var(--ff-text)]">Stemma o immagine squadra</label>
+                  <div className="flex items-center gap-1 p-1 bg-white border border-[var(--ff-border)] rounded-lg">
                     {([
                       ['preset', 'Stemma SVG'],
                       ['upload', 'Carica PNG/JPG'],
@@ -1164,7 +1164,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                           }
                         }}
                         className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                          crestMode === m ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+                          crestMode === m ? 'bg-[#6554D9] text-white' : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
                         }`}
                       >
                         {label}
@@ -1177,7 +1177,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                   <select
                     value={CREST_PRESETS.some((p) => p.key === form.crestKey) ? form.crestKey : 'shield'}
                     onChange={(e) => setForm({ ...form, crestKey: e.target.value })}
-                    className="w-full bg-white border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                    className="w-full bg-white border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
                   >
                     {CREST_PRESETS.map((p) => (
                       <option key={p.key} value={p.key}>{p.label}</option>
@@ -1188,7 +1188,7 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                 {crestMode === 'upload' && (
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-3">
-                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer transition-colors">
+                      <label className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer transition-colors">
                         <Upload className="w-3.5 h-3.5" />
                         <span>{uploadingImage ? 'Elaborazione...' : uploadedPreview ? 'Cambia immagine' : 'Scegli PNG o JPG'}</span>
                         <input
@@ -1206,13 +1206,13 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                             setCrestMode('preset');
                             setForm({ ...form, crestKey: 'shield' });
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-sky-200 bg-white text-xs text-[#5574A6] hover:text-red-600 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[var(--ff-border)] bg-white text-xs text-[var(--ff-text-muted)] hover:text-red-600 cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                           Rimuovi
                         </button>
                       )}
-                      <span className="text-[11px] text-[#5574A6]">
+                      <span className="text-[11px] text-[var(--ff-text-muted)]">
                         Ridimensionata e salvata online per tutti i membri della lega.
                       </span>
                     </div>
@@ -1228,18 +1228,18 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
                     placeholder="https://esempio.it/stemma.png"
                     value={form.crestKey.startsWith('upload:') || CREST_PRESETS.some((p) => p.key === form.crestKey) ? '' : form.crestKey}
                     onChange={(e) => setForm({ ...form, crestKey: e.target.value })}
-                    className="w-full bg-white border border-sky-200 rounded-lg px-3.5 py-2.5 text-xs text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                    className="w-full bg-white border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-xs text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
                   />
                 )}
               </div>
 
               {!editingTeam && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B2F6B] mb-1.5">Modulo iniziale</label>
+                  <label className="block text-xs font-semibold text-[var(--ff-text)] mb-1.5">Modulo iniziale</label>
                   <select
                     value={form.formation}
                     onChange={(e) => setForm({ ...form, formation: e.target.value as FutsalFormation })}
-                    className="w-full bg-[#F4F9FF] border border-sky-200 rounded-lg px-3.5 py-2.5 text-sm text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                    className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-lg px-3.5 py-2.5 text-sm text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
                   >
                     {FORMATION_ORDER.map((key) => {
                       const label = key === 'custom' ? 'Personalizzato (Custom)' : FORMATION_TEMPLATES[key].label;
@@ -1281,13 +1281,13 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-sky-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--ff-border)]">
             <div>
               {modalTab === 'identity' && (
                 <button
                   type="button"
                   onClick={() => setModalTab('kit')}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284C7] hover:text-[#0B3B8C] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ff-link)] hover:text-[var(--ff-link)] cursor-pointer"
                 >
                   <Shirt className="w-3.5 h-3.5" />
                   Scegli o crea la maglietta →
@@ -1298,14 +1298,14 @@ export function TeamsView({ user, league, teams, players, isAdmin }: TeamsViewPr
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-sm text-[#5574A6] hover:text-[#0B2F6B] cursor-pointer"
+                className="px-4 py-2 rounded-lg text-sm text-[var(--ff-text-muted)] hover:text-[var(--ff-text)] cursor-pointer"
               >
                 Annulla
               </button>
               <button
                 type="submit"
                 disabled={saving || uploadingImage}
-                className="px-5 py-2 rounded-lg bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
+                className="px-5 py-2 rounded-lg bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
               >
                 {saving ? 'Salvataggio...' : editingTeam ? 'Salva modifiche' : 'Crea squadra'}
               </button>

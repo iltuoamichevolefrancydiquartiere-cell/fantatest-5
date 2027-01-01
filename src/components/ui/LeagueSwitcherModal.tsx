@@ -26,7 +26,7 @@ interface LeagueSwitcherModalProps {
   onManageLeagues?: () => void;
 }
 
-const CLOSE_ANIMATION_MS = 220;
+const CLOSE_ANIMATION_MS = 200;
 const SELECT_FEEDBACK_MS = 180;
 
 export function LeagueSwitcherModal({
@@ -46,7 +46,6 @@ export function LeagueSwitcherModal({
   const closeTimerRef = useRef<number | null>(null);
   const selectTimerRef = useRef<number | null>(null);
 
-  // Manage mount/unmount with smooth exit transition
   useEffect(() => {
     if (open) {
       if (closeTimerRef.current) {
@@ -76,7 +75,6 @@ export function LeagueSwitcherModal({
     };
   }, []);
 
-  // Lock body scroll & close on Escape while mounted
   useEffect(() => {
     if (!mounted) return;
     const prevOverflow = document.body.style.overflow;
@@ -131,85 +129,73 @@ export function LeagueSwitcherModal({
       aria-modal="true"
       aria-label="Cambia lega"
     >
-      {/* Animated Backdrop */}
       <div
         aria-hidden="true"
         onClick={onClose}
-        className={`fixed inset-0 bg-[#04142E]/60 backdrop-blur-[3px] ${
+        className={`fixed inset-0 bg-[#19172D]/74 backdrop-blur-[3px] ${
           closing ? 'anim-switcher-backdrop-out' : 'anim-switcher-backdrop-in'
         }`}
       />
 
-      {/* Animated Panel (bottom sheet on mobile, centered card on desktop) */}
       <div
-        className={`relative z-10 w-full sm:max-w-lg rounded-t-[28px] sm:rounded-3xl bg-white border border-sky-200 shadow-[0_24px_64px_rgba(4,20,46,0.38)] overflow-hidden flex flex-col max-h-[86vh] sm:max-h-[82vh] ${
+        className={`relative z-10 w-full sm:max-w-lg rounded-t-[24px] sm:rounded-2xl bg-[var(--ff-surface)] border border-[var(--ff-border)] shadow-md overflow-hidden flex flex-col max-h-[86vh] sm:max-h-[82vh] ${
           closing ? 'anim-switcher-panel-out' : 'anim-switcher-panel-in'
         }`}
       >
-        {/* Mobile grab handle */}
-        <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#0B3B8C]" aria-hidden="true">
-          <span className="w-10 h-1 rounded-full bg-white/35" />
+        <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-[#302B68]" aria-hidden="true">
+          <span className="w-10 h-1 rounded-full bg-white/30" />
         </div>
 
-        {/* Gradient Header */}
-        <div className="relative px-5 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-4 bg-gradient-to-br from-[#0B2D6E] via-[#0E419C] to-[#0A2B66] border-b border-sky-400/18 text-white shrink-0 overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-sky-400/20 blur-2xl"
-          />
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                  <Trophy className="w-4 h-4 text-amber-300" />
-                </span>
-                <div>
-                  <h2 className="font-display font-extrabold text-lg leading-tight text-white">
-                    Le tue leghe
-                  </h2>
-                  <p className="text-[11px] text-sky-100/90 mt-0.5">
-                    {leagues.length === 1
-                      ? '1 lega disponibile · passa rapidamente senza ricaricare'
-                      : `${leagues.length} leghe disponibili · tocca per passare subito`}
-                  </p>
-                </div>
+        {/* Header */}
+        <div className="relative px-5 pt-4 pb-4 sm:px-6 sm:pt-5 sm:pb-4 bg-[#302B68] border-b border-[#393451] text-[#F5F4FC] shrink-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-9 h-9 rounded-xl bg-[#6554D9] flex items-center justify-center shrink-0">
+                <Trophy className="w-4 h-4 text-[#D9F45B]" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-display font-extrabold text-lg leading-tight text-[#F5F4FC]">
+                  Le tue leghe
+                </h2>
+                <p className="text-[11px] text-[#AAA5B8] mt-0.5">
+                  {leagues.length === 1
+                    ? '1 lega disponibile · passa rapidamente senza ricaricare'
+                    : `${leagues.length} leghe disponibili · tocca per passare subito`}
+                </p>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Chiudi elenco leghe"
-              className="w-9 h-9 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 active:scale-95"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-[#F5F4FC] flex items-center justify-center transition-colors duration-180 cursor-pointer shrink-0 active:scale-95"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Optional quick search when user has 5+ leagues */}
         {leagues.length >= 5 && (
-          <div className="px-5 pt-3.5 pb-1 shrink-0 bg-white">
+          <div className="px-5 pt-3.5 pb-1 shrink-0 bg-[var(--ff-surface)]">
             <div className="relative">
-              <Search className="w-4 h-4 text-[#5574A6] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--ff-text-muted)] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cerca per nome o codice invito..."
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl pl-9 pr-3 py-2 text-xs text-[#0B2A5B] focus:outline-none focus:border-[#0EA5E9]"
+                className="w-full bg-[var(--ff-input-bg)] border border-[var(--ff-border)] rounded-xl pl-9 pr-3 py-2 text-xs text-[var(--ff-text)] focus:outline-none focus:border-[#6554D9]"
               />
             </div>
           </div>
         )}
 
         {/* League List */}
-        <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-2.5 bg-[#EDF5FF]">
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-2.5 bg-[var(--ff-bg)]">
           {sortedLeagues.length === 0 ? (
-            <div className="py-10 px-4 text-center rounded-2xl bg-white border border-sky-200">
-              <p className="text-sm font-semibold text-[#0B2F6B]">
-                Nessuna lega trovata
-              </p>
-              <p className="text-xs text-[#5574A6] mt-1">
+            <div className="py-10 px-4 text-center rounded-2xl bg-[var(--ff-surface)] border border-[var(--ff-border)]">
+              <p className="text-sm font-semibold text-[var(--ff-text)]">Nessuna lega trovata</p>
+              <p className="text-xs text-[var(--ff-text-muted)] mt-1">
                 Prova con un altro termine oppure crea una nuova lega.
               </p>
             </div>
@@ -228,21 +214,20 @@ export function LeagueSwitcherModal({
                   key={league.id}
                   type="button"
                   onClick={() => handlePickLeague(league.id)}
-                  style={{ animationDelay: `${Math.min(idx, 8) * 38}ms` }}
-                  className={`group w-full text-left p-3.5 rounded-2xl border transition-all duration-150 cursor-pointer flex items-center gap-3.5 active:scale-[0.985] anim-switcher-item ${
+                  style={{ animationDelay: `${Math.min(idx, 6) * 30}ms` }}
+                  className={`group w-full text-left p-3.5 rounded-2xl border transition-all duration-180 cursor-pointer flex items-center gap-3.5 active:scale-[0.985] anim-switcher-item ${
                     isSelected
-                      ? 'bg-[#122952] border-[#38BDF8] ring-1 ring-[#38BDF8]/40'
-                      : 'bg-[#0C1A33] border-sky-400/15 hover:border-sky-400/40 hover:bg-[#102344]'
+                      ? 'bg-[#6554D9]/18 border-[#6554D9] ring-1 ring-[#D9F45B]/60'
+                      : 'bg-[var(--ff-surface)] border-[var(--ff-border)] hover:border-[#9388F0]'
                   } ${isJustPicked ? 'anim-switcher-picked' : ''}`}
                 >
-                  {/* Crest with subtle color ring */}
                   <div
-                    className="relative shrink-0 rounded-xl p-0.5 transition-transform duration-200 group-hover:scale-105"
+                    className="relative shrink-0 rounded-xl p-0.5 transition-transform duration-180 group-hover:scale-105"
                     style={{
-                      background: `linear-gradient(135deg, ${league.primaryColor || '#1256C9'}, ${league.secondaryColor || '#38BDF8'})`,
+                      background: `linear-gradient(135deg, ${league.primaryColor || '#6554D9'}, ${league.secondaryColor || '#D9F45B'})`,
                     }}
                   >
-                    <div className="rounded-[10px] overflow-hidden bg-white">
+                    <div className="rounded-[10px] overflow-hidden bg-[#19172D]">
                       <TeamCrest
                         crestKey={league.logoKey}
                         primaryColor={league.primaryColor}
@@ -254,59 +239,55 @@ export function LeagueSwitcherModal({
                     {isOwner && (
                       <span
                         title="Amministratore"
-                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-400 border-2 border-white text-[#082452] flex items-center justify-center shadow-xs"
+                        className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#D9F45B] border-2 border-[var(--ff-surface)] text-[#19172D] flex items-center justify-center"
                       >
                         <Crown className="w-2.5 h-2.5" />
                       </span>
                     )}
                   </div>
 
-                  {/* Details */}
-                  <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-display font-extrabold text-[15px] text-[#0B2F6B] truncate">
+                      <span className="font-display font-bold text-[15px] text-[var(--ff-text)] truncate">
                         {league.name}
                       </span>
                       {isSelected && (
-                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1256C9] text-white text-[10px] font-bold">
-                          <Check className="w-2.5 h-2.5" />
+                        <span className="shrink-0 text-[10px] font-bold text-[#19172D] bg-[#D9F45B] px-2 py-0.5 rounded-full">
                           Attiva
                         </span>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[#5574A6]">
-                      <span className="inline-flex items-center gap-1 text-[#0B3B8C] font-semibold">
-                        {custom ? (
-                          <Sparkles className="w-3 h-3 text-[#0EA5E9]" />
-                        ) : (
-                          <Shield className="w-3 h-3 text-[#1256C9]" />
-                        )}
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] font-medium text-[var(--ff-text-muted)]">
+                      <span className="inline-flex items-center gap-1 text-[#6554D9] dark:text-[#9388F0] font-semibold">
+                        {custom ? <Sparkles className="w-3 h-3" /> : <Shield className="w-3 h-3" />}
                         {custom ? 'Personalizzata' : 'Standard'}
                       </span>
+                      <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
-                        <Users className="w-3 h-3 text-[#0EA5E9]" />
+                        <Users className="w-3 h-3" />
                         {membersCount}/{league.maxParticipants}
                       </span>
+                      <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1 tabular-nums">
-                        <Coins className="w-3 h-3 text-amber-500" />
+                        <Coins className="w-3 h-3 text-[#E9B85B]" />
                         {league.initialCredits} cr
                       </span>
-                      <span className="font-mono text-[10px] text-[#5574A6] px-1.5 py-0.5 rounded bg-[#EDF5FF] border border-sky-200/80">
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono text-[10px]">
                         {league.inviteCode}
                       </span>
                     </div>
                   </div>
 
-                  {/* Selection Indicator */}
                   <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
+                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-180 ${
                       isSelected
-                        ? 'bg-[#0EA5E9] text-white scale-100 shadow-xs'
-                        : 'border-2 border-sky-200 text-transparent group-hover:border-[#0EA5E9]/70 group-hover:bg-sky-50'
+                        ? 'bg-[#D9F45B] text-[#19172D]'
+                        : 'border border-[var(--ff-border)] text-transparent group-hover:border-[#6554D9]'
                     }`}
                   >
-                    <Check className={`w-3.5 h-3.5 ${isJustPicked ? 'anim-badge-pop' : ''}`} />
+                    <Check className={`w-3.5 h-3.5 stroke-[2.6] ${isJustPicked ? 'anim-badge-pop' : ''}`} />
                   </div>
                 </button>
               );
@@ -315,7 +296,7 @@ export function LeagueSwitcherModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-4 py-3.5 sm:px-5 bg-[#0A162D] border-t border-sky-400/15 flex items-center justify-between gap-2.5 shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+        <div className="px-4 py-3.5 sm:px-5 bg-[var(--ff-surface)] border-t border-[var(--ff-border)] flex items-center justify-between gap-2.5 shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           {onManageLeagues ? (
             <button
               type="button"
@@ -323,9 +304,9 @@ export function LeagueSwitcherModal({
                 onClose();
                 onManageLeagues();
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[#102140] hover:bg-[#162C54] border border-sky-400/20 text-xs font-semibold text-sky-100 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-[var(--ff-surface-2)] hover:opacity-90 border border-[var(--ff-border)] text-xs font-semibold text-[var(--ff-text)] transition-colors duration-180 cursor-pointer"
             >
-              <Shield className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <Shield className="w-3.5 h-3.5 text-[#6554D9] dark:text-[#9388F0]" />
               Gestisci leghe
             </button>
           ) : (
@@ -337,9 +318,9 @@ export function LeagueSwitcherModal({
               onClose();
               onOpenNewLeague();
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#1256C9] hover:bg-[#1D63D8] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#D9F45B] hover:bg-[#E3FA75] text-[#19172D] text-xs font-display font-bold transition-colors duration-180 cursor-pointer active:scale-[0.98]"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             Nuova lega
           </button>
         </div>

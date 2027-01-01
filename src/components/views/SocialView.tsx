@@ -169,12 +169,12 @@ export function SocialView({
 
   if (!league) {
     return (
-      <div className="p-10 rounded-2xl bg-white border border-sky-200 text-center space-y-2 shadow-xs">
-        <MessageSquare className="w-9 h-9 text-[#0EA5E9] mx-auto" />
-        <h2 className="font-display font-bold text-lg text-[#0B2F6B]">
+      <div className="p-10 rounded-2xl bg-white border border-[var(--ff-border)] text-center space-y-2 shadow-xs">
+        <MessageSquare className="w-9 h-9 text-[var(--ff-link)] mx-auto" />
+        <h2 className="font-display font-bold text-lg text-[var(--ff-text)]">
           Seleziona o crea una lega
         </h2>
-        <p className="text-sm text-[#5574A6]">
+        <p className="text-sm text-[var(--ff-text-muted)]">
           La community, i sondaggi e i messaggi privati sono legati alla lega attiva.
         </p>
       </div>
@@ -276,7 +276,7 @@ export function SocialView({
     <div className="space-y-5">
       {/* Header Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-[#0C1A33] border border-sky-400/18 rounded-2xl overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 bg-[#252344] border border-[#6554D9]/18 rounded-2xl overflow-x-auto">
           {(
             [
               { id: 'general', label: 'Chat Generale', icon: MessageSquare },
@@ -294,8 +294,8 @@ export function SocialView({
                 onClick={() => setTab(item.id)}
                 className={`min-h-[38px] px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
                   tab === item.id
-                    ? 'bg-[#0EA5E9] text-[#04142E] font-bold'
-                    : 'text-[#9FB4D1] hover:text-white'
+                    ? 'bg-[#D9F45B] text-[#19172D] font-bold'
+                    : 'text-[var(--ff-text-muted)] hover:text-white'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -310,7 +310,7 @@ export function SocialView({
             type="button"
             disabled={sending}
             onClick={() => void handleSendBanter()}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#082452] text-xs font-bold cursor-pointer shrink-0 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[var(--ff-text)] text-xs font-bold cursor-pointer shrink-0 disabled:opacity-50"
           >
             <Flame className="w-3.5 h-3.5" />
             Lancia sfottò ultima gara
@@ -331,19 +331,19 @@ export function SocialView({
 
       {/* Chat / Board / DM */}
       {isChatTab && (
-        <div className="bg-white border border-sky-200 rounded-2xl shadow-xs overflow-hidden flex flex-col">
+        <div className="bg-white border border-[var(--ff-border)] rounded-2xl shadow-xs overflow-hidden flex flex-col">
           {tab === 'dm' && (
-            <div className="p-3.5 bg-[#F4F9FF] border-b border-sky-100 flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-[#0B2F6B]">Conversazione con:</span>
+            <div className="p-3.5 bg-[var(--ff-surface-2)] border-b border-[var(--ff-border)] flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-[var(--ff-text)]">Conversazione con:</span>
               {otherMembers.length === 0 ? (
-                <span className="text-xs text-[#5574A6]">
+                <span className="text-xs text-[var(--ff-text-muted)]">
                   Nessun altro allenatore presente in questa lega.
                 </span>
               ) : (
                 <select
                   value={selectedDmUid}
                   onChange={(e) => setSelectedDmUid(e.target.value)}
-                  className="bg-white border border-sky-200 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#0B2A5B]"
+                  className="bg-white border border-[var(--ff-border)] rounded-lg px-3 py-1.5 text-xs font-semibold text-[var(--ff-text)]"
                 >
                   {otherMembers.map((m) => (
                     <option key={m.uid} value={m.uid}>
@@ -358,7 +358,7 @@ export function SocialView({
           {/* Messages List */}
           <div className="p-4 space-y-3 max-h-[480px] overflow-y-auto min-h-[260px]">
             {messages.length === 0 ? (
-              <div className="text-center py-12 text-sm text-[#5574A6]">
+              <div className="text-center py-12 text-sm text-[var(--ff-text-muted)]">
                 {tab === 'dm'
                   ? 'Nessun messaggio privato ancora. Scrivi il primo!'
                   : tab === 'board'
@@ -376,19 +376,19 @@ export function SocialView({
                       m.pinned
                         ? 'bg-amber-50 border-amber-200'
                         : m.isBanter
-                        ? 'bg-sky-50 border-sky-300'
+                        ? 'bg-[var(--ff-surface-2)] border-[#6554D9]'
                         : mine
-                        ? 'bg-[#F4F9FF] border-sky-200 ml-auto max-w-[90%] sm:max-w-[78%]'
-                        : 'bg-white border-sky-100 max-w-[90%] sm:max-w-[78%]'
+                        ? 'bg-[var(--ff-surface-2)] border-[var(--ff-border)] ml-auto max-w-[90%] sm:max-w-[78%]'
+                        : 'bg-white border-[var(--ff-border)] max-w-[90%] sm:max-w-[78%]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-[11px]">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-bold text-[#0B2F6B] truncate">
+                        <span className="font-bold text-[var(--ff-text)] truncate">
                           {m.senderName}
                         </span>
                         {m.senderTeamName && (
-                          <span className="text-[#5574A6] truncate">· {m.senderTeamName}</span>
+                          <span className="text-[var(--ff-text-muted)] truncate">· {m.senderTeamName}</span>
                         )}
                         {m.pinned && (
                           <span className="inline-flex items-center gap-1 text-amber-800 font-bold">
@@ -396,7 +396,7 @@ export function SocialView({
                           </span>
                         )}
                         {m.isBanter && (
-                          <span className="inline-flex items-center gap-1 text-[#0EA5E9] font-bold">
+                          <span className="inline-flex items-center gap-1 text-[var(--ff-link)] font-bold">
                             <Flame className="w-3 h-3" /> Sfottò
                           </span>
                         )}
@@ -406,7 +406,7 @@ export function SocialView({
                           type="button"
                           onClick={() => void handleTogglePin(m)}
                           title={m.pinned ? 'Rimuovi evidenza' : 'Fissa in alto'}
-                          className="text-[#5574A6] hover:text-[#0B3B8C] cursor-pointer"
+                          className="text-[var(--ff-text-muted)] hover:text-[var(--ff-link)] cursor-pointer"
                         >
                           <Pin className="w-3.5 h-3.5" />
                         </button>
@@ -414,7 +414,7 @@ export function SocialView({
                     </div>
 
                     {m.text && (
-                      <p className="text-sm text-[#0B2A5B] leading-relaxed whitespace-pre-wrap break-words">
+                      <p className="text-sm text-[var(--ff-text)] leading-relaxed whitespace-pre-wrap break-words">
                         {m.text}
                       </p>
                     )}
@@ -424,7 +424,7 @@ export function SocialView({
                         src={safeImg}
                         alt="Media condiviso"
                         referrerPolicy="no-referrer"
-                        className="max-h-60 rounded-xl border border-sky-200 object-contain"
+                        className="max-h-60 rounded-xl border border-[var(--ff-border)] object-contain"
                       />
                     )}
 
@@ -441,8 +441,8 @@ export function SocialView({
                             }
                             className={`px-2 py-0.5 rounded-lg text-xs border cursor-pointer transition-colors ${
                               active
-                                ? 'bg-[#1256C9] text-white border-[#1256C9]'
-                                : 'bg-[#F4F9FF] text-[#2D4A7C] border-sky-100 hover:border-sky-300'
+                                ? 'bg-[#6554D9] text-white border-[#6554D9]'
+                                : 'bg-[var(--ff-surface-2)] text-[var(--ff-text-muted)] border-[var(--ff-border)] hover:border-[#6554D9]'
                             }`}
                           >
                             {emoji} {list.length > 0 ? list.length : ''}
@@ -460,7 +460,7 @@ export function SocialView({
           {(tab !== 'board' || isAdmin) && (tab !== 'dm' || Boolean(selectedDmUid)) && (
             <form
               onSubmit={handleSend}
-              className="p-3.5 bg-[#F4F9FF] border-t border-sky-100 space-y-2.5"
+              className="p-3.5 bg-[var(--ff-surface-2)] border-t border-[var(--ff-border)] space-y-2.5"
             >
               {showMediaInput && (
                 <input
@@ -468,7 +468,7 @@ export function SocialView({
                   value={mediaUrl}
                   onChange={(e) => setMediaUrl(e.target.value)}
                   placeholder="URL immagine o GIF (solo https://...)"
-                  className="w-full bg-white border border-sky-200 rounded-xl px-3 py-2 text-xs text-[#0B2A5B]"
+                  className="w-full bg-white border border-[var(--ff-border)] rounded-xl px-3 py-2 text-xs text-[var(--ff-text)]"
                 />
               )}
               <div className="flex items-center gap-2">
@@ -476,7 +476,7 @@ export function SocialView({
                   type="button"
                   onClick={() => setShowMediaInput((v) => !v)}
                   title="Allega immagine o GIF da URL"
-                  className="w-10 h-10 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-[#0B3B8C] hover:bg-sky-50 cursor-pointer shrink-0"
+                  className="w-10 h-10 rounded-xl bg-white border border-[var(--ff-border)] flex items-center justify-center text-[var(--ff-link)] hover:bg-[var(--ff-surface-2)] cursor-pointer shrink-0"
                 >
                   <ImageIcon className="w-4 h-4" />
                 </button>
@@ -490,12 +490,12 @@ export function SocialView({
                       ? 'Pubblica un comunicato ufficiale in bacheca...'
                       : 'Scrivi un messaggio...'
                   }
-                  className="flex-1 bg-white border border-sky-200 rounded-xl px-3.5 py-2.5 text-sm text-[#0B2A5B]"
+                  className="flex-1 bg-white border border-[var(--ff-border)] rounded-xl px-3.5 py-2.5 text-sm text-[var(--ff-text)]"
                 />
                 <button
                   type="submit"
                   disabled={sending || (!text.trim() && !mediaUrl.trim())}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#6554D9] hover:bg-[#302B68] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer shrink-0"
                 >
                   <Send className="w-4 h-4" />
                   <span className="hidden sm:inline">Invia</span>
@@ -511,10 +511,10 @@ export function SocialView({
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
           <form
             onSubmit={handleCreatePoll}
-            className="lg:col-span-2 bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3 h-fit"
+            className="lg:col-span-2 bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3 h-fit"
           >
-            <h3 className="font-display font-bold text-sm text-[#0B2F6B] flex items-center gap-2">
-              <Plus className="w-4 h-4 text-[#0EA5E9]" />
+            <h3 className="font-display font-bold text-sm text-[var(--ff-text)] flex items-center gap-2">
+              <Plus className="w-4 h-4 text-[var(--ff-link)]" />
               Nuovo sondaggio
             </h3>
             <input
@@ -524,7 +524,7 @@ export function SocialView({
               value={pollQuestion}
               onChange={(e) => setPollQuestion(e.target.value)}
               placeholder="Domanda per la lega..."
-              className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2.5 text-sm text-[#0B2A5B]"
+              className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2.5 text-sm text-[var(--ff-text)]"
             />
             {pollOptions.map((opt, idx) => (
               <input
@@ -538,12 +538,12 @@ export function SocialView({
                   )
                 }
                 placeholder={`Opzione ${idx + 1}${idx < 2 ? ' (obbligatoria)' : ''}`}
-                className="w-full bg-[#F4F9FF] border border-sky-200 rounded-xl px-3 py-2 text-xs text-[#0B2A5B]"
+                className="w-full bg-[var(--ff-surface-2)] border border-[var(--ff-border)] rounded-xl px-3 py-2 text-xs text-[var(--ff-text)]"
               />
             ))}
             <button
               type="submit"
-              className="w-full py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#0B3B8C] text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-[#6554D9] hover:bg-[#302B68] text-white text-xs font-semibold cursor-pointer"
             >
               Pubblica sondaggio
             </button>
@@ -551,7 +551,7 @@ export function SocialView({
 
           <div className="lg:col-span-3 space-y-3">
             {polls.length === 0 ? (
-              <div className="bg-white border border-sky-200 rounded-2xl p-8 text-center text-sm text-[#5574A6]">
+              <div className="bg-white border border-[var(--ff-border)] rounded-2xl p-8 text-center text-sm text-[var(--ff-text-muted)]">
                 Nessun sondaggio attivo nella lega.
               </div>
             ) : (
@@ -560,14 +560,14 @@ export function SocialView({
                 return (
                   <div
                     key={poll.id}
-                    className="bg-white border border-sky-200 rounded-2xl p-5 shadow-xs space-y-3"
+                    className="bg-white border border-[var(--ff-border)] rounded-2xl p-5 shadow-xs space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h4 className="font-display font-bold text-sm text-[#0B2F6B]">
+                        <h4 className="font-display font-bold text-sm text-[var(--ff-text)]">
                           {poll.question}
                         </h4>
-                        <div className="text-[11px] text-[#5574A6] mt-0.5">
+                        <div className="text-[11px] text-[var(--ff-text-muted)] mt-0.5">
                           Creato da {poll.createdByName} · {totalVotes} voti
                         </div>
                       </div>
@@ -589,19 +589,19 @@ export function SocialView({
                             }}
                             className={`w-full text-left p-2.5 rounded-xl border transition-colors cursor-pointer ${
                               voted
-                                ? 'border-[#0EA5E9] bg-sky-50'
-                                : 'border-sky-100 bg-[#F4F9FF] hover:border-sky-300'
+                                ? 'border-[#6554D9] bg-[var(--ff-surface-2)]'
+                                : 'border-[var(--ff-border)] bg-[var(--ff-surface-2)] hover:border-[#6554D9]'
                             }`}
                           >
-                            <div className="flex items-center justify-between text-xs font-semibold text-[#0B2F6B] mb-1">
+                            <div className="flex items-center justify-between text-xs font-semibold text-[var(--ff-text)] mb-1">
                               <span>{opt.label}</span>
                               <span className="font-mono tabular-nums">
                                 {opt.voterUids.length} ({pct}%)
                               </span>
                             </div>
-                            <div className="h-1.5 rounded-full bg-sky-100 overflow-hidden">
+                            <div className="h-1.5 rounded-full bg-[var(--ff-surface-2)] overflow-hidden">
                               <div
-                                className="h-full bg-[#1256C9] rounded-full transition-all"
+                                className="h-full bg-[#6554D9] rounded-full transition-all"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -637,7 +637,7 @@ export function SocialView({
             return (
               <div
                 key={m.uid}
-                className="bg-white border border-sky-200 rounded-2xl p-4 shadow-xs flex items-center gap-3.5"
+                className="bg-white border border-[var(--ff-border)] rounded-2xl p-4 shadow-xs flex items-center gap-3.5"
               >
                 {team ? (
                   <TeamCrest
@@ -648,15 +648,15 @@ export function SocialView({
                     size="sm"
                   />
                 ) : (
-                  <div className="w-11 h-11 rounded-xl bg-sky-100 flex items-center justify-center font-display font-bold text-[#0B3B8C] shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--ff-surface-2)] flex items-center justify-center font-display font-bold text-[var(--ff-link)] shrink-0">
                     {(m.displayName || 'M')[0].toUpperCase()}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="font-display font-bold text-sm text-[#0B2F6B] truncate">
+                  <div className="font-display font-bold text-sm text-[var(--ff-text)] truncate">
                     {m.displayName || 'Allenatore'}
                   </div>
-                  <div className="text-xs text-[#5574A6] truncate">
+                  <div className="text-xs text-[var(--ff-text-muted)] truncate">
                     {team ? team.name : 'Senza squadra'} ·{' '}
                     {m.role === 'president'
                       ? 'Presidente'
@@ -665,7 +665,7 @@ export function SocialView({
                       : 'Allenatore'}
                   </div>
                   {team && (
-                    <div className="text-[11px] font-mono text-[#0B3B8C] mt-1 tabular-nums">
+                    <div className="text-[11px] font-mono text-[var(--ff-link)] mt-1 tabular-nums">
                       {played.length} gare · {wins} vittorie · {team.credits} cr
                     </div>
                   )}

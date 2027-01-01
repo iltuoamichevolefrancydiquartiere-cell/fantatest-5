@@ -28,7 +28,7 @@ import {
   ShieldCheck,
   Settings,
 } from 'lucide-react';
-import { AppView, isCustomLeague, League } from '../types/futsal';
+import { AppView, GENERATED_IMAGES, isCustomLeague, League } from '../types/futsal';
 import { SmartNotification } from '../types/advanced';
 import { TeamCrest } from './ui/TeamCrest';
 import { LeagueSwitcherModal } from './ui/LeagueSwitcherModal';
@@ -217,6 +217,20 @@ const VIEW_TITLES: Record<AppView, string> = {
   bugs: 'Segnalazione Bug',
 };
 
+export function BrandLockup({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="inline-flex items-center min-w-0 select-none">
+      <img
+        src={GENERATED_IMAGES.wordmark}
+        alt="Fantafutsal™"
+        referrerPolicy="no-referrer"
+        className={`${compact ? 'h-5 sm:h-6' : 'h-7'} w-auto max-w-[190px] object-contain shrink-0`}
+        draggable={false}
+      />
+    </span>
+  );
+}
+
 export function AppShell({
   user,
   leagues,
@@ -291,39 +305,33 @@ export function AppShell({
   const isDashboardWithLeague = activeView === 'dashboard' && Boolean(activeLeague);
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#071226] border-r border-sky-400/15 text-white">
+    <div className="flex flex-col h-full bg-[#302B68] border-r border-[#393451] text-[#F5F4FC]">
       {/* Brand Header */}
-      <div className="px-5 h-16 flex items-center justify-between border-b border-sky-400/12 shrink-0">
+      <div className="px-5 h-16 flex items-center justify-between border-b border-white/10 shrink-0">
         <button
           type="button"
           onClick={() => handleNav('dashboard')}
           className="flex items-center gap-2 cursor-pointer min-w-0 group"
           aria-label="Vai alla Dashboard Fantafutsal"
         >
-          <img
-            src="/assets/aistudio/Logo_sportivo_Fantafutsal_trasparente_0fe05991.png"
-            alt="Fantafutsal™"
-            referrerPolicy="no-referrer"
-            className="h-7 w-auto object-contain select-none transition-opacity group-hover:opacity-90"
-            draggable={false}
-          />
+          <BrandLockup />
         </button>
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Chiudi menu"
-          className="lg:hidden min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg text-sky-200 hover:text-white hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
+          className="lg:hidden min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-lg text-[#AAA5B8] hover:text-[#F5F4FC] hover:bg-white/10 cursor-pointer shrink-0 transition-colors duration-180"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
       {/* Active League Switcher */}
-      <div className="px-3.5 py-3.5 border-b border-sky-400/12 shrink-0">
+      <div className="px-3.5 py-3.5 border-b border-white/10 shrink-0">
         <div className="flex items-center justify-between px-1 mb-2">
-          <span className="text-[11px] font-medium text-[#8EA7C8]">Lega attiva</span>
+          <span className="text-[11px] font-medium text-[#AAA5B8]">Lega attiva</span>
           {leagues.length > 0 && (
-            <span className="font-mono text-[11px] text-[#7CC8FF] tabular-nums">
+            <span className="font-mono text-[11px] text-[#D9F45B] tabular-nums">
               {leagues.length} {leagues.length === 1 ? 'lega' : 'leghe'}
             </span>
           )}
@@ -338,7 +346,7 @@ export function AppShell({
               }}
               aria-haspopup="dialog"
               aria-expanded={leagueSwitcherOpen}
-              className="group flex-1 min-w-0 flex items-center gap-2.5 bg-[#0D1E3D] hover:bg-[#122952] border border-sky-400/18 hover:border-sky-400/40 rounded-xl px-2.5 py-2 text-left transition-all duration-150 cursor-pointer active:scale-[0.98]"
+              className="group flex-1 min-w-0 flex items-center gap-2.5 bg-[#252344] hover:bg-[#19172D] border border-[#393451] hover:border-[#9388F0] rounded-xl px-2.5 py-2 text-left transition-colors duration-180 cursor-pointer active:scale-[0.98]"
             >
               <div className="shrink-0 rounded-lg overflow-hidden ring-1 ring-white/15">
                 <TeamCrest
@@ -350,14 +358,14 @@ export function AppShell({
                 />
               </div>
               <div className="min-w-0 flex-1 leading-tight">
-                <div className="text-[13px] font-semibold text-white truncate">
+                <div className="text-[13px] font-semibold text-[#F5F4FC] truncate">
                   {activeLeague.name}
                 </div>
-                <div className="text-[11px] text-[#8EA7C8] truncate font-mono">
+                <div className="text-[11px] text-[#AAA5B8] truncate font-mono">
                   {activeLeague.inviteCode}
                 </div>
               </div>
-              <ChevronsUpDown className="w-3.5 h-3.5 text-[#8EA7C8] group-hover:text-sky-300 shrink-0 transition-colors" />
+              <ChevronsUpDown className="w-3.5 h-3.5 text-[#AAA5B8] group-hover:text-[#D9F45B] shrink-0 transition-colors duration-180" />
             </button>
             <button
               type="button"
@@ -367,9 +375,9 @@ export function AppShell({
               }}
               title="Crea nuova lega"
               aria-label="Crea nuova lega"
-              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-[#1256C9] hover:bg-[#1D63D8] text-white transition-colors cursor-pointer active:scale-95"
+              className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-[#D9F45B] hover:bg-[#E3FA75] text-[#19172D] transition-colors duration-180 cursor-pointer active:scale-95"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
         ) : (
@@ -379,9 +387,9 @@ export function AppShell({
               setMobileMenuOpen(false);
               onOpenNewLeague();
             }}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#1256C9] hover:bg-[#1D63D8] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#D9F45B] hover:bg-[#E3FA75] text-[#19172D] text-xs font-display font-bold transition-colors duration-180 cursor-pointer active:scale-[0.98]"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 stroke-[2.5]" />
             Crea prima lega
           </button>
         )}
@@ -397,7 +405,7 @@ export function AppShell({
           if (items.length === 0) return null;
           return (
             <div key={group.key}>
-              <div className="px-3 mb-1.5 text-[11px] font-medium text-[#7B95B8]">
+              <div className="px-3 mb-1.5 text-[11px] font-medium text-[#AAA5B8]">
                 {group.label}
               </div>
               <div className="space-y-0.5">
@@ -412,10 +420,10 @@ export function AppShell({
                       type="button"
                       onClick={() => handleNav(item.id)}
                       aria-current={active ? 'page' : undefined}
-                      className={`group relative w-full flex items-center justify-between gap-2 px-3 py-2.5 min-h-[42px] rounded-xl text-[13px] transition-all duration-150 cursor-pointer whitespace-nowrap active:scale-[0.99] ${
+                      className={`group relative w-full flex items-center justify-between gap-2 px-3 py-2.5 min-h-[42px] rounded-xl text-[13px] transition-colors duration-180 cursor-pointer whitespace-nowrap active:scale-[0.99] ${
                         active
-                          ? 'bg-[#123D8A]/90 text-white font-semibold shadow-sm'
-                          : 'text-[#B2C5DF] hover:text-white hover:bg-white/[0.06] font-medium'
+                          ? 'bg-[#6554D9] text-[#F5F4FC] font-semibold'
+                          : 'text-[#DCD8EC] hover:text-[#F5F4FC] hover:bg-white/[0.08] font-medium'
                       }`}
                     >
                       <span className="flex items-center gap-3 min-w-0">
@@ -426,19 +434,19 @@ export function AppShell({
                           }`}
                         >
                           <Icon
-                            className={`w-[18px] h-[18px] shrink-0 transition-colors duration-150 ${
+                            className={`w-[18px] h-[18px] shrink-0 transition-colors duration-180 ${
                               active
-                                ? 'text-[#38BDF8]'
+                                ? 'text-[#D9F45B]'
                                 : showBadge
-                                ? 'text-red-400'
-                                : 'text-[#7B95B8] group-hover:text-sky-300'
+                                ? 'text-[#E66B76]'
+                                : 'text-[#9388F0] group-hover:text-[#F5F4FC]'
                             }`}
                           />
                         </span>
                         <span className="truncate">{item.label}</span>
                       </span>
                       {showBadge && (
-                        <span className="min-w-[20px] h-5 px-1.5 rounded-md bg-red-500/90 text-white text-[11px] font-bold flex items-center justify-center tabular-nums">
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-md bg-[#E66B76] text-[#19172D] text-[11px] font-bold flex items-center justify-center tabular-nums">
                           {injuredCount}
                         </span>
                       )}
@@ -452,25 +460,25 @@ export function AppShell({
       </nav>
 
       {/* Account Footer */}
-      <div className="p-3.5 border-t border-sky-400/12 shrink-0 space-y-2.5">
+      <div className="p-3.5 border-t border-white/10 shrink-0 space-y-2.5">
         <div className="flex items-center gap-2.5 px-1">
           {user.photoURL ? (
             <img
               src={user.photoURL}
               alt={user.displayName || 'Utente'}
               referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-lg object-cover border border-sky-300/30 shrink-0"
+              className="w-9 h-9 rounded-lg object-cover border border-[#9388F0]/40 shrink-0"
             />
           ) : (
-            <div className="w-9 h-9 rounded-lg bg-[#123D8A] border border-sky-300/30 flex items-center justify-center font-display font-bold text-sm text-white shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#6554D9] border border-[#D9F45B]/40 flex items-center justify-center font-display font-bold text-sm text-[#F5F4FC] shrink-0">
               {userInitial}
             </div>
           )}
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="text-[13px] font-semibold text-white truncate">
+            <div className="text-[13px] font-semibold text-[#F5F4FC] truncate">
               {user.displayName || 'Mister'}
             </div>
-            <div className="text-[11px] text-[#8EA7C8] truncate">{user.email}</div>
+            <div className="text-[11px] text-[#AAA5B8] truncate">{user.email}</div>
           </div>
         </div>
 
@@ -481,9 +489,9 @@ export function AppShell({
               setMobileMenuOpen(false);
               void requestPermission();
             }}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[38px] rounded-xl bg-[#0D1E3D] hover:bg-[#132A54] border border-sky-400/20 text-xs font-medium text-sky-200 transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[38px] rounded-xl bg-[#252344] hover:bg-[#19172D] border border-[#393451] text-xs font-medium text-[#F5F4FC] transition-colors duration-180 cursor-pointer"
           >
-            <BellRing className="w-3.5 h-3.5 text-[#38BDF8]" />
+            <BellRing className="w-3.5 h-3.5 text-[#D9F45B]" />
             Attiva notifiche
           </button>
         )}
@@ -491,7 +499,7 @@ export function AppShell({
         <button
           type="button"
           onClick={onSignOut}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[38px] rounded-xl border border-white/12 text-xs font-medium text-[#B2C5DF] hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 min-h-[38px] rounded-xl border border-white/15 text-xs font-medium text-[#DCD8EC] hover:text-[#F5F4FC] hover:bg-white/[0.08] transition-colors duration-180 cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           Esci dall&apos;account
@@ -501,7 +509,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen desktop-canvas-bg text-[#EEF4FC] flex overflow-x-clip">
+    <div className="min-h-screen bg-[var(--ff-bg)] text-[var(--ff-text)] flex overflow-x-clip transition-colors duration-200">
       {/* Desktop Fixed Sidebar (lg+) */}
       <aside
         aria-label="Navigazione principale desktop"
@@ -513,7 +521,7 @@ export function AppShell({
       {/* Mobile Push-Slide Sidebar Drawer (< lg) */}
       <aside
         aria-hidden={!mobileMenuOpen}
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] lg:hidden shadow-[14px_0_44px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[82vw] lg:hidden shadow-[14px_0_40px_rgba(8,6,18,0.55)] transition-transform duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           mobileMenuOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none'
         }`}
       >
@@ -522,7 +530,7 @@ export function AppShell({
 
       {/* Main Content Area */}
       <div
-        className={`relative flex-1 min-w-0 flex flex-col lg:pl-[252px] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:transform-none ${
+        className={`relative flex-1 min-w-0 flex flex-col lg:pl-[252px] transition-transform duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] lg:transform-none ${
           mobileMenuOpen ? 'translate-x-[min(18rem,82vw)] lg:translate-x-0' : ''
         }`}
       >
@@ -530,19 +538,19 @@ export function AppShell({
         <div
           aria-hidden={!mobileMenuOpen}
           onClick={() => setMobileMenuOpen(false)}
-          className={`fixed inset-0 z-40 lg:hidden bg-[#020816]/65 backdrop-blur-[2px] transition-opacity duration-200 ${
+          className={`fixed inset-0 z-40 lg:hidden bg-[#19172D]/70 backdrop-blur-[2px] transition-opacity duration-200 ${
             mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
         />
 
         {/* MOBILE & TABLET COMPACT STICKY TOP BAR (lg:hidden, 56px height) */}
-        <header className="lg:hidden sticky top-0 z-30 h-14 bg-[#07142B]/95 backdrop-blur-md border-b border-sky-400/15 px-3 flex items-center justify-between gap-2 text-white">
+        <header className="lg:hidden sticky top-0 z-30 h-14 bg-[#302B68]/95 backdrop-blur-md border-b border-[#393451] px-3 flex items-center justify-between gap-2 text-[#F5F4FC]">
           <div className="flex items-center gap-1.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Apri menu"
-              className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl text-white hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+              className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center rounded-xl text-[#F5F4FC] hover:bg-white/10 active:scale-95 transition-all duration-180 cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -556,7 +564,7 @@ export function AppShell({
                 }
               }}
               aria-label={activeLeague ? 'Cambia lega' : 'Crea lega'}
-              className="flex items-center gap-2 min-w-0 py-1 pr-2 rounded-xl hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
+              className="flex items-center gap-2 min-w-0 py-1 pr-2 rounded-xl hover:bg-white/[0.06] transition-colors duration-180 cursor-pointer text-left"
             >
               {activeLeague ? (
                 <div className="shrink-0 rounded-lg overflow-hidden ring-1 ring-white/20">
@@ -569,20 +577,17 @@ export function AppShell({
                   />
                 </div>
               ) : (
-                <img
-                  src="/assets/aistudio/Logo_sportivo_Fantafutsal_trasparente_0fe05991.png"
-                  alt="Fantafutsal™"
-                  referrerPolicy="no-referrer"
-                  className="h-6 w-auto object-contain shrink-0"
-                />
+                <BrandLockup compact />
               )}
-              <div className="min-w-0 leading-tight">
-                <div className="flex items-center gap-1 font-display font-bold text-[14px] text-white truncate">
-                  <span className="truncate">{activeLeague ? activeLeague.name : 'Fantafutsal'}</span>
-                  {activeLeague && <ChevronDown className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
+              {activeLeague && (
+                <div className="min-w-0 leading-tight">
+                  <div className="flex items-center gap-1 font-display font-bold text-[14px] text-[#F5F4FC] truncate">
+                    <span className="truncate">{activeLeague.name}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-[#D9F45B] shrink-0" />
+                  </div>
+                  <div className="text-[11px] text-[#AAA5B8] truncate">{VIEW_TITLES[activeView]}</div>
                 </div>
-                <div className="text-[11px] text-[#8EA7C8] truncate">{VIEW_TITLES[activeView]}</div>
-              </div>
+              )}
             </button>
           </div>
 
@@ -591,11 +596,11 @@ export function AppShell({
               type="button"
               onClick={() => handleNav('infirmary')}
               aria-label="Apri infermeria"
-              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-sky-100 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#F5F4FC] hover:bg-white/10 active:scale-95 transition-all duration-180 cursor-pointer"
             >
               <Bell className="w-5 h-5" />
               {injuredCount > 0 && (
-                <span className="absolute top-2 right-2 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center border border-[#07142B] tabular-nums">
+                <span className="absolute top-2 right-2 min-w-[16px] h-4 px-1 rounded-full bg-[#E66B76] text-[10px] font-bold text-[#19172D] flex items-center justify-center border border-[#302B68] tabular-nums">
                   {injuredCount}
                 </span>
               )}
@@ -604,26 +609,26 @@ export function AppShell({
               type="button"
               onClick={onOpenNewLeague}
               aria-label="Nuova lega"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-sky-100 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-[#D9F45B] text-[#19172D] hover:bg-[#E3FA75] active:scale-95 transition-all duration-180 cursor-pointer"
             >
-              <Plus className="w-5 h-5" />
+              <Plus className="w-5 h-5 stroke-[2.5]" />
             </button>
           </div>
         </header>
 
         {/* DESKTOP CLEAN STICKY TOP HEADER (hidden lg:flex) */}
-        <header className="hidden lg:flex sticky top-0 z-30 h-16 px-6 xl:px-8 items-center justify-between gap-6 bg-[#071226]/88 backdrop-blur-md border-b border-sky-400/14">
+        <header className="hidden lg:flex sticky top-0 z-30 h-16 px-6 xl:px-8 items-center justify-between gap-6 bg-[var(--ff-surface)]/92 backdrop-blur-md border-b border-[var(--ff-border)] transition-colors duration-200">
           {/* Left: Title & Clean Unboxed Breadcrumb */}
           <div className="flex items-center gap-3 min-w-0">
-            <h1 className="font-display font-bold text-[18px] text-white whitespace-nowrap">
+            <h1 className="font-display font-bold text-[18px] text-[var(--ff-text)] whitespace-nowrap">
               {VIEW_TITLES[activeView]}
             </h1>
             {activeLeague && (
-              <div className="hidden xl:flex items-center gap-2 text-xs text-[#8EA7C8] min-w-0">
+              <div className="hidden xl:flex items-center gap-2 text-xs text-[var(--ff-text-muted)] min-w-0">
                 <span aria-hidden="true">·</span>
                 <span className="truncate max-w-[220px]">{activeLeague.name}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono text-[#7CC8FF] whitespace-nowrap">
+                <span className="font-mono text-[#6554D9] dark:text-[#9388F0] whitespace-nowrap">
                   {activeLeague.inviteCode}
                 </span>
               </div>
@@ -636,13 +641,13 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => handleNav('scoring')}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors duration-180 cursor-pointer whitespace-nowrap ${
                   activeView === 'scoring'
-                    ? 'bg-[#1256C9] border-sky-400/40 text-white'
-                    : 'bg-[#0D1E3D] hover:bg-[#132A54] border-sky-400/20 text-sky-100'
+                    ? 'bg-[#6554D9] border-[#6554D9] text-[#F5F4FC]'
+                    : 'bg-[var(--ff-surface-2)] hover:opacity-90 border-[var(--ff-border)] text-[var(--ff-text)]'
                 }`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#38BDF8]" />
+                <SlidersHorizontal className={`w-3.5 h-3.5 ${activeView === 'scoring' ? 'text-[#D9F45B]' : 'text-[#6554D9] dark:text-[#9388F0]'}`} />
                 <span>Bonus e Malus</span>
               </button>
             )}
@@ -653,26 +658,26 @@ export function AppShell({
                 onClick={() => setNotifOpen((v) => !v)}
                 title="Centro notifiche"
                 aria-label="Centro notifiche"
-                className="relative w-10 h-10 rounded-xl bg-[#0D1E3D] hover:bg-[#132A54] border border-sky-400/20 text-sky-100 flex items-center justify-center transition-colors cursor-pointer"
+                className="relative w-10 h-10 rounded-xl bg-[var(--ff-surface-2)] hover:opacity-90 border border-[var(--ff-border)] text-[var(--ff-text)] flex items-center justify-center transition-colors duration-180 cursor-pointer"
               >
                 <Bell className="w-4 h-4" />
                 {injuredCount + smartNotifications.length > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#071226] tabular-nums">
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#E66B76] text-[#19172D] text-[10px] font-bold flex items-center justify-center border-2 border-[var(--ff-surface)] tabular-nums">
                     {Math.min(99, injuredCount + smartNotifications.length)}
                   </span>
                 )}
               </button>
               {notifOpen && (
-                <div className="absolute right-0 mt-2.5 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0C1A33] border border-sky-400/20 shadow-[0_18px_48px_rgba(0,0,0,0.48)] p-3 z-50 anim-pop-in space-y-2">
-                  <div className="flex items-center justify-between px-1 pb-2 border-b border-sky-400/12">
-                    <span className="text-xs font-bold text-white">Notifiche recenti</span>
+                <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl bg-[var(--ff-surface)] border border-[var(--ff-border)] shadow-lg p-3 z-50 anim-pop-in space-y-2">
+                  <div className="flex items-center justify-between px-1 pb-2 border-b border-[var(--ff-border)]">
+                    <span className="text-xs font-bold text-[var(--ff-text)]">Notifiche recenti</span>
                     <button
                       type="button"
                       onClick={() => {
                         setNotifOpen(false);
                         handleNav('settings');
                       }}
-                      className="text-[11px] font-semibold text-[#38BDF8] hover:underline cursor-pointer"
+                      className="text-[11px] font-semibold text-[#6554D9] dark:text-[#D9F45B] hover:underline cursor-pointer"
                     >
                       Gestisci
                     </button>
@@ -684,17 +689,17 @@ export function AppShell({
                         setNotifOpen(false);
                         handleNav('infirmary');
                       }}
-                      className="w-full text-left p-2.5 rounded-xl bg-red-500/15 border border-red-400/25 hover:bg-red-500/20 cursor-pointer"
+                      className="w-full text-left p-2.5 rounded-xl bg-[#E66B76]/15 border border-[#E66B76]/35 hover:bg-[#E66B76]/20 cursor-pointer transition-colors duration-180"
                     >
-                      <div className="text-xs font-bold text-red-200">
+                      <div className="text-xs font-bold text-[#E66B76]">
                         {injuredCount} giocator{injuredCount === 1 ? 'e' : 'i'} in infermeria
                       </div>
-                      <div className="text-[11px] text-red-100/80">Tocca per aprire il reparto medico</div>
+                      <div className="text-[11px] text-[var(--ff-text-muted)]">Tocca per aprire il reparto medico</div>
                     </button>
                   )}
                   <div className="max-h-64 overflow-y-auto space-y-1.5">
                     {smartNotifications.length === 0 ? (
-                      <div className="text-[11px] text-[#8EA7C8] text-center py-4">
+                      <div className="text-[11px] text-[var(--ff-text-muted)] text-center py-4">
                         Nessuna notifica recente per questa lega.
                       </div>
                     ) : (
@@ -708,11 +713,11 @@ export function AppShell({
                               handleNav(sn.targetView as AppView);
                             }
                           }}
-                          className="w-full text-left p-2.5 rounded-xl bg-[#102140] hover:bg-[#17305C] border border-sky-400/12 cursor-pointer"
+                          className="w-full text-left p-2.5 rounded-xl bg-[var(--ff-surface-2)] hover:border-[#6554D9] border border-[var(--ff-border)] cursor-pointer transition-colors duration-180"
                         >
-                          <div className="text-xs font-semibold text-white">{sn.title}</div>
+                          <div className="text-xs font-semibold text-[var(--ff-text)]">{sn.title}</div>
                           {sn.body && (
-                            <div className="text-[11px] text-[#9FB4D1] mt-0.5 line-clamp-2">{sn.body}</div>
+                            <div className="text-[11px] text-[var(--ff-text-muted)] mt-0.5 line-clamp-2">{sn.body}</div>
                           )}
                         </button>
                       ))
@@ -728,7 +733,7 @@ export function AppShell({
                 onClick={() => setDesktopProfileOpen((v) => !v)}
                 aria-expanded={desktopProfileOpen}
                 aria-label="Menu account"
-                className="flex items-center gap-2 bg-[#0D1E3D] hover:bg-[#132A54] border border-sky-400/20 rounded-xl pl-2 pr-2.5 py-1.5 transition-colors cursor-pointer"
+                className="flex items-center gap-2 bg-[var(--ff-surface-2)] hover:opacity-90 border border-[var(--ff-border)] rounded-xl pl-2 pr-2.5 py-1.5 transition-colors duration-180 cursor-pointer"
               >
                 {user.photoURL ? (
                   <img
@@ -738,40 +743,40 @@ export function AppShell({
                     className="w-7 h-7 rounded-lg object-cover border border-white/15"
                   />
                 ) : (
-                  <div className="w-7 h-7 rounded-lg bg-[#1256C9] text-white font-display font-bold text-xs flex items-center justify-center">
+                  <div className="w-7 h-7 rounded-lg bg-[#6554D9] text-[#F5F4FC] font-display font-bold text-xs flex items-center justify-center">
                     {userInitial}
                   </div>
                 )}
-                <span className="hidden xl:inline text-xs font-medium text-white max-w-[120px] truncate">
+                <span className="hidden xl:inline text-xs font-medium text-[var(--ff-text)] max-w-[120px] truncate">
                   {user.displayName?.split(' ')[0] || 'Mister'}
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-[#8EA7C8] transition-transform duration-150 ${
+                  className={`w-3.5 h-3.5 text-[var(--ff-text-muted)] transition-transform duration-180 ${
                     desktopProfileOpen ? 'rotate-180' : ''
                   }`}
                 />
               </button>
 
               {desktopProfileOpen && (
-                <div className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-[#0C1A33] border border-sky-400/20 shadow-[0_18px_48px_rgba(0,0,0,0.48)] p-3 z-50 anim-pop-in">
-                  <div className="flex items-center gap-3 pb-3 mb-2 border-b border-sky-400/12">
+                <div className="absolute right-0 mt-2 w-64 rounded-xl bg-[var(--ff-surface)] border border-[var(--ff-border)] shadow-lg p-3 z-50 anim-pop-in">
+                  <div className="flex items-center gap-3 pb-3 mb-2 border-b border-[var(--ff-border)]">
                     {user.photoURL ? (
                       <img
                         src={user.photoURL}
                         alt={user.displayName || 'Utente'}
                         referrerPolicy="no-referrer"
-                        className="w-9 h-9 rounded-lg object-cover border border-sky-300/25 shrink-0"
+                        className="w-9 h-9 rounded-lg object-cover border border-[#9388F0]/30 shrink-0"
                       />
                     ) : (
-                      <div className="w-9 h-9 rounded-lg bg-[#1256C9] text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-lg bg-[#6554D9] text-[#F5F4FC] font-display font-bold text-sm flex items-center justify-center shrink-0">
                         {userInitial}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-white truncate">
+                      <div className="text-xs font-bold text-[var(--ff-text)] truncate">
                         {user.displayName || 'Mister'}
                       </div>
-                      <div className="text-[11px] text-[#8EA7C8] truncate">{user.email}</div>
+                      <div className="text-[11px] text-[var(--ff-text-muted)] truncate">{user.email}</div>
                     </div>
                   </div>
                   <div className="space-y-1">
@@ -781,17 +786,17 @@ export function AppShell({
                         setDesktopProfileOpen(false);
                         onOpenNewLeague();
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-sky-200 hover:bg-white/[0.08] cursor-pointer transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--ff-text)] hover:bg-[var(--ff-surface-2)] cursor-pointer transition-colors duration-180"
                     >
-                      <Plus className="w-4 h-4 text-[#38BDF8]" />
+                      <Plus className="w-4 h-4 text-[#6554D9] dark:text-[#D9F45B]" />
                       Nuova lega
                     </button>
                     <button
                       type="button"
                       onClick={() => handleNav('leagues')}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-sky-100 hover:bg-white/[0.08] cursor-pointer transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--ff-text)] hover:bg-[var(--ff-surface-2)] cursor-pointer transition-colors duration-180"
                     >
-                      <Shield className="w-4 h-4 text-[#8EA7C8]" />
+                      <Shield className="w-4 h-4 text-[#9388F0]" />
                       Gestisci leghe
                     </button>
                     {customMode && pushSupported && pushPermission !== 'granted' && (
@@ -801,16 +806,16 @@ export function AppShell({
                           setDesktopProfileOpen(false);
                           void requestPermission();
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-sky-100 hover:bg-white/[0.08] cursor-pointer transition-colors"
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--ff-text)] hover:bg-[var(--ff-surface-2)] cursor-pointer transition-colors duration-180"
                       >
-                        <BellRing className="w-4 h-4 text-[#38BDF8]" />
+                        <BellRing className="w-4 h-4 text-[#6554D9] dark:text-[#D9F45B]" />
                         Attiva notifiche
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={onSignOut}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-300 hover:bg-red-500/15 cursor-pointer transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#E66B76] hover:bg-[#E66B76]/15 cursor-pointer transition-colors duration-180"
                     >
                       <LogOut className="w-4 h-4" />
                       Esci dall&apos;account
@@ -836,15 +841,15 @@ export function AppShell({
         </main>
       </div>
 
-      {/* MOBILE & TABLET FLOATING FUTSAL DOCK NAVIGATION (lg:hidden) */}
+      {/* MOBILE & TABLET FLOATING ELECTRIC INDIGO DOCK NAVIGATION (lg:hidden) */}
       <div
-        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 pointer-events-none px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`lg:hidden fixed bottom-0 inset-x-0 z-30 pointer-events-none px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] transition-transform duration-240 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           mobileMenuOpen ? 'translate-x-[min(18rem,82vw)] opacity-60' : ''
         }`}
       >
         <nav
           aria-label="Navigazione rapida"
-          className="pointer-events-auto max-w-md mx-auto rounded-[22px] bg-[#081731]/94 backdrop-blur-xl border border-sky-400/24 shadow-[0_14px_34px_rgba(2,8,22,0.58),inset_0_1px_0_rgba(125,211,252,0.16)] px-1.5 py-1.5"
+          className="pointer-events-auto max-w-md mx-auto rounded-2xl bg-[#302B68] border border-[#393451] shadow-lg px-1.5 py-1.5"
         >
           <div className="grid grid-cols-5 gap-1">
             {MOBILE_BOTTOM_NAV.map((item) => {
@@ -857,28 +862,28 @@ export function AppShell({
                   type="button"
                   onClick={() => handleNav(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer active:scale-92 ${
+                  className={`relative min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer active:scale-95 ${
                     active
-                      ? 'bg-gradient-to-b from-[#1764E2]/90 to-[#0E46A6]/95 text-white shadow-[0_6px_16px_rgba(14,165,233,0.28)]'
-                      : 'text-[#8EA7C8] hover:text-white hover:bg-white/[0.06]'
+                      ? 'bg-[#6554D9] text-[#D9F45B]'
+                      : 'text-[#AAA5B8] hover:text-[#F5F4FC] hover:bg-white/[0.06]'
                   }`}
                 >
                   <div
                     key={isClicked ? `mob-${clickedIcon.seq}` : 'mob-idle'}
-                    className={`relative transition-transform duration-200 ${
+                    className={`relative transition-transform duration-180 ${
                       active ? '-translate-y-[1px]' : ''
                     } ${isClicked ? 'anim-icon-click' : ''}`}
                   >
                     {item.renderIcon(active)}
                     {showBadge && (
-                      <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-red-500 text-[9px] font-bold text-white flex items-center justify-center border border-[#081731] tabular-nums shadow-xs">
+                      <span className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-full bg-[#E66B76] text-[10px] font-bold text-[#19172D] flex items-center justify-center border border-[#302B68] tabular-nums">
                         {injuredCount}
                       </span>
                     )}
                   </div>
                   <span
-                    className={`text-[10px] tracking-tight leading-none whitespace-nowrap transition-colors ${
-                      active ? 'font-bold text-sky-100' : 'font-medium text-[#8EA7C8]'
+                    className={`text-[10px] tracking-tight leading-none whitespace-nowrap transition-colors duration-180 ${
+                      active ? 'font-bold text-[#F5F4FC]' : 'font-medium text-[#AAA5B8]'
                     }`}
                   >
                     {item.label}

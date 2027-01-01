@@ -90,7 +90,7 @@ export function PressRoomView({
 
   if (!league) {
     return (
-      <div className="p-10 rounded-xl bg-white border border-sky-200 text-center text-sm text-[#5574A6]">
+      <div className="p-10 rounded-xl bg-white border border-[var(--ff-border)] text-center text-sm text-[var(--ff-text-muted)]">
         Seleziona o crea una lega CUSTOM per accedere alla Sala Stampa.
       </div>
     );
@@ -101,22 +101,22 @@ export function PressRoomView({
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#0284C7] mb-1">
-            <Newspaper className="w-3.5 h-3.5 anim-float" />
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[var(--ff-link)] mb-1">
+            <Newspaper className="w-3.5 h-3.5" />
             Sala Stampa Futsal · CUSTOM
           </div>
-          <h2 className="font-display font-bold text-2xl text-[#0B2F6B]">Sala Stampa</h2>
-          <p className="text-sm text-[#5574A6] mt-0.5">
+          <h2 className="font-display font-bold text-2xl text-[var(--ff-text)]">Sala Stampa</h2>
+          <p className="text-sm text-[var(--ff-text-muted)] mt-0.5">
             Analisi reali di gol, assist, prestazioni e bollettini medici basate sui dati della lega.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-white border border-sky-200 rounded-xl shadow-xs">
+        <div className="flex items-center gap-1 p-1 bg-white border border-[var(--ff-border)] rounded-xl shadow-xs">
           <button
             type="button"
             onClick={() => setScope('MINE')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-              scope === 'MINE' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+              scope === 'MINE' ? 'bg-[#6554D9] text-white' : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
             }`}
           >
             I miei giocatori
@@ -125,7 +125,7 @@ export function PressRoomView({
             type="button"
             onClick={() => setScope('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-              scope === 'ALL' ? 'bg-[#1256C9] text-white' : 'text-[#5574A6] hover:text-[#0B2F6B]'
+              scope === 'ALL' ? 'bg-[#6554D9] text-white' : 'text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]'
             }`}
           >
             Tutta la lega
@@ -134,15 +134,15 @@ export function PressRoomView({
       </div>
 
       {/* Transparent Data Source Info */}
-      <div className="rounded-xl bg-[#F4F9FF] border border-sky-200 px-4 py-3 text-xs text-[#2D4A7C] flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)] px-4 py-3 text-xs text-[var(--ff-text-muted)] flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#0EA5E9] shrink-0" />
+          <Sparkles className="w-4 h-4 text-[var(--ff-link)] shrink-0" />
           <span>
             <strong>Fonte dati attiva:</strong> {sourceMeta.label} — nessun dato esterno inventato.
           </span>
         </span>
-        <span className="text-[#5574A6]">
-          Giocatori analizzati: <strong className="text-[#0B2F6B]">{visiblePlayers.length}</strong>
+        <span className="text-[var(--ff-text-muted)]">
+          Giocatori analizzati: <strong className="text-[var(--ff-text)]">{visiblePlayers.length}</strong>
         </span>
       </div>
 
@@ -150,7 +150,7 @@ export function PressRoomView({
       {injuryBulletins.length > 0 && (
         <section className="rounded-2xl bg-red-50/70 border border-red-200 p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2">
-            <HeartPulse className="w-5 h-5 text-red-600 anim-heartbeat" />
+            <HeartPulse className="w-5 h-5 text-red-600" />
             <h3 className="font-display font-bold text-red-900 text-base">
               Bollettino infermeria ({injuryBulletins.length})
             </h3>
@@ -171,13 +171,13 @@ export function PressRoomView({
                   size="sm"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold text-[#0B2F6B] truncate">
+                  <div className="text-sm font-bold text-[var(--ff-text)] truncate">
                     {p.firstName} {p.lastName}
                   </div>
                   <div className="text-[11px] font-semibold text-red-600">
                     {INJURY_STATUS_LABELS[p.injury!.status]} · {p.injury!.type}
                   </div>
-                  <div className="text-[11px] text-[#5574A6] mt-0.5">
+                  <div className="text-[11px] text-[var(--ff-text-muted)] mt-0.5">
                     Rientro: {p.injury!.expectedReturn}
                   </div>
                 </div>
@@ -189,19 +189,19 @@ export function PressRoomView({
 
       {/* Goal & Assist Analysis */}
       <div className="grid lg:grid-cols-2 gap-5">
-        <section className="rounded-2xl bg-white border border-sky-200 p-5 shadow-xs space-y-3">
+        <section className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-[#0EA5E9]" />
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base">Analisi gol</h3>
+            <Target className="w-4 h-4 text-[var(--ff-link)]" />
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Analisi gol</h3>
           </div>
           {goalLeaders.length === 0 ? (
-            <p className="text-xs text-[#5574A6] py-6 text-center">
+            <p className="text-xs text-[var(--ff-text-muted)] py-6 text-center">
               {scope === 'MINE' && myTeamIds.size === 0
                 ? 'Crea la tua squadra o acquista giocatori per vedere le analisi personalizzate.'
                 : 'Nessun giocatore presente per questa vista.'}
             </p>
           ) : (
-            <div className="divide-y divide-sky-100">
+            <div className="divide-y divide-[var(--ff-border)]">
               {goalLeaders.map((p) => {
                 const gpg = p.stats.matches > 0 ? (p.stats.goals / p.stats.matches).toFixed(2) : '0.00';
                 return (
@@ -217,12 +217,12 @@ export function PressRoomView({
                         size="sm"
                       />
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-[#0B2F6B] truncate">
+                        <div className="text-sm font-bold text-[var(--ff-text)] truncate">
                           {p.firstName} {p.lastName}
                         </div>
-                        <div className="text-[11px] text-[#5574A6] flex items-center gap-1.5">
+                        <div className="text-[11px] text-[var(--ff-text-muted)] flex items-center gap-1.5">
                           <span
-                            className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold text-white"
+                            className="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold text-white"
                             style={{ backgroundColor: FUTSAL_ROLE_COLORS[p.role] }}
                           >
                             {p.role}
@@ -232,10 +232,10 @@ export function PressRoomView({
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="font-display font-extrabold text-base text-[#0284C7] tabular-nums">
+                      <div className="font-display font-extrabold text-base text-[var(--ff-link)] tabular-nums">
                         {p.stats.goals} gol
                       </div>
-                      <div className="text-[10px] font-mono text-[#5574A6]">
+                      <div className="text-[10px] font-mono text-[var(--ff-text-muted)]">
                         {gpg}/gara ({p.stats.matches} pg)
                       </div>
                     </div>
@@ -246,17 +246,17 @@ export function PressRoomView({
           )}
         </section>
 
-        <section className="rounded-2xl bg-white border border-sky-200 p-5 shadow-xs space-y-3">
+        <section className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-[#1256C9]" />
-            <h3 className="font-display font-bold text-[#0B2F6B] text-base">Analisi assist & prestazioni</h3>
+            <TrendingUp className="w-4 h-4 text-[var(--ff-link)]" />
+            <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Analisi assist & prestazioni</h3>
           </div>
           {assistLeaders.length === 0 ? (
-            <p className="text-xs text-[#5574A6] py-6 text-center">
+            <p className="text-xs text-[var(--ff-text-muted)] py-6 text-center">
               Nessun assist registrato per questa selezione.
             </p>
           ) : (
-            <div className="divide-y divide-sky-100">
+            <div className="divide-y divide-[var(--ff-border)]">
               {assistLeaders.map((p) => (
                 <div key={p.id} className="py-2.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -270,19 +270,19 @@ export function PressRoomView({
                       size="sm"
                     />
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-[#0B2F6B] truncate">
+                      <div className="text-sm font-bold text-[var(--ff-text)] truncate">
                         {p.firstName} {p.lastName}
                       </div>
-                      <div className="text-[11px] text-[#5574A6]">
+                      <div className="text-[11px] text-[var(--ff-text-muted)]">
                         Fantapunti: <strong className="text-emerald-700">{p.stats.fantasyPoints}</strong> · MVP: {p.stats.mvps}
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-display font-extrabold text-base text-[#1256C9] tabular-nums">
+                    <div className="font-display font-extrabold text-base text-[var(--ff-link)] tabular-nums">
                       {p.stats.assists} ast
                     </div>
-                    <div className="text-[10px] font-mono text-[#5574A6]">
+                    <div className="text-[10px] font-mono text-[var(--ff-text-muted)]">
                       {p.role}
                     </div>
                   </div>
@@ -294,13 +294,13 @@ export function PressRoomView({
       </div>
 
       {/* Live Updates Feed */}
-      <section className="rounded-2xl bg-white border border-sky-200 p-5 shadow-xs space-y-3">
+      <section className="rounded-2xl bg-white border border-[var(--ff-border)] p-5 shadow-xs space-y-3">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-[#0EA5E9]" />
-          <h3 className="font-display font-bold text-[#0B2F6B] text-base">Ultime notizie & eventi lega</h3>
+          <Activity className="w-4 h-4 text-[var(--ff-link)]" />
+          <h3 className="font-display font-bold text-[var(--ff-text)] text-base">Ultime notizie & eventi lega</h3>
         </div>
         {notifications.length === 0 && recentMatches.length === 0 ? (
-          <p className="text-xs text-[#5574A6] py-6 text-center">
+          <p className="text-xs text-[var(--ff-text-muted)] py-6 text-center">
             Nessun evento live ancora registrato. Appena il creatore invierà gol, assist, cartellini o infortuni appariranno qui in tempo reale.
           </p>
         ) : (
@@ -308,13 +308,13 @@ export function PressRoomView({
             {notifications.slice(0, 10).map((n) => (
               <div
                 key={n.id}
-                className="flex items-start justify-between gap-3 p-3 rounded-xl bg-[#F4F9FF] border border-sky-100"
+                className="flex items-start justify-between gap-3 p-3 rounded-xl bg-[var(--ff-surface-2)] border border-[var(--ff-border)]"
               >
                 <div className="min-w-0">
-                  <div className="text-sm font-bold text-[#0B2F6B]">{n.title}</div>
-                  <div className="text-xs text-[#4A6797] mt-0.5">{n.body}</div>
+                  <div className="text-sm font-bold text-[var(--ff-text)]">{n.title}</div>
+                  <div className="text-xs text-[var(--ff-text-muted)] mt-0.5">{n.body}</div>
                 </div>
-                <span className="font-mono text-[11px] font-bold text-[#0284C7] shrink-0">
+                <span className="font-mono text-[11px] font-bold text-[var(--ff-link)] shrink-0">
                   {n.minute > 0 ? `${n.minute}'` : 'LIVE'}
                 </span>
               </div>
@@ -322,10 +322,10 @@ export function PressRoomView({
             {recentMatches.map((m) => (
               <div
                 key={m.id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-sky-100"
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-[var(--ff-border)]"
               >
-                <div className="text-xs text-[#2D4A7C]">
-                  <span className="font-mono text-[10px] text-[#5574A6] mr-2">Giornata {m.matchday}</span>
+                <div className="text-xs text-[var(--ff-text-muted)]">
+                  <span className="font-mono text-[10px] text-[var(--ff-text-muted)] mr-2">Giornata {m.matchday}</span>
                   <strong>{m.homeTeamName}</strong> {m.homeGoals} – {m.awayGoals} <strong>{m.awayTeamName}</strong>
                   {m.isDerby && (
                     <span className="ml-2 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
@@ -333,7 +333,7 @@ export function PressRoomView({
                     </span>
                   )}
                 </div>
-                <span className="text-[11px] font-mono text-[#0284C7]">
+                <span className="text-[11px] font-mono text-[var(--ff-link)]">
                   {m.homeFantasyPoints} / {m.awayFantasyPoints} pt
                 </span>
               </div>

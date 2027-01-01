@@ -81,7 +81,7 @@ export function PlayerAvatar({
   if (useStylizedFace) {
     return (
       <div
-        className={`${SIZE_CLASSES[size]} shrink-0 ${shapeClass} overflow-hidden border-2 shadow-xs relative bg-[#082452] ${className}`}
+        className={`${SIZE_CLASSES[size]} shrink-0 ${shapeClass} overflow-hidden border-2 shadow-xs relative bg-[#19172D] ${className}`}
         style={{ borderColor: `${bg}CC` }}
         aria-label={`${firstName} ${lastName}`}
       >
@@ -100,15 +100,15 @@ export function PlayerAvatar({
 
   return (
     <div
-      className={`${SIZE_CLASSES[size]} shrink-0 ${shapeClass} flex flex-col items-center justify-center font-display font-bold text-white border border-sky-200/40 select-none ${className}`}
+      className={`${SIZE_CLASSES[size]} shrink-0 ${shapeClass} flex flex-col items-center justify-center font-display font-bold text-white border border-[var(--ff-border)]/40 select-none ${className}`}
       style={{
-        background: `linear-gradient(135deg, ${bg} 0%, #0B3B8C 100%)`,
+        background: `linear-gradient(135deg, ${bg} 0%, #302B68 100%)`,
       }}
       aria-label={`${firstName} ${lastName}`}
     >
       <span className="leading-none">{initials}</span>
       {size !== 'xs' && (
-        <span className="font-mono text-[9px] text-white/80 leading-none mt-0.5 tabular-nums">
+        <span className="font-mono text-[10px] text-white/80 leading-none mt-0.5 tabular-nums">
           #{shirtNumber}
         </span>
       )}
