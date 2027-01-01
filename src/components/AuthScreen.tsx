@@ -1,7 +1,14 @@
-import { useState } from 'react';
-import { signInWithPopup } from 'firebase/auth';
-import { ArrowRight, Menu, X, Check, Trophy, MapPin } from 'lucide-react';
+import { FormEvent, useState } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  updateProfile,
+} from 'firebase/auth';
+import { ArrowRight, Menu, X, Check, Trophy, MapPin, Mail, Eye, EyeOff, Lock, User } from 'lucide-react';
 import { auth, googleProvider } from '../lib/firebase';
+import { ensureUserProfile } from '../lib/futsalService';
 import {
   DEFAULT_SCORING_RULES,
   FORMATION_TEMPLATES,
@@ -125,9 +132,45 @@ const TOP_SERIE_A1_STARS = [...SERIE_A1_PLAYERS]
   .sort((a, b) => b.overall - a.overall || b.value - a.value)
   .slice(0, 6);
 
+function mapEmailAuthError(err: unknown): string {
+  const code = (err as { code?: string } | null)?.code ?? '';
+  switch (code) {
+    case 'auth/operation-not-allowed':
+      return 'L’accesso con email e password non è ancora attivo su Firebase. Attivalo in Firebase Console → Authentication → Sign-in method → Email/Password.';
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'Email o password non corrette. Controlla i dati e riprova.';
+    case 'auth/email-already-in-use':
+      return 'Esiste già un account registrato con questa email. Prova ad accedere.';
+    case 'auth/weak-password':
+      return 'La password deve contenere almeno 6 caratteri.';
+    case 'auth/invalid-email':
+      return 'Inserisci un indirizzo email valido.';
+    case 'auth/too-many-requests':
+      return 'Troppi tentativi ravvicinati. Attendi qualche minuto e riprova.';
+    case 'auth/network-request-failed':
+      return 'Errore di connessione. Verifica la rete e riprova.';
+    case 'auth/unauthorized-domain':
+      return `Dominio non ancora autorizzato su Firebase: ${window.location.hostname}. Aggiungilo in Firebase Console → Authentication → Settings → Authorized domains.`;
+    default:
+      return `Operazione non riuscita (${code || 'errore'}). Riprova tra poco.`;
+  }
+}
+
 export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenProps) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState('');
+
+  const [emailMode, setEmailMode] = useState<'login' | 'register'>('login');
+  const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [emailNotice, setEmailNotice] = useState('');
+
   const [mobileMenu, setMobileMenu] = useState(false);
 
   const [previewFormation, setPreviewFormation] = useState<FutsalFormation>('1-2-1');
@@ -150,31 +193,98 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
       100,
   ) / 100;
 
-  const handlePrimaryAction = async () => {
+  const scrollToLogin = () => {
     if (isAuthenticated && onEnterApp) {
       onEnterApp();
       return;
     }
-    setError('');
-    setLoading(true);
+    const target = document.getElementById('accedi');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (isAuthenticated && onEnterApp) {
+      onEnterApp();
+      return;
+    }
+    setGoogleError('');
+    setGoogleLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const code = (err as { code?: string } | null)?.code ?? '';
       const msg = err instanceof Error ? err.message : '';
       if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
-        setError('Accesso annullato. Riprova per aprire la piattaforma.');
+        setGoogleError('Accesso annullato. Riprova per aprire la piattaforma.');
       } else if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
-        setError(
+        setGoogleError(
           `Dominio non ancora autorizzato su Firebase: ${window.location.hostname}. Aggiungilo in Firebase Console → Authentication → Settings → Authorized domains.`,
         );
       } else if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
-        setError('Il browser ha bloccato il popup di Google. Consenti i popup per questo sito e riprova.');
+        setGoogleError('Il browser ha bloccato il popup di Google. Consenti i popup per questo sito e riprova.');
       } else {
-        setError(`Accesso con Google non riuscito (${code || 'errore'}). Controlla che il dominio sia autorizzato su Firebase.`);
+        setGoogleError(`Accesso con Google non riuscito (${code || 'errore'}). Controlla che il dominio sia autorizzato su Firebase.`);
       }
     } finally {
-      setLoading(false);
+      setGoogleLoading(false);
+    }
+  };
+
+  const handleEmailSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setEmailError('');
+    setEmailNotice('');
+
+    const trimmedEmail = email.trim();
+    const trimmedName = displayName.trim();
+
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setEmailError('Inserisci un indirizzo email valido.');
+      return;
+    }
+    if (password.length < 6) {
+      setEmailError('La password deve contenere almeno 6 caratteri.');
+      return;
+    }
+    if (emailMode === 'register' && trimmedName.length < 2) {
+      setEmailError('Inserisci il tuo nome allenatore (almeno 2 caratteri).');
+      return;
+    }
+
+    setEmailLoading(true);
+    try {
+      if (emailMode === 'register') {
+        const cred = await createUserWithEmailAndPassword(auth, trimmedEmail, password);
+        await updateProfile(cred.user, { displayName: trimmedName });
+        await ensureUserProfile(cred.user).catch(() => {});
+      } else {
+        await signInWithEmailAndPassword(auth, trimmedEmail, password);
+      }
+    } catch (err) {
+      setEmailError(mapEmailAuthError(err));
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    setEmailError('');
+    setEmailNotice('');
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setEmailError('Inserisci prima la tua email per ricevere il link di ripristino.');
+      return;
+    }
+    setEmailLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, trimmedEmail);
+      setEmailNotice('Ti abbiamo inviato un’email per reimpostare la password. Controlla anche la cartella spam.');
+    } catch (err) {
+      setEmailError(mapEmailAuthError(err));
+    } finally {
+      setEmailLoading(false);
     }
   };
 
@@ -195,11 +305,7 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
     setPreviewFormation('custom');
   };
 
-  const primaryLabel = isAuthenticated
-    ? 'Apri la piattaforma'
-    : loading
-    ? 'Connessione...'
-    : 'Accedi con Google';
+  const primaryLabel = isAuthenticated ? 'Apri la piattaforma' : 'Accedi alla lega';
 
   return (
     <div className="min-h-screen bg-[#19172D] text-[#F5F4FC] scroll-smooth">
@@ -231,9 +337,8 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={handlePrimaryAction}
-              disabled={loading}
-              className="px-4 py-2 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] disabled:opacity-60 text-[#19172D] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={scrollToLogin}
+              className="px-4 py-2 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isAuthenticated ? 'Dashboard' : 'Accedi'}
             </button>
@@ -289,12 +394,11 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
             <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={handlePrimaryAction}
-                disabled={loading}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] disabled:opacity-60 text-[#19172D] text-sm font-extrabold transition-colors cursor-pointer whitespace-nowrap shadow-md"
+                onClick={scrollToLogin}
+                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-sm font-extrabold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>{primaryLabel}</span>
-                {!loading && <ArrowRight className="w-4 h-4" />}
+                <ArrowRight className="w-4 h-4" />
               </button>
               <a
                 href="#tattica"
@@ -303,12 +407,6 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
                 Prova la lavagna 5v5
               </a>
             </div>
-
-            {error && (
-              <div className="mt-5 max-w-md px-4 py-3 rounded-lg bg-[#E66B76]/15 border border-[#E66B76]/45 text-xs text-[#F5F4FC]">
-                {error}
-              </div>
-            )}
           </div>
 
           <div className="lg:col-span-5 flex justify-center lg:justify-end">
@@ -332,6 +430,304 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Dedicated Dual Login Section: Without Google (Email/Password) vs With Google */}
+      <section id="accedi" className="scroll-mt-16 bg-[#19172D] border-b border-[#393451] py-14 lg:py-16">
+        <div className="max-w-[1280px] mx-auto px-5 lg:px-8">
+          <div className="max-w-xl mb-8">
+            <p className="text-xs font-semibold text-[#9388F0] uppercase tracking-wider mb-2">
+              Area accesso
+            </p>
+            <h2
+              className="font-display font-extrabold text-[#F5F4FC] tracking-tight leading-tight"
+              style={{ fontSize: 'clamp(1.6rem, 2.8vw, 2.2rem)', textWrap: 'balance' }}
+            >
+              Scegli come entrare in Fantafutsal
+            </h2>
+            <p className="text-sm text-[#AAA5B8] mt-2 leading-relaxed">
+              Usa un account email e password oppure entra subito con Google: entrambe le modalità sincronizzano leghe, rose e risultati sul cloud.
+            </p>
+          </div>
+
+          {isAuthenticated && onEnterApp ? (
+            <div className="rounded-xl bg-[#252344] border border-[#393451] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div>
+                <h3 className="font-display font-bold text-lg text-[#F5F4FC]">
+                  Sessione già attiva
+                </h3>
+                <p className="text-sm text-[#AAA5B8] mt-1">
+                  Sei già collegato con il tuo profilo allenatore. Apri la piattaforma per gestire leghe, formazioni e aste.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onEnterApp}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-sm font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>Apri la piattaforma</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="grid lg:grid-cols-2 gap-6 items-stretch">
+              {/* Section 1: Without Google (Email & Password) */}
+              <div className="rounded-xl bg-[#252344] border border-[#393451] p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#393451]">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-[#9388F0] uppercase tracking-wider mb-1.5">
+                        <Mail className="w-3.5 h-3.5" />
+                        Senza Google
+                      </span>
+                      <h3 className="font-display font-bold text-xl text-[#F5F4FC]">
+                        {emailMode === 'login' ? 'Accedi con email e password' : 'Crea un account con email'}
+                      </h3>
+                    </div>
+
+                    <div
+                      role="tablist"
+                      aria-label="Modalità accesso email"
+                      className="inline-flex rounded-lg bg-[#19172D] border border-[#393451] p-0.5 shrink-0"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={emailMode === 'login'}
+                        onClick={() => {
+                          setEmailMode('login');
+                          setEmailError('');
+                          setEmailNotice('');
+                        }}
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                          emailMode === 'login'
+                            ? 'bg-[#6554D9] text-[#F5F4FC]'
+                            : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
+                        }`}
+                      >
+                        Accedi
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={emailMode === 'register'}
+                        onClick={() => {
+                          setEmailMode('register');
+                          setEmailError('');
+                          setEmailNotice('');
+                        }}
+                        className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                          emailMode === 'register'
+                            ? 'bg-[#6554D9] text-[#F5F4FC]'
+                            : 'text-[#AAA5B8] hover:text-[#F5F4FC]'
+                        }`}
+                      >
+                        Registrati
+                      </button>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleEmailSubmit} className="mt-5 space-y-4" noValidate>
+                    {emailMode === 'register' && (
+                      <div>
+                        <label htmlFor="auth-display-name" className="block text-xs font-semibold text-[#F5F4FC] mb-1.5">
+                          Nome allenatore
+                        </label>
+                        <div className="relative">
+                          <User className="w-4 h-4 text-[#AAA5B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            id="auth-display-name"
+                            type="text"
+                            autoComplete="name"
+                            placeholder="Es. Mister Rossi"
+                            value={displayName}
+                            onChange={(e) => setDisplayName(e.target.value)}
+                            className="w-full h-11 pl-10 pr-3.5 rounded-lg bg-[#19172D] border border-[#393451] focus:border-[#D9F45B] text-sm text-[#F5F4FC] placeholder:text-[#7D788F] transition-colors"
+                            required
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div>
+                      <label htmlFor="auth-email" className="block text-xs font-semibold text-[#F5F4FC] mb-1.5">
+                        Email
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-[#AAA5B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="auth-email"
+                          type="email"
+                          autoComplete="email"
+                          placeholder="nome@esempio.it"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="w-full h-11 pl-10 pr-3.5 rounded-lg bg-[#19172D] border border-[#393451] focus:border-[#D9F45B] text-sm text-[#F5F4FC] placeholder:text-[#7D788F] transition-colors"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <label htmlFor="auth-password" className="block text-xs font-semibold text-[#F5F4FC]">
+                          Password
+                        </label>
+                        {emailMode === 'login' && (
+                          <button
+                            type="button"
+                            onClick={handlePasswordReset}
+                            disabled={emailLoading}
+                            className="text-xs font-medium text-[#9388F0] hover:text-[#D9F45B] transition-colors cursor-pointer disabled:opacity-60"
+                          >
+                            Password dimenticata?
+                          </button>
+                        )}
+                      </div>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-[#AAA5B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="auth-password"
+                          type={showPassword ? 'text' : 'password'}
+                          autoComplete={emailMode === 'login' ? 'current-password' : 'new-password'}
+                          placeholder="Almeno 6 caratteri"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="w-full h-11 pl-10 pr-11 rounded-lg bg-[#19172D] border border-[#393451] focus:border-[#D9F45B] text-sm text-[#F5F4FC] placeholder:text-[#7D788F] transition-colors"
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? 'Nascondi password' : 'Mostra password'}
+                          className="w-10 h-10 absolute right-0.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-[#AAA5B8] hover:text-[#F5F4FC] cursor-pointer"
+                        >
+                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {emailError && (
+                      <div role="alert" className="px-3.5 py-2.5 rounded-lg bg-[#E66B76]/15 border border-[#E66B76]/40 text-xs text-[#F5F4FC] leading-relaxed">
+                        {emailError}
+                      </div>
+                    )}
+
+                    {emailNotice && (
+                      <div role="status" className="px-3.5 py-2.5 rounded-lg bg-[#55C78A]/15 border border-[#55C78A]/40 text-xs text-[#F5F4FC] leading-relaxed">
+                        {emailNotice}
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={emailLoading}
+                      className="w-full h-12 inline-flex items-center justify-center gap-2 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] disabled:opacity-60 text-[#19172D] text-sm font-extrabold transition-colors cursor-pointer"
+                    >
+                      <span>
+                        {emailLoading
+                          ? emailMode === 'login'
+                            ? 'Accesso in corso...'
+                            : 'Creazione account...'
+                          : emailMode === 'login'
+                          ? 'Accedi con email'
+                          : 'Registrati ora'}
+                      </span>
+                      {!emailLoading && <ArrowRight className="w-4 h-4" />}
+                    </button>
+                  </form>
+                </div>
+
+                <p className="mt-5 pt-4 border-t border-[#393451] text-xs text-[#AAA5B8]">
+                  {emailMode === 'login' ? 'Non hai ancora un account?' : 'Hai già un account Fantafutsal?'}{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEmailMode((m) => (m === 'login' ? 'register' : 'login'));
+                      setEmailError('');
+                      setEmailNotice('');
+                    }}
+                    className="font-semibold text-[#D9F45B] hover:underline cursor-pointer"
+                  >
+                    {emailMode === 'login' ? 'Registrati con email' : 'Torna al login'}
+                  </button>
+                </p>
+              </div>
+
+              {/* Section 2: With Google */}
+              <div className="rounded-xl bg-[#302B68] border border-[#393451] p-6 sm:p-7 flex flex-col justify-between">
+                <div>
+                  <div className="pb-5 border-b border-[#393451]">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-[#D9F45B] uppercase tracking-wider mb-1.5">
+                      Con Google
+                    </span>
+                    <h3 className="font-display font-bold text-xl text-[#F5F4FC]">
+                      Accesso rapido con Google
+                    </h3>
+                  </div>
+
+                  <p className="mt-5 text-sm text-[#AAA5B8] leading-relaxed">
+                    Entra in un solo clic usando il tuo profilo Google esistente, senza dover creare o ricordare un’altra password.
+                  </p>
+
+                  <ul className="mt-6 space-y-3 text-sm text-[#F5F4FC]">
+                    <li className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#55C78A] shrink-0 mt-0.5" />
+                      <span>Nessuna password aggiuntiva da gestire</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#55C78A] shrink-0 mt-0.5" />
+                      <span>Nome profilo e avatar importati automaticamente</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-[#55C78A] shrink-0 mt-0.5" />
+                      <span>Accesso sincronizzato tra smartphone e computer</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="mt-8 space-y-3">
+                  {googleError && (
+                    <div role="alert" className="px-3.5 py-2.5 rounded-lg bg-[#E66B76]/15 border border-[#E66B76]/40 text-xs text-[#F5F4FC] leading-relaxed">
+                      {googleError}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleGoogleSignIn}
+                    disabled={googleLoading}
+                    className="w-full h-12 inline-flex items-center justify-center gap-3 rounded-lg bg-[#F5F4FC] hover:bg-white disabled:opacity-60 text-[#19172D] text-sm font-bold transition-colors cursor-pointer"
+                  >
+                    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                      />
+                    </svg>
+                    <span>{googleLoading ? 'Connessione a Google...' : 'Continua con Google'}</span>
+                  </button>
+
+                  <p className="text-center text-[11px] text-[#AAA5B8]">
+                    Autenticazione sicura gestita tramite Firebase Authentication
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -529,9 +925,8 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
 
             <button
               type="button"
-              onClick={handlePrimaryAction}
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] disabled:opacity-60 text-[#19172D] text-sm font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start lg:self-auto"
+              onClick={scrollToLogin}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-sm font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start lg:self-auto"
             >
               <span>{isAuthenticated ? 'Crea lega Serie A1' : 'Gioca con la Serie A1'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -809,7 +1204,7 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
               <div className="font-mono font-bold text-xs text-[#D9F45B] mb-3">01</div>
               <h3 className="font-display font-bold text-lg text-[#F5F4FC] mb-2">Crea la lega privata</h3>
               <p className="text-sm text-[#AAA5B8] leading-relaxed">
-                Accedi con Google, personalizza stemma, crediti, panchina e durata della partita (60 min senza pause), quindi condividi il codice invito con il gruppo.
+                Accedi con email e password oppure con Google, personalizza stemma, crediti, panchina e durata della partita (60 min senza pause), quindi condividi il codice invito con il gruppo.
               </p>
             </div>
             <div className="pt-5 border-t-2 border-[#6554D9]">
@@ -842,12 +1237,11 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
             </div>
             <button
               type="button"
-              onClick={handlePrimaryAction}
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] disabled:opacity-60 text-[#19172D] text-sm font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={scrollToLogin}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-[#D9F45B] hover:bg-[#c8e448] text-[#19172D] text-sm font-extrabold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>{primaryLabel}</span>
-              {!loading && <ArrowRight className="w-4 h-4" />}
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -864,7 +1258,7 @@ export function AuthScreen({ isAuthenticated = false, onEnterApp }: AuthScreenPr
             <a href="#serie-a1" className="hover:text-[#F5F4FC] transition-colors">Serie A C5</a>
             <a href="#tattica" className="hover:text-[#F5F4FC] transition-colors">Tattica 5v5</a>
             <a href="#punteggi" className="hover:text-[#F5F4FC] transition-colors">Punteggi</a>
-            <button type="button" onClick={handlePrimaryAction} className="hover:text-[#F5F4FC] transition-colors cursor-pointer">
+            <button type="button" onClick={scrollToLogin} className="hover:text-[#F5F4FC] transition-colors cursor-pointer">
               {isAuthenticated ? 'Dashboard' : 'Accedi'}
             </button>
           </div>

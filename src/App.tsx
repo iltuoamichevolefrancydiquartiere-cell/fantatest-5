@@ -79,7 +79,7 @@ function FantaCreatorApp() {
   const [minSplashDone, setMinSplashDone] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setMinSplashDone(true), 1850);
+    const timer = window.setTimeout(() => setMinSplashDone(true), 2350);
     return () => window.clearTimeout(timer);
   }, []);
 
